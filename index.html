@@ -208,33 +208,58 @@ function seed(){
     categories:CATEGORIES.slice(),codes:{},loginAttempts:{},sessionUserId:null,sessionVersion:0,support:[],
     settings:{commissionPct:10,registrationFee:0,freeClassEnabled:true,freeClassDurationMins:30,announcement:"",platformName:"Skill Swap",logoEmoji:"🔁",cancellationWindowHours:2,
       refundPolicy:"Full refund if you cancel at least 2 hours before the session starts. No refund for no-shows. Test-mode payments only in this version."}};
-  var demos=[
-    {name:"Aarav Sharma",username:"aarav_guitar",age:16,city:"Delhi",school:"Delhi Public School",bio:"Class 11 student. I love music and can teach guitar from scratch!",days:"Sat,Sun",time:"4 PM - 7 PM",xp:120,skills:[["Guitar","Music","Advanced",0],["Singing","Music","Intermediate",0]],wanted:[["Mathematics","Academics"],["Coding","Technology"]]},
-    {name:"Priya Patel",username:"priya_maths",age:17,city:"Mumbai",school:"DAV Public School",bio:"Maths topper, happy to help with Class 9-12 Maths and Physics.",days:"Mon,Wed,Fri",time:"5 PM - 8 PM",xp:210,skills:[["Mathematics","Academics","Advanced",200],["Physics","Academics","Intermediate",200]],wanted:[["Guitar","Music"],["English Speaking","Languages"]]},
-    {name:"Kabir Singh",username:"kabir_codes",age:15,city:"Bengaluru",school:"National Public School",bio:"I build apps with Python and JavaScript. Let us code together!",days:"Sat,Sun,Tue",time:"3 PM - 6 PM",xp:180,skills:[["Coding","Technology","Advanced",250],["Video Editing","Photography & Media","Intermediate",150]],wanted:[["Mathematics","Academics"],["Drawing","Art & Design"]]},
-    {name:"Ananya Verma",username:"ananya_art",age:14,city:"Lucknow",school:"City Montessori School",bio:"Drawing and painting are my passion. I teach sketching step by step.",days:"Wed,Sat,Sun",time:"4 PM - 6 PM",xp:95,skills:[["Drawing","Art & Design","Advanced",0],["Dancing","Performing Arts","Intermediate",0]],wanted:[["Coding","Technology"],["Photography","Photography & Media"]]},
-    {name:"Rohan Mehta",username:"rohan_chess",age:16,city:"Pune",school:"Symbiosis School",bio:"State-level chess player. I can also help you speak English confidently.",days:"Mon,Thu,Sat",time:"5 PM - 7 PM",xp:160,skills:[["Chess","Sports & Games","Advanced",180],["English Speaking","Languages","Advanced",150],["Public Speaking","Languages","Intermediate",150]],wanted:[["Guitar","Music"],["Singing","Music"]]},
-    {name:"Sneha Kulkarni",username:"sneha_clicks",age:17,city:"Hyderabad",school:"Oakridge International",bio:"Photography and video editing enthusiast. Let us create something cool!",days:"Fri,Sat,Sun",time:"10 AM - 1 PM",xp:140,skills:[["Photography","Photography & Media","Intermediate",200],["Video Editing","Photography & Media","Advanced",220]],wanted:[["Drawing","Art & Design"],["Dancing","Performing Arts"]]}
-  ];
-  demos.forEach(function(d,i){
-    var id=uid("user");
-    db.users.push({id:id,studentCode:"SS-"+id,fullName:d.name,username:d.username,email:d.username+"@demo.skillswap",
-      passHash:hashPw("demo1234",d.username),age:d.age,city:d.city,school:d.school,board:"",schoolId:null,schoolVerification:"unverified",
-      bio:d.bio,guardianName:"",guardianContact:"",guardianConsent:true,availableDays:d.days,availableTime:d.time,
-      avatarColor:COLORS[i%COLORS.length],isDemo:true,isAdmin:false,status:"active",emailVerified:true,
-      isOnline:i%2===0,lastSeen:now()-(i+1)*3600000,xp:d.xp,streak:0,lastActiveDay:"",createdAt:now()-(30-i*3)*86400000,
-      sessionVersion:1,privacy:defaultPrivacy(),prefs:defaultPrefs()});
-    d.skills.forEach(function(s){db.skills.push({id:uid("skill"),userId:id,skillName:s[0],category:s[1],level:s[2],description:"I can teach "+s[0]+" with practical, friendly sessions.",qualification:"Self-taught + school experience",price:s[3],offersExchange:true,offersPaid:s[3]>0});});
-    d.wanted.forEach(function(w){db.wanted.push({id:uid("wanted"),userId:id,skillName:w[0],category:w[1]});});
-  });
-  var seedPosts=[[2,"Just finished a Maths session on trigonometry — teaching others made my own concepts crystal clear! 📐","achievement"],
-    [1,"Practising fingerstyle guitar this weekend. Who wants to swap Guitar for Maths? 🎸","post"],
-    [3,"Built my first Python game today. Happy to teach Coding basics to beginners! 🐍","achievement"],
-    [4,"New sketch series started ✏️ Drawing sessions open on weekends.","post"]];
-  seedPosts.forEach(function(p,i){db.posts.push({id:uid("post"),userId:p[0],text:p[1],kind:p[2],likes:[],comments:[],createdAt:now()-(i+1)*7200000});});
   save();
 }
 load(); if(!db || !db.users) seed();
+(function purgeSeededAccounts(){
+  if(!db||!Array.isArray(db.users))return;
+  var gone={},idents={};
+  db.users.forEach(function(u){
+    if(u.isDemo||/@demo\.skillswap$/i.test(u.email||"")){
+      gone[u.id]=true;
+      if(u.username)idents[String(u.username).toLowerCase()]=true;
+      if(u.email)idents[String(u.email).toLowerCase()]=true;
+    }
+  });
+  if(!Object.keys(gone).length)return;
+  function keep(list,fields){
+    if(!Array.isArray(list))return [];
+    return list.filter(function(x){return !fields.some(function(f){return gone[x[f]];});});
+  }
+  db.users=db.users.filter(function(u){return !gone[u.id];});
+  db.users.forEach(function(u){delete u.isDemo;});
+  db.skills=keep(db.skills,["userId"]);
+  db.wanted=keep(db.wanted,["userId"]);
+  db.connections=keep(db.connections,["fromId","toId"]);
+  db.messages=keep(db.messages,["fromId","toId"]);
+  db.sessions=keep(db.sessions,["studentId","teacherId"]);
+  db.posts=keep(db.posts,["userId"]);
+  db.posts.forEach(function(post){
+    post.likes=(post.likes||[]).filter(function(id){return !gone[id];});
+    post.comments=(post.comments||[]).filter(function(c){return !gone[c.userId];});
+  });
+  db.achievements=keep(db.achievements,["userId"]);
+  db.progress=keep(db.progress,["userId"]);
+  db.certs=keep(db.certs,["userId"]);
+  db.txns=keep(db.txns,["userId","teacherId"]);
+  db.reports=keep(db.reports,["fromId","targetId"]);
+  db.notifs=keep(db.notifs,["userId"]).filter(function(n){return String(n.text||"").indexOf("(Demo)")===-1;});
+  db.follows=keep(db.follows,["followerId","followingId"]);
+  db.saved=keep(db.saved,["userId","targetId"]);
+  db.blocks=keep(db.blocks,["byId","targetId"]);
+  db.favTeachers=keep(db.favTeachers,["userId","teacherId"]);
+  db.wishlist=keep(db.wishlist,["userId"]);
+  db.reviews=keep(db.reviews,["fromId","teacherId"]);
+  db.support=keep(db.support,["userId"]);
+  if(db.codes)Object.keys(db.codes).forEach(function(k){
+    if(idents[k]||gone[db.codes[k].userId])delete db.codes[k];
+  });
+  if(db.loginAttempts)Object.keys(db.loginAttempts).forEach(function(k){
+    if(idents[k])delete db.loginAttempts[k];
+  });
+  if(gone[db.sessionUserId])db.sessionUserId=null;
+  save();
+})();
 
 /* ---------- data helpers ---------- */
 function userById(id){return db.users.find(function(u){return u.id===id;})||null;}
@@ -300,7 +325,7 @@ function profileCard(u,opts){
     actions='<div class="row" style="margin-top:.9rem"><button class="btn btn-p btn-sm" data-act="go" data-view="register">Join to connect</button></div>';
   }
   return '<article class="card hoverable"><div class="row" style="align-items:flex-start">'+avatar(u,52)
-    +'<div style="flex:1;min-width:0"><p class="bold" style="font-size:1.05rem">'+esc(u.fullName)+' '+(u.isDemo?chip("Demo","gray"):"")+' '+verifiedBadge(u)+'</p>'
+    +'<div style="flex:1;min-width:0"><p class="bold" style="font-size:1.05rem">'+esc(u.fullName)+' '+verifiedBadge(u)+'</p>'
     +'<p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+(u.privacy.showCity&&u.city?' · 📍 '+esc(u.city):"")+(rating?' · ⭐ '+rating:"")+'</p>'
     +'<p class="small">'+onlineText(u)+'</p></div></div>'
     +(u.privacy.showSchool&&u.school?'<p class="small dim" style="margin-top:.5rem">🏫 '+esc(u.school)+(u.board?' · '+esc(u.board):"")+'</p>':"")
@@ -310,7 +335,7 @@ function profileCard(u,opts){
 }
 function newMembers(limit){
   var m=me();var list=publicUsers(m?m.id:0).slice().sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,limit||6);
-  if(!list.length)return '<p class="card dim">No members yet.</p>';
+  if(!list.length)return '<p class="card dim">No members to show yet — new students will appear here as they join.</p>';
   return '<div class="grid g3">'+list.map(function(u){return profileCard(u);}).join("")+'</div>';
 }
 function emptyState(icon,title,sub){return '<div class="card empty"><p style="font-size:2.2rem" aria-hidden="true">'+icon+'</p><p class="bold" style="color:var(--text);margin-top:.4rem">'+esc(title)+'</p><p class="small" style="margin-top:.3rem">'+esc(sub)+'</p></div>';}
@@ -322,7 +347,7 @@ function checkInput(name,label,checked){return '<label class="check"><input type
 /* ---------- landing & auth ---------- */
 function viewLanding(){
   var s=db.settings;
-  var totalStudents=db.users.filter(function(u){return u.status==="active"&&!u.isDemo&&u.emailVerified;}).length;
+  var totalStudents=db.users.filter(function(u){return u.status==="active"&&u.emailVerified;}).length;
   var stats=[["Verified Students",totalStudents,"var(--accent)"],["Skills Shared",db.skills.length,"var(--green)"],["Skill Exchanges Scheduled",db.sessions.length,"#7c3aed"]];
   return '<div class="wrap view">'
   +'<header class="spread" style="padding:1rem 0"><div class="row"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><span><span class="black" style="font-size:1.5rem;display:block;line-height:1.1">'+esc(s.platformName)+'</span><span class="dim tiny bold">Student Skill Exchange &amp; Learning Platform</span></span></div>'
@@ -335,7 +360,7 @@ function viewLanding(){
   +'<div class="row" style="margin-top:1.4rem"><button class="btn btn-p" data-act="go" data-view="register">Create free account</button><button class="btn btn-g" data-act="go" data-view="login">I already have an account</button></div>'
   +'<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.8rem;max-width:32rem">'
   +stats.map(function(x){return '<div class="card" style="padding:1rem"><p class="stat-num" style="color:'+x[2]+'">'+x[1]+'</p><p class="dim small">'+x[0]+'</p></div>';}).join("")
-  +'</div><p class="dim tiny" style="margin-top:.5rem">Plus 6 clearly labelled demo students so you can try the platform instantly.</p></div>'
+  +'</div></div>'
   +'<div class="card solid"><h3 class="black" style="font-size:1.15rem">How a perfect match works</h3>'
   +'<div class="row" style="margin-top:1rem;align-items:stretch;text-align:center">'
   +'<div style="flex:1;background:var(--surface2);border-radius:16px;padding:1rem"><p class="black">You</p><p class="small" style="margin-top:.4rem">Know: 🎸 Guitar<br>Want: 🔢 Mathematics</p></div>'
@@ -357,9 +382,10 @@ function viewLanding(){
   +[["✨","Smart Matches"],["🎁","First Class FREE"],["💬","Messages"],["📅","Sessions"],["📚","Learning Room"],["🌍","Community Feed"],["🏆","XP, Badges & Leaderboard"],["🎓","Certificates"],["🤖","AI Assistant"],["🏫","School Directory"],["🎖️","Achievements"],["📈","Skill Progress"],["⭐","Favourites & Wishlist"],["🔖","Saved Profiles"],["💳","Paid Learning"],["⚙️","8-Section Settings"],["🔔","Alerts"],["🛡️","Safety & Admin"]]
     .map(function(f){return '<button class="feat-tile" data-act="go" data-view="register"><span class="fic" aria-hidden="true">'+f[0]+'</span>'+f[1]+'</button>';}).join("")
   +'</div></section>'
-  +'<section id="new-members" style="padding:1.5rem 0"><div class="spread" style="margin-bottom:1rem"><h2 class="black" style="font-size:1.5rem">🆕 New Members</h2><span class="dim tiny bold">Demo students are labelled “Demo”</span></div>'+newMembers(6)+'</section>'
-  +'<section id="landing-explore" style="padding:1rem 0"><h2 class="black" style="font-size:1.5rem;margin-bottom:1rem">Explore Students</h2><div class="grid g3">'
-  +publicUsers(0).slice(0,3).map(function(u){return profileCard(u);}).join("")+'</div></section>'
+  +'<section id="new-members" style="padding:1.5rem 0"><div class="spread" style="margin-bottom:1rem"><h2 class="black" style="font-size:1.5rem">🆕 New Members</h2><span class="dim tiny bold">Newest first</span></div>'+newMembers(6)+'</section>'
+  +'<section id="landing-explore" style="padding:1rem 0"><h2 class="black" style="font-size:1.5rem;margin-bottom:1rem">Explore Students</h2>'
+  +(publicUsers(0).length?'<div class="grid g3">'+publicUsers(0).slice(0,3).map(function(u){return profileCard(u);}).join("")+'</div>'
+    :emptyState("🎓","No students yet","Be the first student to join Skill Swap — create a free account and add the skills you can teach and want to learn."))+'</section>'
   +'<p class="dim small" style="text-align:center;margin-top:1.5rem">Registration is '+(s.registrationFee>0?"₹"+s.registrationFee:"free")+'. Under-18 students need guardian consent. This GitHub version stores data in your own browser.</p>'
   +'</div>'+landingDock();
 }
@@ -384,10 +410,10 @@ function viewLogin(){
   +'<button class="btn btn-p btn-block" type="submit">Log in</button></form>'
   +'<div class="spread" style="margin-top:1rem"><button class="btn btn-g btn-sm" data-act="go" data-view="forgot">Forgot password?</button>'
   +'<button class="btn btn-g btn-sm" data-act="go" data-view="register">New here? Register</button></div>'
-  +'<p class="noticebox" style="margin-top:1.4rem">Demo accounts to explore instantly: username <b>priya_maths</b> or <b>aarav_guitar</b>, password <b>demo1234</b>. Demo students are labelled “Demo” everywhere.</p>');
+  +'<p class="noticebox" style="margin-top:1.4rem">No account yet? Register free, verify your email, and start swapping skills.</p>');
 }
 function viewRegister(){
-  var hasAdmin=db.users.some(function(u){return u.isAdmin&&!u.isDemo;});
+  var hasAdmin=db.users.some(function(u){return u.isAdmin;});
   return authShell("Join Skill Swap 🎓","Create your free student account. You will get a permanent Student ID.",
   '<form data-form="register" class="stack" style="gap:1rem">'
   +field("Full name",textInput("fullName","","e.g. Adarsh Pandey","text",'autocomplete="name" required'))
@@ -491,7 +517,7 @@ function sessionCard(sess,m){
     if(sess.studentId===m.id&&!reviewed)acts+='<button class="btn btn-g btn-sm" data-act="review-open" data-id="'+sess.id+'">⭐ Review teacher</button>';
   }
   return '<article class="card"><div class="spread"><p class="bold">'+esc(sess.skillName)+' '+statusChip+' '+(sess.isFreeFirst?chip("🎁 First Class FREE","green"):"")+'</p><p class="bold">'+(sess.price>0?"₹"+sess.price:"Free")+'</p></div>'
-  +'<p class="dim small" style="margin-top:.4rem">'+role+' <b>'+esc(other?other.fullName:"Student")+'</b>'+(other&&other.isDemo?" (Demo)":"")+' · 📅 '+esc(sess.date)+' · 🕐 '+esc(sess.time)+' · '+sess.duration+' min · '+(sess.method==="paid"?"💳 Paid Learning":"🤝 Skill Exchange")+'</p>'
+  +'<p class="dim small" style="margin-top:.4rem">'+role+' <b>'+esc(other?other.fullName:"Student")+'</b>'+' · 📅 '+esc(sess.date)+' · 🕐 '+esc(sess.time)+' · '+sess.duration+' min · '+(sess.method==="paid"?"💳 Paid Learning":"🤝 Skill Exchange")+'</p>'
   +(sess.price>0?'<p class="dim tiny" style="margin-top:.3rem">Platform fee ₹'+sess.commission+' · Teacher earns ₹'+sess.teacherEarns+' · Test mode payment</p>':"")
   +(acts?'<div class="row" style="margin-top:.8rem">'+acts+'</div>':"")+'</article>';
 }
@@ -535,7 +561,7 @@ function viewExplore(){
     return true;
   });
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">Explore Verified Students</h2>'
-  +'<p class="dim small">Search by name, Student ID, school, skill or city. Demo students are labelled.</p></div>'
+  +'<p class="dim small">Search by name, Student ID, school, skill or city.</p></div>'
   +'<form data-form="explore" class="card solid stack" style="gap:.8rem">'
   +field("Search",textInput("q",f.q,"Name, Student ID (SS-1), school, skill…"))
   +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
@@ -546,7 +572,8 @@ function viewExplore(){
   +'<div class="row"><button class="btn btn-p" type="submit">🔍 Search</button><button class="btn btn-o" type="button" data-act="explore-clear">Clear filters</button>'
   +'<span class="dim small">'+list.length+' student(s) found</span></div></form>'
   +(list.length?'<div class="grid g3">'+list.map(function(u){return profileCard(u);}).join("")+'</div>'
-    :emptyState("🔍","No students match your search","Try a different skill, city or category — or clear the filters."))
+    :publicUsers(m.id).length?emptyState("🔍","No students match your search","Try a different skill, city or category — or clear the filters.")
+    :emptyState("🎓","No other students yet","You are the first here — invite a friend to join, and students will appear here as they register."))
   +'</div>';
 }
 function matchInfo(m,u){
@@ -569,7 +596,7 @@ function viewMatches(){
     var u=x.u,info=x.info;
     return '<article class="card hoverable">'
     +(info.perfect?'<p class="black" style="text-align:center;color:var(--green);margin-bottom:.7rem">✨ Perfect Skill Match Found!</p>':"")
-    +'<div class="row">'+avatar(u,52)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+' '+(u.isDemo?chip("Demo","gray"):"")+'</p><p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+(u.city?' · 📍 '+esc(u.city):"")+'</p><p class="small">'+onlineText(u)+'</p></div></div>'
+    +'<div class="row">'+avatar(u,52)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+'</p><p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+(u.city?' · 📍 '+esc(u.city):"")+'</p><p class="small">'+onlineText(u)+'</p></div></div>'
     +(info.theyTeachMe.length?'<p class="small" style="margin-top:.6rem">🎯 Can teach you: <b>'+info.theyTeachMe.map(function(s){return esc(s.skillName);}).join(", ")+'</b></p>':"")
     +(info.iTeachThem.length?'<p class="small" style="margin-top:.3rem">🙌 You can teach them: <b>'+info.iTeachThem.map(function(w){return esc(w.skillName);}).join(", ")+'</b></p>':"")
     +'<div class="row" style="margin-top:.9rem"><button class="btn btn-p btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button>'
@@ -581,6 +608,7 @@ function viewMatches(){
   var noSkills=!skillsOf(m.id).length&&!wantedOf(m.id).length;
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">✨ Smart Matches</h2>'
   +'<p class="dim small">Matches are calculated from your real profile skills and the students on this device.</p></div>'
+  +(!all.length?'<p class="noticebox">🎓 No other students have joined yet, so there is nobody to match with right now. Invite a friend to register — matches will appear here automatically.</p>':"")
   +(noSkills?'<p class="noticebox">Add <b>Skills I Know</b> and <b>Skills I Want to Learn</b> in your profile so Smart Matches can find your perfect exchange partner. <button class="btn btn-g btn-sm" data-act="go" data-view="edit">Edit profile</button></p>':"")
   +'<div class="tabs" role="tablist">'
   +[["all","All matches"],["perfect","✨ Perfect ("+perfect.length+")"],["teachers","Suggested teachers"],["favs","⭐ Favourite teachers"],["wishlist","💭 Skill wishlist"]]
@@ -607,7 +635,7 @@ function viewStudent(){
   var today=new Date().toISOString().slice(0,10);
   return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="explore" style="align-self:flex-start">← Back to Explore</button>'
   +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(u,76)
-  +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(u.fullName)+' '+(u.isDemo?chip("Demo student","gray"):"")+' '+verifiedBadge(u)+'</h2>'
+  +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(u.fullName)+' '+verifiedBadge(u)+'</h2>'
   +'<p class="dim small">@'+esc(u.username)+' · Student ID '+esc(u.studentCode)+(u.age?' · Age '+u.age:"")+(u.privacy.showCity&&u.city?' · 📍 '+esc(u.city):"")+(rating?' · ⭐ '+rating+' ('+reviews.length+' review'+(reviews.length===1?"":"s")+')':"")+'</p>'
   +'<p class="small">'+onlineText(u)+' · ⭐ '+u.xp+' XP</p>'
   +(u.privacy.showSchool&&u.school?'<p class="small dim" style="margin-top:.3rem">🏫 '+esc(u.school)+(u.board?' · '+esc(u.board):"")+(u.schoolVerification!=="verified"?' · <span class="chip amber">School unverified</span>':"")+'</p>':"")
@@ -660,13 +688,13 @@ function viewMessages(){
     var last=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id);}).slice(-1)[0];
     var unread=db.messages.filter(function(x){return x.fromId===id&&x.toId===m.id&&!x.read;}).length;
     return '<button class="card hoverable" style="width:100%;text-align:left;padding:1rem" data-act="open-chat" data-id="'+id+'"><span class="row">'+avatar(u,44)
-    +'<span style="flex:1;min-width:0"><b>'+esc(u.fullName)+'</b> '+(u.isDemo?chip("Demo","gray"):"")+'<br><span class="dim small">'+(last?esc(last.text.slice(0,60)):"Say hello 👋")+'</span></span>'
+    +'<span style="flex:1;min-width:0"><b>'+esc(u.fullName)+'</b> '+'<br><span class="dim small">'+(last?esc(last.text.slice(0,60)):"Say hello 👋")+'</span></span>'
     +(unread?'<span class="badge">'+unread+'</span>':"")+'</span></button>';}).join("")
     :emptyState("💬","No conversations yet","Connect with a student from Explore or Smart Matches, then message them here.");
   var chatHtml="";
   if(chat){
     var msgs=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===chat.id)||(x.fromId===chat.id&&x.toId===m.id);});
-    chatHtml='<div class="card solid stack" style="gap:.8rem"><div class="spread"><span class="row">'+avatar(chat,44)+'<span><b>'+esc(chat.fullName)+'</b> '+(chat.isDemo?chip("Demo","gray"):"")+'<br><span class="small">'+onlineText(chat)+'</span></span></span>'
+    chatHtml='<div class="card solid stack" style="gap:.8rem"><div class="spread"><span class="row">'+avatar(chat,44)+'<span><b>'+esc(chat.fullName)+'</b> '+'<br><span class="small">'+onlineText(chat)+'</span></span></span>'
     +'<button class="btn btn-g btn-sm" data-act="view-student" data-id="'+chat.id+'">View Profile</button></div>'
     +'<div class="chatlog" id="chatlog">'
     +(msgs.length?msgs.map(function(x){var mine=x.fromId===m.id;return '<div class="bubble'+(mine?" me":"")+'">'+esc(x.text)+'<div class="meta">'+fmtDate(x.createdAt)+' · '+fmtTime(x.createdAt)+(mine?(x.read?" · ✓✓ Read":" · ✓ Sent"):"")+'</div></div>';}).join("")
@@ -676,7 +704,6 @@ function viewMessages(){
     +'<form data-form="send-msg" class="row"><input type="hidden" name="toId" value="'+chat.id+'">'
     +'<input class="input" id="msg-input" name="text" placeholder="Type a message…" style="flex:1;min-width:0" autocomplete="off" required>'
     +'<button class="btn btn-p" type="submit">Send ➤</button></form>'
-    +(chat.isDemo?'<p class="dim tiny">Demo student: replies are automatic so you can try messaging.</p>':"")
     +'</div>';
   }
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">💬 Messages</h2><p class="dim small">Messaging opens after a connection is accepted. Keep conversations inside Skill Swap for safety.</p></div>'
@@ -689,7 +716,7 @@ function viewConnections(){
   var outgoing=db.connections.filter(function(c){return c.fromId===m.id&&c.status==="pending";});
   var accepted=db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);});
   function reqCard(c,incomingFlag){var u=userById(incomingFlag?c.fromId:c.toId);if(!u)return "";
-    return '<article class="card"><div class="row">'+avatar(u,48)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+' '+(u.isDemo?chip("Demo","gray"):"")+'</p><p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+'</p></div></div>'
+    return '<article class="card"><div class="row">'+avatar(u,48)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+'</p><p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+'</p></div></div>'
     +(c.message?'<p class="small" style="margin-top:.6rem">“'+esc(c.message)+'”</p>':"")
     +'<div class="row" style="margin-top:.8rem"><button class="btn btn-g btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button>'
     +(incomingFlag?'<button class="btn btn-green btn-sm" data-act="conn-accept" data-id="'+c.id+'">Accept</button><button class="btn btn-red btn-sm" data-act="conn-reject" data-id="'+c.id+'">Reject</button>'
@@ -741,7 +768,7 @@ function viewPaid(){
   +'<p class="small">🛡️ Under-18 students need guardian approval for paid sessions.</p></div>'
   +'<div><h3 class="black" style="margin-bottom:.7rem">Paid teachers</h3>'
   +(paidSkills.length?'<div class="grid g3">'+paidSkills.map(function(x){var u=userById(x.userId);
-      return '<article class="card hoverable"><div class="row">'+avatar(u,48)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+' '+(u.isDemo?chip("Demo","gray"):"")+'</p><p class="dim small">'+esc(x.skillName)+' · '+esc(x.level)+'</p></div></div>'
+      return '<article class="card hoverable"><div class="row">'+avatar(u,48)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+'</p><p class="dim small">'+esc(x.skillName)+' · '+esc(x.level)+'</p></div></div>'
       +'<p style="margin-top:.7rem"><span class="black" style="font-size:1.3rem">₹'+x.price+'</span> <span class="dim small">/ hour · first class FREE</span></p>'
       +'<p class="dim small">'+onlineText(u)+'</p>'
       +'<div class="row" style="margin-top:.8rem"><button class="btn btn-p btn-sm" data-act="book-teacher" data-id="'+u.id+'" data-skill="'+x.id+'">Book free first class</button>'
@@ -761,12 +788,12 @@ function viewLearning(){
   var myConfirm=sess.studentId===m.id?sess.studentConfirmed:sess.teacherConfirmed;
   return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="sessions" style="align-self:flex-start">← Back to Sessions</button>'
   +'<div class="card solid stack" style="gap:.6rem"><h2 class="black" style="font-size:1.5rem">📚 Learning Room — '+esc(sess.skillName)+'</h2>'
-  +'<p class="dim small">With <b>'+esc(other?other.fullName:"Student")+'</b>'+(other&&other.isDemo?" (Demo)":"")+' · 📅 '+esc(sess.date)+' · 🕐 '+esc(sess.time)+' · '+sess.duration+' min · Status: '+esc(sess.status)+'</p>'
+  +'<p class="dim small">With <b>'+esc(other?other.fullName:"Student")+'</b>'+' · 📅 '+esc(sess.date)+' · 🕐 '+esc(sess.time)+' · '+sess.duration+' min · Status: '+esc(sess.status)+'</p>'
   +'<p class="noticebox small">🎥 <b>Video calling is not configured in this static GitHub version</b>, so there is no fake call button. Use the shared notes below, message your partner in the app, and meet through your usual class link shared in chat.</p>'
   +'<div class="row"><button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+(other?other.id:0)+'">💬 Message partner</button>'
   +(sess.status==="accepted"?(myConfirm?'<span class="chip green">✅ You confirmed completion</span>':'<button class="btn btn-green btn-sm" data-act="learning-confirm" data-id="'+sess.id+'">✅ Confirm session completed</button>'):"")
   +(sess.status==="completed"?chip("🎓 Session completed","violet"):"")+'</div>'
-  +'<p class="dim tiny">Completion needs confirmation from both student and teacher; demo partners confirm automatically.</p></div>'
+  +'<p class="dim tiny">Completion needs confirmation from both student and teacher.</p></div>'
   +'<div class="grid g2"><div class="card stack" style="gap:.8rem"><h3 class="black">📝 Shared notes</h3>'
   +(notes.length?notes.map(function(n){var a=userById(n.byId);return '<div style="border-bottom:1px solid var(--border);padding-bottom:.6rem"><p>'+esc(n.text)+'</p><p class="dim tiny">'+esc(a?a.fullName:"Student")+' · '+fmtDate(n.createdAt)+' '+fmtTime(n.createdAt)+'</p></div>';}).join("")
     :'<p class="dim small">No notes yet. Add what you covered, homework, or questions for next time.</p>')
@@ -787,7 +814,7 @@ function postCard(p,m){
   var author=userById(p.userId);if(!author)return "";
   var liked=p.likes.indexOf(m.id)!==-1;
   return '<article class="card"><div class="row">'+avatar(author,46)
-  +'<div style="flex:1;min-width:0"><p class="bold">'+esc(author.fullName)+' '+(author.isDemo?chip("Demo","gray"):"")+' '+(p.kind==="achievement"?chip("🏆 Achievement","amber"):chip("Post","gray"))+'</p>'
+  +'<div style="flex:1;min-width:0"><p class="bold">'+esc(author.fullName)+' '+(p.kind==="achievement"?chip("🏆 Achievement","amber"):chip("Post","gray"))+'</p>'
   +'<p class="dim tiny">@'+esc(author.username)+' · '+ago(p.createdAt)+'</p></div>'
   +(p.userId!==m.id?'<button class="btn btn-o btn-sm" data-act="toggle-follow" data-id="'+author.id+'">'+(isFollowing(m.id,author.id)?"✓ Following":"➕ Follow")+'</button>':"")
   +'</div><p style="margin-top:.8rem;white-space:pre-wrap;word-break:break-word">'+esc(p.text)+'</p>'
@@ -796,7 +823,7 @@ function postCard(p,m){
   +(p.userId===m.id?'<button class="btn btn-o btn-sm" data-act="post-delete" data-id="'+p.id+'">🗑️ Delete</button>'
     :'<button class="btn btn-o btn-sm" data-act="report-post" data-id="'+p.id+'">🚩 Report</button>')+'</div>'
   +(p.comments.length?'<div class="stack" style="gap:.5rem;margin-top:.8rem">'+p.comments.map(function(c){var a=userById(c.userId);
-      return '<p class="small" style="background:var(--surface2);border-radius:12px;padding:.55rem .8rem"><b>'+esc(a?a.fullName:"Student")+'</b> '+(a&&a.isDemo?chip("Demo","gray"):"")+' · <span class="dim tiny">'+ago(c.createdAt)+'</span><br>'+esc(c.text)+'</p>';}).join("")+'</div>':"")
+      return '<p class="small" style="background:var(--surface2);border-radius:12px;padding:.55rem .8rem"><b>'+esc(a?a.fullName:"Student")+'</b> '+' · <span class="dim tiny">'+ago(c.createdAt)+'</span><br>'+esc(c.text)+'</p>';}).join("")+'</div>':"")
   +'<form data-form="post-comment" class="row" style="margin-top:.8rem"><input type="hidden" name="postId" value="'+p.id+'">'
   +'<input class="input" name="text" placeholder="Write a kind comment…" style="flex:1;min-width:160px" required>'
   +'<button class="btn btn-g btn-sm" type="submit">Comment</button></form></article>';
@@ -828,7 +855,7 @@ function viewProfile(){
   var following=db.follows.filter(function(f){return f.followerId===m.id;}).length;
   return '<div class="view stack">'
   +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(m,76)
-  +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(m.fullName)+' '+(m.isDemo?chip("Demo","gray"):"")+' '+(m.isAdmin?chip("🛡️ Admin"):"")+' '+verifiedBadge(m)+'</h2>'
+  +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(m.fullName)+' '+(m.isAdmin?chip("🛡️ Admin"):"")+' '+verifiedBadge(m)+'</h2>'
   +'<p class="dim small">@'+esc(m.username)+' · Student ID '+esc(m.studentCode)+' · Age '+m.age+(m.city?' · 📍 '+esc(m.city):"")+'</p>'
   +'<p class="small">'+onlineText(m)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · 👥 '+followers+' followers · '+following+' following</p>'
   +(m.school?'<p class="small dim" style="margin-top:.3rem">🏫 '+esc(m.school)+(m.board?' · '+esc(m.board):"")+' · '+(m.schoolVerification==="verified"?"✅ School verified":m.schoolVerification==="pending"?"⏳ School verification pending":"School unverified — verified badge only after admin approval")+'</p>':"")
@@ -1001,11 +1028,11 @@ function viewLeaderboard(){
   var ranked=db.users.filter(function(u){return u.status==="active"&&u.privacy.publicProfile;}).slice().sort(function(a,b){return b.xp-a.xp;});
   var medals=["🥇","🥈","🥉"];
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">🏆 Leaderboard &amp; Badges</h2>'
-  +'<p class="dim small">XP comes only from real in-app activity: connecting, posting, completing sessions and earning certificates. Demo students are labelled.</p></div>'
+  +'<p class="dim small">XP comes only from real in-app activity: connecting, posting, completing sessions and earning certificates.</p></div>'
   +'<div class="card stack" style="gap:.6rem"><h3 class="black">⭐ XP Leaderboard</h3>'
-  +ranked.map(function(u,i){return '<div class="spread" style="border-bottom:1px solid var(--border);padding:.55rem 0;'+(u.id===m.id?"background:var(--accent-soft);border-radius:12px;padding-left:.6rem;padding-right:.6rem":"")+'">'
-    +'<span class="row"><b style="min-width:2.2rem">'+(medals[i]||("#"+(i+1)))+'</b>'+avatar(u,38)+'<span><b>'+esc(u.fullName)+'</b> '+(u.isDemo?chip("Demo","gray"):"")+(u.id===m.id?chip("You"):"")+'<br><span class="dim tiny">'+esc(u.studentCode)+' · 🔥 '+u.streak+' day streak</span></span></span>'
-    +'<b>'+u.xp+' XP</b></div>';}).join("")+'</div>'
+  +(ranked.length?ranked.map(function(u,i){return '<div class="spread" style="border-bottom:1px solid var(--border);padding:.55rem 0;'+(u.id===m.id?"background:var(--accent-soft);border-radius:12px;padding-left:.6rem;padding-right:.6rem":"")+'">'
+    +'<span class="row"><b style="min-width:2.2rem">'+(medals[i]||("#"+(i+1)))+'</b>'+avatar(u,38)+'<span><b>'+esc(u.fullName)+'</b> '+""+(u.id===m.id?chip("You"):"")+'<br><span class="dim tiny">'+esc(u.studentCode)+' · 🔥 '+u.streak+' day streak</span></span></span>'
+    +'<b>'+u.xp+' XP</b></div>';}).join(""):'<p class="dim small">No students on the leaderboard yet.</p>')+'</div>'
   +'<div class="card stack" style="gap:.7rem"><h3 class="black">🏅 Your badges</h3>'
   +(badgesOf(m).length?badgesOf(m).map(function(b){return '<p class="small">'+chip(b[0]+" "+b[1],"amber")+' <span class="dim">'+esc(b[2])+'</span></p>';}).join("")
     :'<p class="dim small">No badges yet — add a skill, connect with a student, or complete a session to earn your first badge.</p>')
@@ -1060,7 +1087,7 @@ function aiGenerate(kind,question){
     var lines=["🎯 Teacher recommendations for you:",""];
     wants.forEach(function(w){var t=teachersFor(w.skillName);
       lines.push("• "+w.skillName+": "+(t.length?t.map(function(u){var s=skillsOf(u.id).find(function(x){return x.skillName.toLowerCase()===w.skillName.toLowerCase();});
-        return u.fullName+" ("+u.studentCode+(u.isDemo?", Demo":"")+", "+s.level+(s.offersPaid?", ₹"+s.price+"/hr, first class FREE":", free exchange")+")";}).join("; "):"no teacher in the app yet — add it to your wishlist and check Smart Matches later."));});
+        return u.fullName+" ("+u.studentCode+""+", "+s.level+(s.offersPaid?", ₹"+s.price+"/hr, first class FREE":", free exchange")+")";}).join("; "):"no teacher in the app yet — add it to your wishlist and check Smart Matches later."));});
     lines.push("","Tip: open Smart Matches to see perfect mutual exchanges first — they cost ₹0.");
     return lines.join("\n");
   }
@@ -1106,7 +1133,7 @@ function aiGenerate(kind,question){
   var allSkills=[...new Set(db.skills.map(function(s){return s.skillName;}))];
   var found=allSkills.find(function(s){return q.indexOf(s.toLowerCase())!==-1;});
   if(found){var t2=teachersFor(found);
-    return "For "+found+", "+(t2.length?"these students can teach you: "+t2.map(function(u){return u.fullName+" ("+u.studentCode+(u.isDemo?", Demo":"")+")";}).join(", ")+". Open Explore and search “"+found+"” to book a free first class."
+    return "For "+found+", "+(t2.length?"these students can teach you: "+t2.map(function(u){return u.fullName+" ("+u.studentCode+""+")";}).join(", ")+". Open Explore and search “"+found+"” to book a free first class."
       :"no teacher is listed in the app yet. Add "+found+" to your wishlist in Smart Matches.");}
   if(q.indexOf("free")!==-1)return "Two ways to learn free: (1) Skill Exchange — teach what you know, learn what you want, ₹0. (2) First Class FREE — your first paid class with every new teacher per skill is free. Check Smart Matches for perfect mutual exchanges.";
   if(q.indexOf("certificate")!==-1)return "Complete 3 sessions of the same skill and a certificate with a unique ID (SS-CERT-…) is issued automatically in My Certificates, where anyone can verify it.";
@@ -1303,7 +1330,7 @@ function viewAdmin(){
   +'<form data-form="cat-add" class="row"><input class="input" name="name" placeholder="New category" style="flex:1;min-width:170px" required><button class="btn btn-p btn-sm" type="submit">Add category</button></form></div>'
   +'<div class="card stack" style="gap:.7rem"><h3 class="black">👥 Manage users</h3>'
   +db.users.map(function(u){return '<div class="spread" style="border-bottom:1px solid var(--border);padding-bottom:.6rem"><span class="row" style="min-width:0">'+avatar(u,38)
-    +'<span style="min-width:0"><b>'+esc(u.fullName)+'</b> '+(u.isAdmin?chip("Admin"):"")+' '+(u.isDemo?chip("Demo","gray"):"")+' '+chip(u.status,u.status==="active"?"green":"red")+'<br>'
+    +'<span style="min-width:0"><b>'+esc(u.fullName)+'</b> '+(u.isAdmin?chip("Admin"):"")+' '+chip(u.status,u.status==="active"?"green":"red")+'<br>'
     +'<span class="dim tiny">'+esc(u.email)+' · '+esc(u.studentCode)+' · '+esc(u.city||"")+' · '+skillsOf(u.id).length+' skills · '+(u.isOnline?"🟢 Online":"Offline")+'</span></span></span>'
     +(u.id!==m.id?'<span class="row">'
       +(u.status==="active"?'<button class="btn btn-o btn-sm" data-act="user-suspend" data-id="'+u.id+'">Suspend</button><button class="btn btn-red btn-sm" data-act="user-ban" data-id="'+u.id+'">Ban</button>'
@@ -1393,15 +1420,8 @@ function sendConnection(m,targetId){
   if(connBetween(m.id,targetId)){toast("A connection already exists with this student.");return;}
   var c={id:uid("conn"),fromId:m.id,toId:targetId,message:"Hi! I found you on Skill Swap. Let us learn together!",status:"pending",createdAt:now()};
   db.connections.push(c);
-  if(target.isDemo){
-    c.status="accepted";addXP(m,15);
-    notify(m.id,"🤝 "+target.fullName+" (Demo) accepted your connection request.");
-    db.messages.push({id:uid("msg"),fromId:target.id,toId:m.id,text:"Hi "+m.fullName.split(" ")[0]+"! 👋 Thanks for connecting. I would love to learn together — check my skills and book a free first class anytime!",read:false,createdAt:now()});
-    toast("Connected with "+target.fullName+" (Demo) 🤝 +15 XP");
-  }else{
-    notify(targetId,"🤝 "+m.fullName+" sent you a learning request.");
-    toast("Learning request sent to "+target.fullName+" 🤝");
-  }
+  notify(targetId,"🤝 "+m.fullName+" sent you a learning request.");
+  toast("Learning request sent to "+target.fullName+" 🤝");
   save();render();
 }
 function maybeIssueCertificate(student,skillName){
@@ -1420,7 +1440,7 @@ function completeSession(sess){
   var student=userById(sess.studentId),teacher=userById(sess.teacherId);
   if(student)addXP(student,50);if(teacher)addXP(teacher,50);
   if(student)notify(student.id,"🎓 Session completed: "+sess.skillName+". +50 XP");
-  if(teacher&&!teacher.isDemo)notify(teacher.id,"🎓 Session completed: "+sess.skillName+" with "+(student?student.fullName:"a student")+". +50 XP");
+  if(teacher)notify(teacher.id,"🎓 Session completed: "+sess.skillName+" with "+(student?student.fullName:"a student")+". +50 XP");
   var cert=student?maybeIssueCertificate(student,sess.skillName):null;
   save();
   toast(cert?"🎓 Session completed — certificate earned for "+sess.skillName+"!":"🎓 Session marked completed. +50 XP");
@@ -1451,17 +1471,12 @@ function bookSession(m,teacherId,skillId,method,date,time,duration){
   }
   var sess={id:uid("session"),studentId:m.id,teacherId:teacherId,skillName:skill.skillName,method:method,date:date,time:time,
     duration:duration,price:price,commission:commission,teacherEarns:teacherEarns,isFreeFirst:isFreeFirst,
-    status:teacher.isDemo?"accepted":"pending",notes:[],resources:[],studentConfirmed:false,teacherConfirmed:!!teacher.isDemo,createdAt:now()};
+    status:"pending",notes:[],resources:[],studentConfirmed:false,teacherConfirmed:false,createdAt:now()};
   db.sessions.push(sess);
   if(price>0)db.txns.push({id:uid("txn"),userId:m.id,teacherId:teacherId,sessionId:sess.id,amount:price,
     label:"Paid session: "+skill.skillName+" with "+teacher.fullName+" (platform fee ₹"+commission+", teacher earns ₹"+teacherEarns+")",status:"paid (test mode)",createdAt:now()});
-  if(teacher.isDemo){
-    notify(m.id,"📅 "+teacher.fullName+" (Demo) accepted your "+skill.skillName+" session on "+date+" at "+time+".");
-    toast(isFreeFirst?"🎁 Free first class booked with "+teacher.fullName+"!":price>0?"Session booked (test payment ₹"+price+").":"Session booked with "+teacher.fullName+" 📅");
-  }else{
-    notify(teacherId,"📅 "+m.fullName+" requested a "+skill.skillName+" session on "+date+" at "+time+".");
-    toast("Session request sent to "+teacher.fullName+" 📅");
-  }
+  notify(teacherId,"📅 "+m.fullName+" requested a "+skill.skillName+" session on "+date+" at "+time+".");
+  toast(isFreeFirst?"🎁 Free first class requested with "+teacher.fullName+" — waiting for them to accept.":"Session request sent to "+teacher.fullName+" 📅");
   save();go("sessions");return null;
 }
 
@@ -1533,8 +1548,6 @@ document.addEventListener("click",function(e){
       if(act==="session-accept"){s.status="accepted";notify(s.studentId,"📅 Your "+s.skillName+" session on "+s.date+" was accepted.");toast("✅ Session accepted.");save();render();}
       else if(act==="session-decline"){s.status="declined";notify(s.studentId,"Your "+s.skillName+" session request was declined.");toast("Session declined.");save();render();}
       else if(act==="session-complete"){s.studentConfirmed=s.studentId===m.id?true:s.studentConfirmed;s.teacherConfirmed=s.teacherId===m.id?true:s.teacherConfirmed;
-        var other=userById(s.studentId===m.id?s.teacherId:s.studentId);
-        if(other&&other.isDemo){s.studentConfirmed=true;s.teacherConfirmed=true;}
         if(s.studentConfirmed&&s.teacherConfirmed)completeSession(s);
         else{notify(s.studentId===m.id?s.teacherId:s.studentId,"🎓 "+m.fullName+" confirmed the "+s.skillName+" session is complete. Please confirm too.");save();toast("✅ Completion confirmed. Waiting for your partner to confirm.");}
         render();}
@@ -1556,8 +1569,6 @@ document.addEventListener("click",function(e){
     case "learning-confirm":{
       var ls=db.sessions.find(function(x){return x.id===id;});if(!ls)break;
       if(ls.studentId===m.id)ls.studentConfirmed=true;else ls.teacherConfirmed=true;
-      var lo=userById(ls.studentId===m.id?ls.teacherId:ls.studentId);
-      if(lo&&lo.isDemo){ls.studentConfirmed=true;ls.teacherConfirmed=true;}
       if(ls.studentConfirmed&&ls.teacherConfirmed)completeSession(ls);
       else{notify(ls.studentId===m.id?ls.teacherId:ls.studentId,"🎓 "+m.fullName+" confirmed the "+ls.skillName+" session is complete.");save();toast("✅ Confirmed. Waiting for your partner.");}
       render();break;}
@@ -1652,13 +1663,13 @@ document.addEventListener("submit",function(e){
     if(db.users.some(function(u){return u.email.toLowerCase()===f.email.toLowerCase();})){ui.authErr="This email is already registered. Log in instead — duplicate accounts are not allowed.";render();return;}
     if(db.users.some(function(u){return u.username.toLowerCase()===f.username.toLowerCase();})){ui.authErr="This username is taken. Please choose another.";render();return;}
     if(age<18&&(!f.guardianName||!f.guardianContact||!f.guardianConsent)){ui.authErr="Under-18 students need guardian name, guardian contact and guardian consent.";render();return;}
-    var hasAdmin=db.users.some(function(u){return u.isAdmin&&!u.isDemo;});
+    var hasAdmin=db.users.some(function(u){return u.isAdmin;});
     var id=uid("user");
     var user={id:id,studentCode:"SS-"+id,fullName:f.fullName,username:f.username,email:f.email,
       passHash:hashPw(f.password,f.username),age:age,city:f.city||"",school:f.school||"",board:f.board||"",schoolId:null,
       schoolVerification:f.school?"pending":"unverified",bio:"",guardianName:f.guardianName||"",guardianContact:f.guardianContact||"",
       guardianConsent:!!f.guardianConsent||age>=18,availableDays:"",availableTime:"",avatarColor:COLORS[id%COLORS.length],
-      isDemo:false,isAdmin:!hasAdmin,status:"active",emailVerified:false,isOnline:false,lastSeen:now(),xp:0,streak:0,lastActiveDay:"",
+      isAdmin:!hasAdmin,status:"active",emailVerified:false,isOnline:false,lastSeen:now(),xp:0,streak:0,lastActiveDay:"",
       createdAt:now(),sessionVersion:1,privacy:defaultPrivacy(),prefs:defaultPrefs()};
     db.users.push(user);
     if(user.school)db.users.filter(function(u){return u.isAdmin&&u.id!==id;}).forEach(function(a){notify(a.id,"🏫 "+user.fullName+" ("+user.studentCode+") needs school verification for "+user.school+".");});
@@ -1728,10 +1739,7 @@ document.addEventListener("submit",function(e){
       var toId=Number(f.toId);var target=userById(toId);
       if(!isConnected(m.id,toId)){toast("Connect first — messaging opens after acceptance.",true);break;}
       db.messages.push({id:uid("msg"),fromId:m.id,toId:toId,text:f.text,read:false,createdAt:now()});
-      if(target&&target.isDemo){
-        var replies=["That sounds great! 😊 When shall we start?","Nice! Check my available days on my profile and book a free first class 📅","I would love to swap skills with you. What do you want to learn first?","Perfect! Let us plan our first session this week 🎉"];
-        db.messages.push({id:uid("msg"),fromId:toId,toId:m.id,text:replies[db.messages.length%replies.length],read:false,createdAt:now()+1000});
-      }else if(target){notify(toId,"💬 New message from "+m.fullName+".");}
+      if(target)notify(toId,"💬 New message from "+m.fullName+".");
       save();render();break;}
     case "post-create":
       db.posts.push({id:uid("post"),userId:m.id,text:f.text,kind:f.kind==="achievement"?"achievement":"post",likes:[],comments:[],createdAt:now()});
