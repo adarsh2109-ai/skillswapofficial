@@ -24,3 +24,7 @@ Open `index.html` in a browser, or serve this folder with any static file server
 ## Notes
 
 Payments are in test mode until a live payment gateway is configured. Email delivery, video calling, and a verified schools dataset require external services/configuration.
+
+## GitHub version
+
+This repository contains the standalone single-file version of Skill Swap (`index.html`), matching the preview design and features. Data is saved in the visitor's browser (localStorage), so accounts and activity are per-browser in this version. Demo login for trying it: `priya_maths` / `demo1234` (demo students are labelled). The first real registered account becomes admin.
