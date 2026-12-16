@@ -157,6 +157,9 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:640px){:root{--pad:1rem}.orb{filter:blur(60px)}.hide-sm{display:none}.iconbtn{padding:.5rem .6rem;font-size:.88rem}}
+.syncpill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--border);background:var(--surface);color:var(--dim);border-radius:999px;padding:.42rem .7rem;font-size:.78rem;font-weight:800;white-space:nowrap}
+.syncpill.ok{color:var(--green)}.syncpill.busy{color:var(--amber)}.syncpill.err{color:var(--red);border-color:rgba(220,38,38,.45)}
+@media(max-width:640px){.syncpill .sync-text{display:none}.syncpill{padding:.42rem .55rem}}
 @media print{.sidebar,.bottomnav,.topbar,.ambient,.toast{display:none!important}.main{padding:0}}
 </style>
 </head>
@@ -164,34 +167,66 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="app" class="content"></div>
 <div id="overlay"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 "use strict";
-/* Skill Swap — single-file static version.
-   Data is stored in this browser (localStorage). No backend, no mail service,
-   no payment gateway and no video calling are configured in this version. */
-var LS_KEY = "skillswap_official_v1";
+/* Skill Swap — single-file app backed by Supabase Auth + public.app_records.
+   Accounts and shared app data sync across phones through Supabase.
+   localStorage is used only for the Supabase session and UI/private preferences.
+   Payments remain test mode and video calling is not configured. */
+var SUPABASE_URL = "https://ukhovpznelrjpvgknzua.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9-7Ieru-IYX9K940vsqPJg_Hv_PCytD"; /* public client key; RLS protects rows */
+var OLD_LS_KEY = "skillswap_official_v1";
+var UI_PREFS_KEY = "skillswap_ui_prefs_v2";
 var ADMIN_USERNAME = "adarsh_pandey"; /* sole admin account (case-insensitive) */
 var CATEGORIES = ["Academics","Music","Technology","Art & Design","Languages","Sports & Games","Photography & Media","Performing Arts","Cooking","Other"];
 var COLORS = ["#2563eb","#7c3aed","#db2777","#059669","#d97706","#0f766e","#dc2626","#4f46e5"];
-var ui = { view:"landing", studentId:null, chatWith:null, sessionId:null, settingsTab:"appearance",
+var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settingsTab:"appearance",
   explore:{q:"",cat:"",level:"",mode:"",city:""}, school:{q:"",state:"",district:"",city:"",board:""},
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
-  pendingVerifyEmail:"", resetEmail:"", shownCode:"", askFn:null, bookSkillId:null, rateStars:5, emojiFor:"" };
+  pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
+  askFn:null, bookSkillId:null, rateStars:5, emojiFor:"" };
+var COLLECTIONS = ["users","skills","wanted","connections","messages","sessions","posts","schools","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"];
+var sb = null;
+var authUser = null;
+var authLoadedFor = "";
+var authLoadingPromise = null;
+var recoveryMode = false;
+var remoteSnapshot = {}; /* rowId -> stable JSON of last known remote row */
+var syncStatus = "idle"; /* idle|loading|syncing|saved|error|offline */
+var syncMessage = "";
+var syncTimer = null;
+var syncRetryTimer = null;
+var syncInFlight = false;
+var syncQueued = false;
+var syncRetryDelay = 4000;
+var syncErrorToastAt = 0;
+var realtimeChannel = null;
+var realtimeConnected = false;
+var pollTimer = null;
+var lastRemoteRefreshAt = 0;
+var localPrefs = {global:{},byUser:{},oldLocalNotice:false};
 var db = null;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function $(s){return document.querySelector(s);}
 function now(){return Date.now();}
-function uid(kind){db.seq[kind]=(db.seq[kind]||0)+1;return db.seq[kind];}
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(db));}catch(e){}}
-function load(){try{var raw=localStorage.getItem(LS_KEY);if(raw){db=JSON.parse(raw);return;}}catch(e){} db=null;}
+function uid(kind){return kind+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);}
+function save(){persistLocalPrefs();scheduleSync();}
+function loadLocalPrefs(){try{var raw=localStorage.getItem(UI_PREFS_KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object")localPrefs={global:parsed.global||{},byUser:parsed.byUser||{},oldLocalNotice:!!parsed.oldLocalNotice};}}catch(e){}
+  try{var old=localStorage.getItem(OLD_LS_KEY);if(old){var oldDb=null;try{oldDb=JSON.parse(old);}catch(e2){}
+    if(oldDb&&Array.isArray(oldDb.users)&&oldDb.users.length)localPrefs.oldLocalNotice=true;
+    localStorage.removeItem(OLD_LS_KEY);persistLocalPrefs();}}catch(e){}}
+function persistLocalPrefs(){try{var m=(typeof me==="function")?me():null;
+    if(m&&authUser){localPrefs.byUser[authUser.id]=Object.assign({},m.prefs);
+      localPrefs.global={theme:m.prefs.theme,accent:m.prefs.accent,glass:m.prefs.glass,glassBlur:m.prefs.glassBlur,density:m.prefs.density,fontSize:m.prefs.fontSize,reduceMotion:m.prefs.reduceMotion};}
+    localStorage.setItem(UI_PREFS_KEY,JSON.stringify(localPrefs));}catch(e){}}
 function isAdminUsername(username){return String(username||"").trim().toLowerCase()===ADMIN_USERNAME;}
 /* Promote an existing @adarsh_pandey account in place (data/session untouched) and
    clear admin from every other account, incl. legacy "first account" admins. */
 function syncAdminRole(){if(!db||!Array.isArray(db.users))return false;var changed=false;
   db.users.forEach(function(u){var should=isAdminUsername(u.username);if(!!u.isAdmin!==should){u.isAdmin=should;changed=true;}});
   if(changed)save();return changed;}
-function hashPw(pw,salt){var h1=0xdeadbeef^salt.length,h2=0x41c6ce57^salt.length,s=salt+"::"+pw;for(var i=0;i<s.length;i++){var ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
 function fmtDate(ts){if(!ts)return "";return new Date(ts).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});}
 function fmtTime(ts){if(!ts)return "";return new Date(ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});}
 function ago(ts){if(!ts)return "Offline";var d=now()-ts;if(d<60000)return "just now";if(d<3600000)return Math.floor(d/60000)+"m ago";if(d<86400000)return Math.floor(d/3600000)+"h ago";return Math.floor(d/86400000)+"d ago";}
@@ -208,70 +243,20 @@ function defaultPrefs(){return {theme:"system",accent:"blue",glass:true,glassBlu
   prefCategories:"",sessionReminder:"1 hour before",learningGoal:"",billingName:"",billingCity:"",billingState:"",billingPin:"",upiId:""};}
 function defaultPrivacy(){return {publicProfile:true,showOnline:true,showSchool:true,showCity:true,allowMessages:"connections"};}
 
-function seed(){
-  db={seq:{user:0,skill:0,wanted:0,conn:0,msg:0,session:0,post:0,comment:0,school:0,ach:0,prog:0,cert:0,txn:0,report:0,notif:0,review:0},
-    users:[],skills:[],wanted:[],connections:[],messages:[],sessions:[],posts:[],schools:[],achievements:[],progress:[],
-    certs:[],txns:[],reports:[],notifs:[],follows:[],saved:[],blocks:[],favTeachers:[],wishlist:[],reviews:[],
-    categories:CATEGORIES.slice(),codes:{},loginAttempts:{},sessionUserId:null,sessionVersion:0,support:[],
+function emptyDb(){
+  return {users:[],skills:[],wanted:[],connections:[],messages:[],sessions:[],posts:[],schools:[],achievements:[],progress:[],
+    certs:[],txns:[],reports:[],notifs:[],follows:[],saved:[],blocks:[],favTeachers:[],wishlist:[],reviews:[],support:[],
+    categories:CATEGORIES.slice(),
     settings:{commissionPct:10,registrationFee:0,freeClassEnabled:true,freeClassDurationMins:30,announcement:"",platformName:"Skill Swap",logoEmoji:"🔁",cancellationWindowHours:2,
       refundPolicy:"Full refund if you cancel at least 2 hours before the session starts. No refund for no-shows. Test-mode payments only in this version."}};
-  save();
 }
-load(); if(!db || !db.users) seed();
-(function purgeSeededAccounts(){
-  if(!db||!Array.isArray(db.users))return;
-  var gone={},idents={};
-  db.users.forEach(function(u){
-    if(u.isDemo||/@demo\.skillswap$/i.test(u.email||"")){
-      gone[u.id]=true;
-      if(u.username)idents[String(u.username).toLowerCase()]=true;
-      if(u.email)idents[String(u.email).toLowerCase()]=true;
-    }
-  });
-  if(!Object.keys(gone).length)return;
-  function keep(list,fields){
-    if(!Array.isArray(list))return [];
-    return list.filter(function(x){return !fields.some(function(f){return gone[x[f]];});});
-  }
-  db.users=db.users.filter(function(u){return !gone[u.id];});
-  db.users.forEach(function(u){delete u.isDemo;});
-  db.skills=keep(db.skills,["userId"]);
-  db.wanted=keep(db.wanted,["userId"]);
-  db.connections=keep(db.connections,["fromId","toId"]);
-  db.messages=keep(db.messages,["fromId","toId"]);
-  db.sessions=keep(db.sessions,["studentId","teacherId"]);
-  db.posts=keep(db.posts,["userId"]);
-  db.posts.forEach(function(post){
-    post.likes=(post.likes||[]).filter(function(id){return !gone[id];});
-    post.comments=(post.comments||[]).filter(function(c){return !gone[c.userId];});
-  });
-  db.achievements=keep(db.achievements,["userId"]);
-  db.progress=keep(db.progress,["userId"]);
-  db.certs=keep(db.certs,["userId"]);
-  db.txns=keep(db.txns,["userId","teacherId"]);
-  db.reports=keep(db.reports,["fromId","targetId"]);
-  db.notifs=keep(db.notifs,["userId"]).filter(function(n){return String(n.text||"").indexOf("(Demo)")===-1;});
-  db.follows=keep(db.follows,["followerId","followingId"]);
-  db.saved=keep(db.saved,["userId","targetId"]);
-  db.blocks=keep(db.blocks,["byId","targetId"]);
-  db.favTeachers=keep(db.favTeachers,["userId","teacherId"]);
-  db.wishlist=keep(db.wishlist,["userId"]);
-  db.reviews=keep(db.reviews,["fromId","teacherId"]);
-  db.support=keep(db.support,["userId"]);
-  if(db.codes)Object.keys(db.codes).forEach(function(k){
-    if(idents[k]||gone[db.codes[k].userId])delete db.codes[k];
-  });
-  if(db.loginAttempts)Object.keys(db.loginAttempts).forEach(function(k){
-    if(idents[k])delete db.loginAttempts[k];
-  });
-  if(gone[db.sessionUserId])db.sessionUserId=null;
-  save();
-})();
-syncAdminRole();
+db = emptyDb();
+loadLocalPrefs();
 
 /* ---------- data helpers ---------- */
 function userById(id){return db.users.find(function(u){return u.id===id;})||null;}
-function me(){if(!db.sessionUserId)return null;var u=userById(db.sessionUserId);if(!u||u.sessionVersion!==db.sessionVersion||u.status!=="active")return null;return u;}
+function me(){if(!authUser)return null;var u=userById(authUser.id);if(!u||u.status!=="active")return null;return u;}
+function myProfile(){return authUser?userById(authUser.id):null;}
 function skillsOf(id){return db.skills.filter(function(s){return s.userId===id;});}
 function wantedOf(id){return db.wanted.filter(function(w){return w.userId===id;});}
 function isBlocked(a,b){return db.blocks.some(function(x){return (x.byId===a&&x.targetId===b)||(x.byId===b&&x.targetId===a);});}
@@ -284,7 +269,7 @@ function unreadNotifs(id){return db.notifs.filter(function(n){return n.userId===
 function notify(userId,text){if(!userId)return;db.notifs.push({id:uid("notif"),userId:userId,text:text,read:false,createdAt:now()});}
 function addXP(u,amt){if(!u)return;u.xp=(u.xp||0)+amt;var today=new Date().toDateString();if(u.lastActiveDay!==today){var y=new Date(now()-86400000).toDateString();u.streak=(u.lastActiveDay===y)?(u.streak||0)+1:1;u.lastActiveDay=today;}}
 function ratingOf(id){var r=db.reviews.filter(function(x){return x.teacherId===id;});if(!r.length)return null;return (r.reduce(function(a,x){return a+x.stars;},0)/r.length).toFixed(1);}
-function publicUsers(excludeId){return db.users.filter(function(u){return u.status==="active"&&u.id!==excludeId&&u.privacy.publicProfile&&!isBlocked(excludeId,u.id);});}
+function publicUsers(excludeId){return db.users.filter(function(u){return u.status==="active"&&u.id!==excludeId&&u.privacy&&u.privacy.publicProfile&&!isBlocked(excludeId,u.id);});}
 function badgesOf(u){
   var b=[];var done=db.sessions.filter(function(s){return s.status==="completed"&&(s.studentId===u.id||s.teacherId===u.id);}).length;
   var taught=db.sessions.filter(function(s){return s.status==="completed"&&s.teacherId===u.id;}).length;
@@ -302,7 +287,7 @@ function badgesOf(u){
   return b;
 }
 function applyAppearance(){
-  var u=me();var p=u?u.prefs:defaultPrefs();var r=document.documentElement;
+  var u=me();var p=u?u.prefs:Object.assign(defaultPrefs(),localPrefs.global||{});var r=document.documentElement;
   if(p.theme==="light"||p.theme==="dark")r.setAttribute("data-theme",p.theme);else r.removeAttribute("data-theme");
   r.setAttribute("data-accent",p.accent||"blue");
   r.setAttribute("data-glass",p.glass?"on":"off");
@@ -310,6 +295,520 @@ function applyAppearance(){
   r.setAttribute("data-density",p.density||"default");
   r.setAttribute("data-fontsize",p.fontSize||"medium");
   r.setAttribute("data-motion",p.reduceMotion?"reduced":"full");
+}
+
+/* ---------- Supabase sync engine (app_records) ---------- */
+var remoteLoading = false;
+var refreshInFlight = false;
+function cloneJson(x){return JSON.parse(JSON.stringify(x==null?null:x));}
+function stableStringify(x){
+  if(x===null||typeof x!=="object")return JSON.stringify(x);
+  if(Array.isArray(x))return "["+x.map(stableStringify).join(",")+"]";
+  return "{"+Object.keys(x).sort().map(function(k){return JSON.stringify(k)+":"+stableStringify(x[k]);}).join(",")+"}";
+}
+function isUuid(x){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(x||""));}
+function ownerFor(collection,rec){
+  var owner=null;
+  if(collection==="users")owner=rec.id;
+  else if(collection==="connections"||collection==="messages"||collection==="reports"||collection==="reviews")owner=rec.fromId;
+  else if(collection==="sessions")owner=rec.studentId;
+  else if(collection==="schools")owner=rec.suggestedBy;
+  else if(collection==="follows")owner=rec.followerId;
+  else if(collection==="blocks")owner=rec.byId;
+  else if(collection==="settings"||collection==="categories")owner=null; /* singleton rows: stable owner avoids churn/overwrite */
+  else owner=rec.userId;
+  return isUuid(owner)?owner:null;
+}
+function sanitizeRecord(collection,rec){
+  var data=cloneJson(rec||{});
+  delete data.password;delete data.passHash;delete data.guardianContact;
+  if(collection==="users"){
+    /* Email lives in Supabase Auth; guardian contact stays in private auth metadata.
+       Neither is copied into the shared profile record. */
+    delete data.email;delete data.guardianName;delete data.age;
+    if(data.privacy&&!data.privacy.showCity)delete data.city;
+    if(data.privacy&&!data.privacy.showSchool){delete data.school;delete data.board;delete data.schoolId;}
+    data.prefs=Object.assign(defaultPrefs(),data.prefs||{});
+    ["theme","accent","glass","glassBlur","density","fontSize","reduceMotion","billingName","billingCity","billingState","billingPin","upiId"]
+      .forEach(function(k){delete data.prefs[k];});
+  }
+  return data;
+}
+function deriveRecordId(collection,rec){
+  if(rec.id)return String(rec.id);
+  if(collection==="follows")return "follow-"+rec.followerId+"-"+rec.followingId;
+  if(collection==="saved")return "saved-"+rec.userId+"-"+rec.targetId;
+  if(collection==="blocks")return "block-"+rec.byId+"-"+rec.targetId;
+  if(collection==="favTeachers")return "fav-"+rec.userId+"-"+rec.teacherId;
+  if(collection==="support")return "support-"+rec.userId+"-"+(rec.createdAt||0)+"-"+String(rec.text||"").length;
+  return uid(collection);
+}
+function normalizeRecord(collection,rec){
+  var r=cloneJson(rec||{});
+  r.id=deriveRecordId(collection,r);
+  delete r.password;delete r.passHash;delete r.guardianContact;
+  if(collection==="users"){
+    r.fullName=r.fullName||r.name||"Student";
+    r.username=r.username||"student";
+    r.className=r.className||r.class||"";
+    var isOwn=!!(authUser&&r.id===authUser.id);
+    var meta=isOwn?(authUser.user_metadata||{}):{};
+    r.email=isOwn?(authUser.email||r.email||""):"";
+    r.guardianName=isOwn?(meta.guardian_name||r.guardianName||""):"";
+    r.age=isOwn?(Number(meta.age)||r.age||""):"";
+    if(isOwn){r.city=r.city||meta.city||"";r.school=r.school||meta.school||"";r.board=r.board||meta.board||"";r.className=r.className||meta.class_name||meta.class||"";}
+    if(r.privacy&&!r.privacy.showCity&&!isOwn)r.city="";
+    if(r.privacy&&!r.privacy.showSchool&&!isOwn){r.school="";r.board="";}
+    r.emailVerified=true;
+    r.status=r.status||"active";
+    r.studentCode=r.studentCode||"SS-?";
+    r.avatarColor=r.avatarColor||COLORS[Math.abs(String(r.username).split("").reduce(function(a,c){return a+c.charCodeAt(0);},0))%COLORS.length];
+    r.xp=r.xp||0;r.streak=r.streak||0;r.createdAt=r.createdAt||now();
+    r.privacy=Object.assign(defaultPrivacy(),r.privacy||{});
+    r.prefs=Object.assign(defaultPrefs(),r.prefs||{});
+    r.isAdmin=isAdminUsername(r.username);
+  }
+  if(collection==="posts"){r.likes=Array.isArray(r.likes)?r.likes:[];r.comments=Array.isArray(r.comments)?r.comments:[];}
+  if(collection==="sessions"){r.notes=Array.isArray(r.notes)?r.notes:[];r.resources=Array.isArray(r.resources)?r.resources:[];}
+  return r;
+}
+function serializeDb(){
+  var map={};
+  COLLECTIONS.forEach(function(collection){
+    (db[collection]||[]).forEach(function(rec){
+      rec.id=deriveRecordId(collection,rec);
+      var data=sanitizeRecord(collection,rec);
+      var rowId=collection+":"+rec.id;
+      map[rowId]={id:rowId,collection:collection,owner:ownerFor(collection,rec),data:data};
+    });
+  });
+  map["settings:platform"]={id:"settings:platform",collection:"settings",owner:ownerFor("settings",{}),data:cloneJson(db.settings)};
+  map["categories:all"]={id:"categories:all",collection:"categories",owner:ownerFor("categories",{}),data:{id:"all",items:db.categories.slice()}};
+  return map;
+}
+function computeSyncDiff(){
+  var current=serializeDb();var upserts=[];var deletes=[];
+  Object.keys(current).forEach(function(rowId){
+    var stable=stableStringify(current[rowId]);
+    if(remoteSnapshot[rowId]!==stable)upserts.push({row:current[rowId],stable:stable});
+  });
+  Object.keys(remoteSnapshot).forEach(function(rowId){
+    if(!current[rowId])deletes.push(rowId);
+  });
+  return {current:current,upserts:upserts,deletes:deletes};
+}
+function setSyncStatus(status,message){
+  syncStatus=status;syncMessage=message||"";
+  var el=document.getElementById("sync-indicator");
+  if(el){el.className="syncpill "+(status==="saved"?"ok":status==="error"||status==="offline"?"err":status==="syncing"||status==="loading"?"busy":"");
+    el.innerHTML=syncIndicatorInner();el.title=syncMessage||syncIndicatorLabel();}
+}
+function syncIndicatorLabel(){
+  if(syncStatus==="loading")return "Loading shared data…";
+  if(syncStatus==="syncing")return "Syncing…";
+  if(syncStatus==="saved")return "Synced";
+  if(syncStatus==="error")return "Sync failed — tap to retry";
+  if(syncStatus==="offline")return "Offline — changes queued";
+  return authUser?"Connected":"Supabase ready";
+}
+function syncIndicatorInner(){
+  var icon=syncStatus==="saved"?"☁️✓":syncStatus==="error"||syncStatus==="offline"?"☁️!":syncStatus==="syncing"||syncStatus==="loading"?"☁️…":"☁️";
+  return '<span aria-hidden="true">'+icon+'</span><span class="sync-text">'+esc(syncIndicatorLabel())+'</span>';
+}
+function syncIndicatorHtml(){
+  return '<button type="button" id="sync-indicator" class="syncpill '+(syncStatus==="saved"?"ok":syncStatus==="error"||syncStatus==="offline"?"err":syncStatus==="syncing"||syncStatus==="loading"?"busy":"")
+    +'" data-act="sync-retry" title="'+esc(syncMessage||syncIndicatorLabel())+'" aria-label="'+esc(syncIndicatorLabel())+'">'+syncIndicatorInner()+'</button>';
+}
+function scheduleSync(){
+  if(!sb||!authUser)return;
+  if(remoteLoading){syncQueued=true;return;}
+  if(syncInFlight){syncQueued=true;return;}
+  setSyncStatus(navigator.onLine?"syncing":"offline",navigator.onLine?"Saving to Supabase…":"You are offline. Changes are queued and will sync when you reconnect.");
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){flushSync();},600);
+}
+async function flushSync(){
+  if(!sb||!authUser||remoteLoading)return;
+  if(syncInFlight){syncQueued=true;return;}
+  var diff=computeSyncDiff();
+  if(!diff.upserts.length&&!diff.deletes.length){setSyncStatus("saved","All changes saved to Supabase.");return;}
+  syncInFlight=true;syncQueued=false;
+  setSyncStatus("syncing","Saving "+(diff.upserts.length+diff.deletes.length)+" change(s) to Supabase…");
+  var wasError=syncStatus==="error";
+  try{
+    if(diff.upserts.length){
+      var rows=diff.upserts.map(function(x){return {id:x.row.id,collection:x.row.collection,owner:x.row.owner,data:x.row.data,updated_at:new Date().toISOString()};});
+      var up=await sb.from("app_records").upsert(rows,{onConflict:"id"});
+      if(up.error)throw up.error;
+      diff.upserts.forEach(function(x){remoteSnapshot[x.row.id]=x.stable;});
+    }
+    if(diff.deletes.length){
+      var del=await sb.from("app_records").delete().in("id",diff.deletes);
+      if(del.error)throw del.error;
+      diff.deletes.forEach(function(rowId){delete remoteSnapshot[rowId];});
+    }
+    syncRetryDelay=4000;
+    setSyncStatus("saved","All changes saved to Supabase.");
+    if(wasError)toast("☁️ Sync recovered — your changes are saved.");
+  }catch(err){
+    var msg=(err&&err.message)?err.message:String(err||"Unknown sync error");
+    setSyncStatus(navigator.onLine?"error":"offline","Sync failed: "+msg+". Your changes are NOT saved yet — tap the cloud button to retry.");
+    if(now()-syncErrorToastAt>15000){syncErrorToastAt=now();toast("⚠️ Sync failed — changes are not saved yet. Check your connection; Skill Swap will keep retrying.",true);}
+    if(syncRetryTimer)clearTimeout(syncRetryTimer);
+    syncRetryTimer=setTimeout(function(){flushSync();},syncRetryDelay);
+    syncRetryDelay=Math.min(syncRetryDelay*2,30000);
+  }finally{
+    syncInFlight=false;
+    if(syncQueued){syncQueued=false;scheduleSync();}
+    else if(authUser&&syncStatus==="saved"){
+      var again=computeSyncDiff();
+      if(again.upserts.length||again.deletes.length)scheduleSync();
+    }
+  }
+}
+var PUBLIC_COLLECTIONS=["users","skills","wanted","posts","schools","certs","reviews","follows","settings","categories"];
+var PRIVATE_COLLECTIONS=["connections","messages","sessions","notifs","reports","support","txns","blocks","saved","favTeachers","wishlist","achievements","progress"];
+async function fetchRows(makeQuery){
+  var rows=[];var pageSize=1000;
+  for(var from=0;;from+=pageSize){
+    var res=await makeQuery().order("updated_at",{ascending:true}).range(from,from+pageSize-1);
+    if(res.error)throw res.error;
+    rows=rows.concat(res.data||[]);
+    if(!res.data||res.data.length<pageSize)break;
+  }
+  return rows;
+}
+function isAdminCandidate(){
+  var meta=(authUser&&authUser.user_metadata)||{};
+  var profile=myProfile();
+  return isAdminUsername(meta.username)||!!(profile&&profile.isAdmin);
+}
+async function fetchVisibleRows(){
+  /* Public student/skill data is shared with logged-in students. Private
+     collections are fetched only for their owner/participants (admin: all).
+     Supabase RLS should mirror this at the API level too. */
+  if(isAdminCandidate()){
+    return fetchRows(function(){return sb.from("app_records").select("id,collection,owner,data,updated_at");});
+  }
+  var uidValue=authUser.id;
+  var queries=[
+    function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PUBLIC_COLLECTIONS);},
+    function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PRIVATE_COLLECTIONS).eq("owner",uidValue);},
+    function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PRIVATE_COLLECTIONS).eq("data->>toId",uidValue);},
+    function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PRIVATE_COLLECTIONS).eq("data->>teacherId",uidValue);},
+    function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PRIVATE_COLLECTIONS).eq("data->>fromId",uidValue);},
+    function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PRIVATE_COLLECTIONS).eq("data->>studentId",uidValue);}
+  ];
+  var byId={};
+  for(var i=0;i<queries.length;i++){
+    var part=await fetchRows(queries[i]);
+    part.forEach(function(row){byId[row.id]=row;});
+  }
+  return Object.keys(byId).map(function(id){return byId[id];});
+}
+function snapshotFromRows(rows){
+  var snap={};
+  rows.forEach(function(row){snap[row.id]=stableStringify({id:row.id,collection:row.collection,owner:row.owner||null,data:row.data||{}});});
+  return snap;
+}
+function buildDbFromRows(rows){
+  var fresh=emptyDb();
+  rows.forEach(function(row){
+    if(row.collection==="settings"){fresh.settings=Object.assign(fresh.settings,row.data||{});}
+    else if(row.collection==="categories"){if(row.data&&Array.isArray(row.data.items)&&row.data.items.length)fresh.categories=row.data.items.slice();}
+    else if(COLLECTIONS.indexOf(row.collection)!==-1){fresh[row.collection].push(normalizeRecord(row.collection,row.data||{}));}
+  });
+  return fresh;
+}
+function mergeLocalPrefsIntoProfile(){
+  var profile=myProfile();if(!profile||!authUser)return;
+  var saved=localPrefs.byUser[authUser.id];
+  if(saved)profile.prefs=Object.assign(defaultPrefs(),profile.prefs||{},saved);
+}
+function applyRecordToDb(collection,data){
+  if(collection==="settings"){db.settings=Object.assign(emptyDb().settings,data||{});return;}
+  if(collection==="categories"){if(data&&Array.isArray(data.items)&&data.items.length)db.categories=data.items.slice();return;}
+  if(COLLECTIONS.indexOf(collection)===-1)return;
+  var rec=normalizeRecord(collection,data||{});
+  var idx=db[collection].findIndex(function(x){return String(x.id)===String(rec.id);});
+  if(idx===-1)db[collection].push(rec);else db[collection][idx]=rec;
+}
+function removeRecordFromDb(collection,recordId){
+  if(COLLECTIONS.indexOf(collection)===-1)return;
+  db[collection]=db[collection].filter(function(x){return String(x.id)!==String(recordId);});
+}
+function renderPreservingInput(){
+  var active=document.activeElement;
+  var saved=null;
+  if(active&&(active.tagName==="INPUT"||active.tagName==="TEXTAREA"||active.tagName==="SELECT")&&active.name){
+    var form=active.closest?active.closest("[data-form]"):null;
+    saved={formKind:form?form.getAttribute("data-form"):"",name:active.name,value:active.value,
+      start:(typeof active.selectionStart==="number")?active.selectionStart:null,
+      end:(typeof active.selectionEnd==="number")?active.selectionEnd:null};
+  }
+  var msg=document.getElementById("msg-input");
+  var msgValue=msg?msg.value:null;
+  render();
+  if(msgValue){
+    var nextMsg=document.getElementById("msg-input");
+    if(nextMsg&&!nextMsg.value)nextMsg.value=msgValue;
+  }
+  if(saved){
+    var selector=saved.formKind?'[data-form="'+saved.formKind+'"] [name="'+saved.name+'"]':'[name="'+saved.name+'"]';
+    var el=document.querySelector(selector);
+    if(el){el.value=saved.value;el.focus();
+      if(saved.start!==null&&el.setSelectionRange){try{el.setSelectionRange(saved.start,saved.end);}catch(e){}}}
+  }
+}
+async function loadRemoteData(){
+  remoteLoading=true;
+  setSyncStatus("loading","Loading students and shared data from Supabase…");
+  try{
+    var rows=await fetchVisibleRows();
+    remoteSnapshot=snapshotFromRows(rows);
+    db=buildDbFromRows(rows);
+    lastRemoteRefreshAt=now();
+    mergeLocalPrefsIntoProfile();
+    await ensureProfile();
+    mergeLocalPrefsIntoProfile();
+    setSyncStatus("saved","Shared data loaded from Supabase.");
+  }finally{remoteLoading=false;}
+  syncQueued=false;
+  await flushSync();
+}
+async function refreshRemoteData(reason){
+  if(!sb||!authUser||remoteLoading||refreshInFlight)return;
+  refreshInFlight=true;
+  try{
+    var diff=computeSyncDiff();
+    var pendingUpserts={};diff.upserts.forEach(function(x){pendingUpserts[x.row.id]=x.row;});
+    var pendingDeletes={};diff.deletes.forEach(function(id){pendingDeletes[id]=true;});
+    var rows=await fetchVisibleRows();
+    var fresh=buildDbFromRows(rows);
+    var oldDb=db;db=fresh;
+    Object.keys(pendingDeletes).forEach(function(rowId){
+      var parts=rowId.split(":");removeRecordFromDb(parts[0],parts.slice(1).join(":"));
+    });
+    Object.keys(pendingUpserts).forEach(function(rowId){
+      var row=pendingUpserts[rowId];applyRecordToDb(row.collection,row.data);
+    });
+    /* Keep this device's unsynced private/UI prefs on my profile. */
+    var oldMe=oldDb.users.find(function(u){return authUser&&u.id===authUser.id;});
+    var newMe=myProfile();
+    if(oldMe&&newMe)newMe.prefs=Object.assign(defaultPrefs(),newMe.prefs||{},oldMe.prefs||{});
+    remoteSnapshot=snapshotFromRows(rows);
+    lastRemoteRefreshAt=now();
+    mergeLocalPrefsIntoProfile();
+    if(authUser&&!myProfile()&&!ui.profileSetup){
+      var meta=authUser.user_metadata||{};
+      ui.profileSetup={username:meta.username||"",fullName:meta.full_name||meta.name||"",className:meta.class_name||meta.class||"",
+        age:meta.age||"",city:meta.city||"",school:meta.school||"",board:meta.board||""};
+      ui.view="profile-setup";
+    }
+    if(syncStatus==="error")setSyncStatus("syncing","Connection back — retrying sync…");
+    renderPreservingInput();
+    if(Object.keys(pendingUpserts).length||Object.keys(pendingDeletes).length)scheduleSync();
+    else if(syncStatus!=="syncing")setSyncStatus("saved","Shared data is up to date.");
+  }catch(err){
+    setSyncStatus(navigator.onLine?"error":"offline","Could not refresh shared data: "+((err&&err.message)||err)+". Showing the last loaded data.");
+  }finally{refreshInFlight=false;}
+}
+function handleRemoteRow(payload){
+  if(!authUser)return;
+  var row=payload.new&&payload.new.id?payload.new:payload.old;
+  if(!row||!row.id)return;
+  var current=serializeDb();
+  var localStable=current[row.id]?stableStringify(current[row.id]):null;
+  var localPending=(localStable||null)!==(remoteSnapshot[row.id]||null);
+  if(payload.eventType==="DELETE"){
+    delete remoteSnapshot[row.id];
+    if(!localPending){
+      var parts=row.id.split(":");removeRecordFromDb(parts[0],parts.slice(1).join(":"));
+      renderPreservingInput();
+    }else scheduleSync();
+    return;
+  }
+  var incoming={id:row.id,collection:row.collection,owner:row.owner||null,data:row.data||{}};
+  var incomingStable=stableStringify(incoming);
+  remoteSnapshot[row.id]=incomingStable;
+  lastRemoteRefreshAt=now();
+  if(localPending&&localStable!==incomingStable){scheduleSync();return;}
+  applyRecordToDb(row.collection,row.data||{});
+  mergeLocalPrefsIntoProfile();
+  renderPreservingInput();
+}
+function startRealtimeAndPolling(){
+  if(!sb||!authUser)return;
+  if(realtimeChannel){try{sb.removeChannel(realtimeChannel);}catch(e){}realtimeChannel=null;}
+  realtimeConnected=false;
+  try{
+    realtimeChannel=sb.channel("skillswap-app-records")
+      .on("postgres_changes",{event:"*",schema:"public",table:"app_records",filter:"collection=in.(users,skills,wanted,posts,schools,certs,reviews,follows,settings,categories)"},handleRemoteRow)
+      .on("postgres_changes",{event:"*",schema:"public",table:"app_records",filter:"owner=eq."+authUser.id},handleRemoteRow)
+      .subscribe(function(status){
+        realtimeConnected=(status==="SUBSCRIBED");
+        if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")realtimeConnected=false;
+      });
+  }catch(e){realtimeConnected=false;}
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(function(){
+    if(!authUser||document.hidden)return;
+    /* Poll visible rows every 15s: catches private participant records
+       (incoming messages/requests) that realtime owner filters cannot. */
+    refreshRemoteData(realtimeConnected?"poll-private":"poll");
+  },15000);
+}
+function stopRealtimeAndPolling(){
+  if(realtimeChannel&&sb){try{sb.removeChannel(realtimeChannel);}catch(e){}}
+  realtimeChannel=null;realtimeConnected=false;
+  if(pollTimer)clearInterval(pollTimer);pollTimer=null;
+}
+function nextStudentCode(){
+  var max=0;
+  db.users.forEach(function(u){var m=/^SS-(\d+)$/.exec(u.studentCode||"");if(m)max=Math.max(max,Number(m[1]));});
+  return "SS-"+(max+1);
+}
+function usernameTaken(username,exceptId){
+  return db.users.some(function(u){return u.id!==exceptId&&String(u.username||"").toLowerCase()===String(username||"").trim().toLowerCase();});
+}
+async function createProfile(values){
+  var existing=myProfile();
+  if(existing){save();await flushSync();if(syncStatus==="error")throw new Error(syncMessage||"Profile could not be saved to Supabase.");return existing;}
+  var meta=(authUser&&authUser.user_metadata)||{};
+  var username=String(values.username||"").trim();
+  var user={id:authUser.id,studentCode:nextStudentCode(),fullName:String(values.fullName||"Student").trim(),
+    username:username,email:authUser.email||"",age:Number(values.age)||16,className:values.className||"",
+    city:values.city||"",school:values.school||"",board:values.board||"",schoolId:null,
+    schoolVerification:values.school?"pending":"unverified",bio:"",
+    guardianName:values.guardianName||meta.guardian_name||"",
+    guardianConsent:!!(values.guardianConsent||meta.guardian_consent||Number(values.age)>=18),
+    availableDays:"",availableTime:"",
+    avatarColor:COLORS[Math.abs(username.split("").reduce(function(a,c){return a+c.charCodeAt(0);},0))%COLORS.length],
+    isAdmin:isAdminUsername(username),status:"active",emailVerified:true,isOnline:true,lastSeen:now(),
+    xp:0,streak:1,lastActiveDay:new Date().toDateString(),createdAt:now(),
+    privacy:defaultPrivacy(),prefs:Object.assign(defaultPrefs(),localPrefs.byUser[authUser.id]||{})};
+  db.users.push(user);
+  if(user.school)db.users.filter(function(u){return u.isAdmin&&u.id!==user.id;}).forEach(function(a){
+    notify(a.id,"🏫 "+user.fullName+" ("+user.studentCode+") needs school verification for "+user.school+".");});
+  notify(user.id,"🎉 Welcome to Skill Swap, "+user.fullName.split(" ")[0]+"! Add your skills in Edit Profile to get matched.");
+  ui.profileSetup=null;
+  save();
+  await flushSync();
+  if(syncStatus==="error")throw new Error(syncMessage||"Profile could not be saved to Supabase.");
+  return user;
+}
+async function ensureProfile(){
+  if(!authUser)return null;
+  var existing=myProfile();
+  if(existing){
+    existing.email=authUser.email||existing.email||"";
+    existing.emailVerified=true;
+    existing.isAdmin=isAdminUsername(existing.username);
+    if(existing.status==="active"){existing.isOnline=true;existing.lastSeen=now();addXP(existing,0);}
+    mergeLocalPrefsIntoProfile();
+    save();
+    return existing;
+  }
+  var meta=authUser.user_metadata||{};
+  var candidate=String(meta.username||"").trim();
+  var values={username:candidate,fullName:meta.full_name||meta.name||"",className:meta.class_name||meta.class||"",
+    age:meta.age||"",city:meta.city||"",school:meta.school||"",board:meta.board||"",
+    guardianName:meta.guardian_name||"",guardianConsent:!!meta.guardian_consent};
+  if(/^[a-zA-Z0-9_]{3,20}$/.test(candidate)&&values.fullName&&!usernameTaken(candidate,authUser.id)){
+    return createProfile(values);
+  }
+  ui.profileSetup=values;
+  return null;
+}
+function authRedirectUrl(){return window.location.href.split("#")[0];}
+function updatePrivateMetadata(profile){
+  if(!sb||!profile)return;
+  sb.auth.updateUser({data:{username:profile.username,full_name:profile.fullName,name:profile.fullName,
+    age:profile.age||"",class_name:profile.className||"",city:profile.city||"",school:profile.school||"",
+    board:profile.board||"",guardian_name:profile.guardianName||"",guardian_consent:!!profile.guardianConsent}})
+    .then(function(res){if(res.error)toast("Private profile details could not be saved to your account: "+friendlyAuthError(res.error),true);});
+}
+function friendlyAuthError(err){
+  var msg=(err&&err.message)?err.message:String(err||"Something went wrong.");
+  if(/invalid login credentials/i.test(msg))return "Incorrect email or password. Please check and try again.";
+  if(/email not confirmed/i.test(msg))return "Your email is not confirmed yet. Open the confirmation link we emailed you, then log in.";
+  if(/user already registered|already been registered/i.test(msg))return "This email is already registered. Log in instead, or use Forgot password.";
+  if(/password should be|password.*least/i.test(msg))return "Password is too weak. Use at least 8 characters with letters and numbers.";
+  if(/rate limit|too many/i.test(msg))return "Too many attempts. Please wait a few minutes and try again.";
+  if(/fetch|network|failed/i.test(msg))return "Could not reach Supabase. Check your internet connection and try again.";
+  return msg;
+}
+async function handleAuthSession(session){
+  if(!session||!session.user)return;
+  var uidValue=session.user.id;
+  if(authLoadedFor===uidValue&&myProfile()){authUser=session.user;return;}
+  if(authLoadingPromise&&authUser&&authUser.id===uidValue)return authLoadingPromise;
+  authUser=session.user;
+  if(!recoveryMode){ui.view="loading";render();}
+  authLoadingPromise=(async function(){
+    try{
+      await loadRemoteData();
+      authLoadedFor=uidValue;
+      startRealtimeAndPolling();
+      if(recoveryMode){ui.view="reset-password";render();return;}
+      if(ui.profileSetup){ui.view="profile-setup";render();return;}
+      var profile=myProfile();
+      if(profile&&profile.status!=="active"){ui.view="account-status";render();return;}
+      if(["loading","landing","login","register","check-email","forgot","connection-error"].indexOf(ui.view)!==-1)go("dashboard");
+      else render();
+    }catch(err){
+      ui.connectionError="Could not load your Skill Swap data from Supabase. "+friendlyAuthError(err);
+      ui.view="connection-error";render();
+    }finally{authLoadingPromise=null;}
+  })();
+  return authLoadingPromise;
+}
+async function initApp(){
+  render();
+  if(!window.supabase||!window.supabase.createClient){
+    ui.connectionError="The Supabase library could not load. Check your internet connection and tap Retry.";
+    ui.view="connection-error";render();return;
+  }
+  try{
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"skillswap-supabase-auth"}
+    });
+  }catch(err){
+    ui.connectionError="Supabase could not start. "+friendlyAuthError(err);
+    ui.view="connection-error";render();return;
+  }
+  sb.auth.onAuthStateChange(function(event,session){
+    if(event==="PASSWORD_RECOVERY"&&session){
+      recoveryMode=true;authUser=session.user;ui.view="reset-password";ui.authErr="";ui.authMsg="Set a new password for your account.";
+      render();handleAuthSession(session);
+    }else if(event==="SIGNED_IN"&&session){
+      handleAuthSession(session);
+    }else if(event==="SIGNED_OUT"){
+      authUser=null;authLoadedFor="";db=emptyDb();remoteSnapshot={};ui.profileSetup=null;stopRealtimeAndPolling();
+      setSyncStatus("idle","");
+      if(ui.view!=="check-email")ui.view="landing";
+      render();
+    }
+  });
+  window.addEventListener("focus",function(){
+    if(authUser&&now()-lastRemoteRefreshAt>15000)refreshRemoteData("focus");
+  });
+  window.addEventListener("online",function(){
+    if(authUser){flushSync();refreshRemoteData("online");}
+  });
+  try{
+    var result=await sb.auth.getSession();
+    if(result.error)throw result.error;
+    if(result.data&&result.data.session){
+      if(/type=recovery/.test(window.location.hash||""))recoveryMode=true;
+      await handleAuthSession(result.data.session);
+    }else{
+      ui.view="landing";setSyncStatus("idle","");render();
+    }
+  }catch(err){
+    ui.connectionError="Could not connect to Supabase. "+friendlyAuthError(err);
+    ui.view="connection-error";render();
+  }
 }
 
 /* ---------- shared components ---------- */
@@ -353,21 +852,26 @@ function selectInput(name,options,val){return '<select class="input" name="'+nam
 function checkInput(name,label,checked){return '<label class="check"><input type="checkbox" name="'+name+'"'+(checked?" checked":"")+'> <span>'+esc(label)+'</span></label>';}
 
 /* ---------- landing & auth ---------- */
+function oldLocalNoticeHtml(){
+  if(!localPrefs.oldLocalNotice)return "";
+  return '<div class="noticebox" style="margin:1rem 0"><b>☁️ Skill Swap is now shared across phones.</b> '
+  +'This device had an old browser-only account. Old passwords cannot be moved, so please register again with your email — after that, your ID and data will appear on every phone. '
+  +'<button class="btn btn-g btn-sm" data-act="dismiss-old-local" style="margin-left:.4rem">Got it</button></div>';
+}
 function viewLanding(){
   var s=db.settings;
-  var totalStudents=db.users.filter(function(u){return u.status==="active"&&u.emailVerified;}).length;
-  var stats=[["Verified Students",totalStudents,"var(--accent)"],["Skills Shared",db.skills.length,"var(--green)"],["Skill Exchanges Scheduled",db.sessions.length,"#7c3aed"]];
   return '<div class="wrap view">'
   +'<header class="spread" style="padding:1rem 0"><div class="row"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><span><span class="black" style="font-size:1.5rem;display:block;line-height:1.1">'+esc(s.platformName)+'</span><span class="dim tiny bold">Student Skill Exchange &amp; Learning Platform</span></span></div>'
-  +'<div class="row"><button class="btn btn-g" data-act="go" data-view="login">Log in</button><button class="btn btn-p" data-act="go" data-view="register">Join free</button></div></header>'
+  +'<div class="row">'+syncIndicatorHtml()+'<button class="btn btn-g" data-act="go" data-view="login">Log in</button><button class="btn btn-p" data-act="go" data-view="register">Join free</button></div></header>'
+  +oldLocalNoticeHtml()
   +(s.announcement?'<p class="noticebox" style="margin-bottom:1rem">'+esc(s.announcement)+'</p>':"")
   +'<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:center;gap:2rem;padding:2rem 0">'
   +'<div>'+chip("🎓 Students teaching students","amber")
   +'<h1 class="hero-h" style="margin-top:1rem">Tum Guitar sikhao,<br>woh tumhe Maths sikhayega.</h1>'
-  +'<p class="dim" style="font-size:1.1rem;margin-top:1rem;max-width:34rem">Skill Swap connects students who teach what they know and learn what they want — free through skill exchange, or through safe paid sessions with guardian-approved payments.</p>'
+  +'<p class="dim" style="font-size:1.1rem;margin-top:1rem;max-width:34rem">Skill Swap connects students who teach what they know and learn what they want — free through skill exchange, or through safe paid sessions with guardian-approved payments. Your account now syncs across all your phones.</p>'
   +'<div class="row" style="margin-top:1.4rem"><button class="btn btn-p" data-act="go" data-view="register">Create free account</button><button class="btn btn-g" data-act="go" data-view="login">I already have an account</button></div>'
   +'<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.8rem;max-width:32rem">'
-  +stats.map(function(x){return '<div class="card" style="padding:1rem"><p class="stat-num" style="color:'+x[2]+'">'+x[1]+'</p><p class="dim small">'+x[0]+'</p></div>';}).join("")
+  +[["☁️","Shared across phones"],["✅","Email-verified accounts"],["🎁","First class free"]].map(function(x){return '<div class="card" style="padding:1rem"><p style="font-size:1.5rem" aria-hidden="true">'+x[0]+'</p><p class="dim small bold">'+x[1]+'</p></div>';}).join("")
   +'</div></div>'
   +'<div class="card solid"><h3 class="black" style="font-size:1.15rem">How a perfect match works</h3>'
   +'<div class="row" style="margin-top:1rem;align-items:stretch;text-align:center">'
@@ -382,7 +886,7 @@ function viewLanding(){
   +'<section style="padding:1.5rem 0"><h2 class="black" style="text-align:center;font-size:1.8rem;margin-bottom:1.4rem">Two Flexible Ways to Learn</h2>'
   +'<div class="grid g2">'
   +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" style="background:var(--green)" aria-hidden="true">🤝</span><h3 class="black" style="font-size:1.25rem">A. Free Skill Exchange</h3><p class="dim small">Swap what you already know for a new skill — teach Guitar while learning Mathematics at ₹0 cost, with automatic mutual match detection.</p><button class="btn btn-g" data-act="go" data-view="register">Start swapping free</button></div>'
-  +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" aria-hidden="true">₹</span><h3 class="black" style="font-size:1.25rem">B. First Class FREE + Paid Mentoring</h3><p class="dim small">Get 1 FREE introductory class with any new teacher per skill'+(s.freeClassEnabled?"":" (offer currently off)")+', then continue with transparent pricing ('+s.commissionPct+'% platform fee) and guardian-approved safety. Payments run in test mode in this version.</p><button class="btn btn-g" data-act="go" data-view="register">Try a free first class</button></div></div>'
+  +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" aria-hidden="true">₹</span><h3 class="black" style="font-size:1.25rem">B. First Class FREE + Paid Mentoring</h3><p class="dim small">Get 1 FREE introductory class with any new teacher per skill'+(s.freeClassEnabled?"":" (offer currently off)")+', then continue with transparent pricing ('+s.commissionPct+'% platform fee) and guardian-approved safety. Payments run in test mode.</p><button class="btn btn-g" data-act="go" data-view="register">Try a free first class</button></div></div>'
   +'<div class="card" style="margin-top:1rem"><div class="row"><span style="font-size:1.8rem" aria-hidden="true">🛡️</span><div><h3 class="black">Safe for Students</h3><p class="dim small">Guardian consent for under-18s, in-app messaging only after connection, no public phone numbers or emails, reporting &amp; blocking, and admin moderation.</p></div></div></div></section>'
   +'<section id="all-features" style="padding:1.5rem 0"><h2 class="black" style="text-align:center;font-size:1.8rem">Sab kuch ek hi app mein 🚀</h2>'
   +'<p class="dim" style="text-align:center;margin:.5rem auto 1.4rem;max-width:36rem">Dock se har feature ek tap par — Home, Explore, Matches, Messages, Sessions, Profile aur Settings. Login ke baad ye sab milta hai:</p>'
@@ -390,11 +894,11 @@ function viewLanding(){
   +[["✨","Smart Matches"],["🎁","First Class FREE"],["💬","Messages"],["📅","Sessions"],["📚","Learning Room"],["🌍","Community Feed"],["🏆","XP, Badges & Leaderboard"],["🎓","Certificates"],["🤖","AI Assistant"],["🏫","School Directory"],["🎖️","Achievements"],["📈","Skill Progress"],["⭐","Favourites & Wishlist"],["🔖","Saved Profiles"],["💳","Paid Learning"],["⚙️","8-Section Settings"],["🔔","Alerts"],["🛡️","Safety & Admin"]]
     .map(function(f){return '<button class="feat-tile" data-act="go" data-view="register"><span class="fic" aria-hidden="true">'+f[0]+'</span>'+f[1]+'</button>';}).join("")
   +'</div></section>'
-  +'<section id="new-members" style="padding:1.5rem 0"><div class="spread" style="margin-bottom:1rem"><h2 class="black" style="font-size:1.5rem">🆕 New Members</h2><span class="dim tiny bold">Newest first</span></div>'+newMembers(6)+'</section>'
-  +'<section id="landing-explore" style="padding:1rem 0"><h2 class="black" style="font-size:1.5rem;margin-bottom:1rem">Explore Students</h2>'
-  +(publicUsers(0).length?'<div class="grid g3">'+publicUsers(0).slice(0,3).map(function(u){return profileCard(u);}).join("")+'</div>'
-    :emptyState("🎓","No students yet","Be the first student to join Skill Swap — create a free account and add the skills you can teach and want to learn."))+'</section>'
-  +'<p class="dim small" style="text-align:center;margin-top:1.5rem">Registration is '+(s.registrationFee>0?"₹"+s.registrationFee:"free")+'. Under-18 students need guardian consent. This GitHub version stores data in your own browser.</p>'
+  +'<section id="new-members" style="padding:1.5rem 0"><div class="card solid" style="text-align:center;padding:2rem 1.25rem"><p style="font-size:2.2rem" aria-hidden="true">🆕</p>'
+  +'<h2 class="black" style="font-size:1.5rem;margin-top:.4rem">New Members &amp; Explore</h2>'
+  +'<p class="dim" style="margin:.6rem auto 1.2rem;max-width:34rem">Students are visible only to logged-in, email-verified members. Log in to see real students from every phone in Explore, New Members and Smart Matches — no fake profiles are shown here.</p>'
+  +'<div class="row" style="justify-content:center"><button class="btn btn-p" data-act="go" data-view="login">Log in to see students</button><button class="btn btn-g" data-act="go" data-view="register">Join free</button></div></div></section>'
+  +'<p class="dim small" style="text-align:center;margin-top:1.5rem">Registration is '+(s.registrationFee>0?"₹"+s.registrationFee:"free")+'. Under-18 students need guardian consent. Accounts and shared data are stored securely in Supabase and sync across phones.</p>'
   +'</div>'+landingDock();
 }
 function landingDock(){
@@ -410,61 +914,101 @@ function authShell(title,sub,inner){
   +(ui.authMsg?'<p class="okbox" style="margin-bottom:1rem" role="status">'+esc(ui.authMsg)+'</p>':"")
   +inner+'</div>';
 }
+function viewLoading(){
+  return '<div class="wrap view" style="max-width:36rem;text-align:center;padding-top:4rem">'
+  +'<p style="font-size:3rem" aria-hidden="true">☁️</p><h2 class="black" style="font-size:1.7rem;margin-top:.6rem">Connecting to Skill Swap…</h2>'
+  +'<p class="dim" style="margin-top:.6rem">Loading your account and shared student data from Supabase.</p>'
+  +'<p style="margin-top:1.2rem">'+syncIndicatorHtml()+'</p></div>';
+}
+function viewConnectionError(){
+  return '<div class="wrap view" style="max-width:36rem;text-align:center;padding-top:4rem">'
+  +'<p style="font-size:3rem" aria-hidden="true">📡</p><h2 class="black" style="font-size:1.7rem;margin-top:.6rem">Connection problem</h2>'
+  +'<p class="errbox" style="margin:1rem 0;text-align:left" role="alert">'+esc(ui.connectionError||"Skill Swap could not reach Supabase.")+'</p>'
+  +'<p class="dim small">Your account is safe. Check your internet connection, then retry.</p>'
+  +'<div class="row" style="justify-content:center;margin-top:1.4rem"><button class="btn btn-p" data-act="retry-connection">🔄 Retry connection</button>'
+  +'<button class="btn btn-o" data-act="logout-now">Log out</button></div></div>';
+}
+function viewAccountStatus(){
+  var profile=myProfile();
+  return '<div class="wrap view" style="max-width:36rem;text-align:center;padding-top:4rem">'
+  +'<p style="font-size:3rem" aria-hidden="true">🛡️</p><h2 class="black" style="font-size:1.7rem;margin-top:.6rem">Account '+(profile?esc(profile.status):"unavailable")+'</h2>'
+  +'<p class="dim" style="margin:.8rem 0 1.4rem">This Skill Swap account is currently '+(profile?esc(profile.status):"unavailable")+'. Please contact the admin if you think this is a mistake.</p>'
+  +'<button class="btn btn-p" data-act="logout-now">Log out</button></div>';
+}
 function viewLogin(){
-  return authShell("Welcome back 👋","Log in to continue swapping skills.",
-  '<form data-form="login" class="stack" style="gap:1rem">'
-  +field("Email or username",textInput("identifier","","you@example.com or username","text",'autocomplete="username" required'))
+  return authShell("Welcome back 👋","Log in with your verified email. Your ID and data will be the same on every phone.",
+  oldLocalNoticeHtml()
+  +'<form data-form="login" class="stack" style="gap:1rem">'
+  +field("Email",textInput("email",ui.pendingEmail,"you@example.com","email",'autocomplete="email" required'))
   +field("Password",textInput("password","","Your password","password",'autocomplete="current-password" required'))
   +'<button class="btn btn-p btn-block" type="submit">Log in</button></form>'
   +'<div class="spread" style="margin-top:1rem"><button class="btn btn-g btn-sm" data-act="go" data-view="forgot">Forgot password?</button>'
   +'<button class="btn btn-g btn-sm" data-act="go" data-view="register">New here? Register</button></div>'
-  +'<p class="noticebox" style="margin-top:1.4rem">No account yet? Register free, verify your email, and start swapping skills.</p>');
+  +'<p class="noticebox" style="margin-top:1.4rem">No account yet? Register free, confirm your email, and start swapping skills.</p>');
 }
 function viewRegister(){
-  return authShell("Join Skill Swap 🎓","Create your free student account. You will get a permanent Student ID.",
-  '<form data-form="register" class="stack" style="gap:1rem">'
-  +field("Full name",textInput("fullName","","e.g. Adarsh Pandey","text",'autocomplete="name" required'))
+  var d=ui.registerDraft||{};
+  return authShell("Join Skill Swap 🎓","Create your free student account. We will email you a confirmation link; after confirming and logging in, you will get a permanent Student ID.",
+  oldLocalNoticeHtml()
+  +'<form data-form="register" class="stack" style="gap:1rem">'
+  +field("Full name",textInput("fullName",d.fullName,"e.g. Adarsh Pandey","text",'autocomplete="name" required'))
   +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
-  +field("Username",textInput("username","","e.g. adarsh_pandey","text",'autocomplete="username" required'))
-  +field("Age",textInput("age","16","","number",'min="8" max="30" required'))+'</div>'
-  +field("Email",textInput("email","","you@example.com","email",'autocomplete="email" required'))
+  +field("Username",textInput("username",d.username,"e.g. adarsh_pandey","text",'autocomplete="username" required'))
+  +field("Age",textInput("age",d.age||"16","","number",'min="8" max="30" required'))
+  +field("Class (optional)",textInput("className",d.className,"e.g. Class 11"))+'</div>'
+  +'<p class="dim tiny">If your username is already taken by another student, we will ask you to pick a different one after your first login.</p>'
+  +field("Email",textInput("email",d.email,"you@example.com","email",'autocomplete="email" required'))
   +field("Password (at least 8 characters, letters + numbers)",textInput("password","","Create a strong password","password",'autocomplete="new-password" required'))
   +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
-  +field("City",textInput("city","","e.g. Lucknow"))
-  +field("School name (optional)",textInput("school","","Your school"))+'</div>'
-  +field("School board",selectInput("board",[["","Select board (optional)"],["CBSE","CBSE"],["ICSE","ICSE"],["State Board","State Board"],["Other","Other"]],""))
+  +field("City",textInput("city",d.city,"e.g. Lucknow"))
+  +field("School name (optional)",textInput("school",d.school,"Your school"))+'</div>'
+  +field("School board",selectInput("board",[["","Select board (optional)"],["CBSE","CBSE"],["ICSE","ICSE"],["State Board","State Board"],["Other","Other"]],d.board||""))
   +'<div class="card solid stack" style="gap:.8rem"><p class="bold">👨‍👩‍👧 Guardian consent (required if you are under 18)</p>'
-  +field("Guardian name",textInput("guardianName","","Parent / guardian name"))
-  +field("Guardian contact (never shown publicly)",textInput("guardianContact","","Guardian phone or email"))
-  +checkInput("guardianConsent","My guardian knows and agrees that I am joining Skill Swap.",false)+'</div>'
+  +field("Guardian name",textInput("guardianName",d.guardianName,"Parent / guardian name"))
+  +field("Guardian contact (private — never shown to students)",textInput("guardianContact",d.guardianContact,"Guardian phone or email"))
+  +checkInput("guardianConsent","My guardian knows and agrees that I am joining Skill Swap.",!!d.guardianConsent)+'</div>'
   +'<p class="noticebox">🛡️ Admin access is reserved for the @adarsh_pandey account.</p>'
-  +'<button class="btn btn-p btn-block" type="submit">Create account &amp; verify email</button></form>'
+  +'<button class="btn btn-p btn-block" type="submit">Create account &amp; email me a confirmation link</button></form>'
   +'<p class="dim small" style="margin-top:1rem;text-align:center">Already have an account? <button class="btn btn-g btn-sm" data-act="go" data-view="login">Log in</button></p>');
 }
-function codeNotice(){
-  if(!ui.shownCode)return "";
-  return '<p class="noticebox" style="margin-bottom:1rem">📩 <b>Your code: '+esc(ui.shownCode)+'</b><br><span class="small">This static GitHub version has no email service, so the verification code is shown here in the app instead of being emailed. On the live platform it would be sent to your email.</span></p>';
-}
-function viewVerify(){
-  return authShell("Verify your email 📩","Email verification is compulsory. Enter the 6-digit code for "+(ui.pendingVerifyEmail||"your email")+".",
-  codeNotice()
-  +'<form data-form="verify" class="stack" style="gap:1rem">'
-  +field("Verification code",textInput("code","","6-digit code","text",'inputmode="numeric" autocomplete="one-time-code" required'))
-  +'<button class="btn btn-p btn-block" type="submit">Verify &amp; continue</button></form>'
-  +'<div class="row" style="margin-top:1rem"><button class="btn btn-g btn-sm" data-act="resend-code">Resend code</button>'
-  +'<button class="btn btn-o btn-sm" data-act="go" data-view="login">Back to login</button></div>');
+function viewCheckEmail(){
+  return authShell("Check your email 📩","We sent a confirmation link to "+(ui.pendingEmail||"your email")+". Open it to confirm your account, then come back and log in.",
+  '<div class="card solid stack" style="gap:.8rem"><p>📬 <b>Next steps</b></p>'
+  +'<p class="dim small">1. Open the email from Supabase / Skill Swap.<br>2. Tap the confirmation link.<br>3. Return here and log in with the same email and password.</p>'
+  +'<p class="dim small">Check Spam / Promotions if you cannot see it. The link may take a minute to arrive.</p></div>'
+  +'<div class="row" style="margin-top:1.2rem"><button class="btn btn-p" data-act="go" data-view="login">I confirmed — log in</button>'
+  +'<button class="btn btn-g" data-act="resend-confirmation">Resend confirmation email</button></div>');
 }
 function viewForgot(){
-  return authShell("Forgot password 🔑","Enter your account email and we will generate a reset code.",
-  codeNotice()
-  +'<form data-form="forgot" class="stack" style="gap:1rem">'
-  +field("Email",textInput("email",ui.resetEmail,"you@example.com","email",'autocomplete="email" required'))
-  +'<button class="btn btn-p btn-block" type="submit">Send reset code</button></form>'
-  +(ui.resetEmail?'<form data-form="reset" class="stack" style="gap:1rem;margin-top:1.4rem">'
-    +field("Reset code",textInput("code","","6-digit code","text",'inputmode="numeric" required'))
-    +field("New password (at least 8 characters, letters + numbers)",textInput("password","","New password","password",'autocomplete="new-password" required'))
-    +'<button class="btn btn-green btn-block" type="submit">Reset password</button></form>':"")
+  return authShell("Forgot password 🔑","Enter your account email and Supabase will email you a secure password-reset link.",
+  '<form data-form="forgot" class="stack" style="gap:1rem">'
+  +field("Email",textInput("email",ui.pendingEmail,"you@example.com","email",'autocomplete="email" required'))
+  +'<button class="btn btn-p btn-block" type="submit">Email me a reset link</button></form>'
   +'<p style="margin-top:1rem"><button class="btn btn-g btn-sm" data-act="go" data-view="login">← Back to login</button></p>');
+}
+function viewResetPassword(){
+  return authShell("Set a new password 🔐","Choose a new password for "+((authUser&&authUser.email)||"your account")+".",
+  '<form data-form="reset-password" class="stack" style="gap:1rem">'
+  +field("New password (at least 8 characters, letters + numbers)",textInput("password","","New password","password",'autocomplete="new-password" required'))
+  +field("Confirm new password",textInput("confirm","","Repeat new password","password",'autocomplete="new-password" required'))
+  +'<button class="btn btn-p btn-block" type="submit">Save new password</button></form>');
+}
+function viewProfileSetup(){
+  var v=ui.profileSetup||{};
+  var taken=v.username&&usernameTaken(v.username,authUser?authUser.id:"");
+  return authShell("Finish your profile 🎓",taken?"That username is already taken by another student. Please pick a different username to complete your Skill Swap profile.":"One last step — confirm your student profile so other students can find you on every phone.",
+  '<form data-form="profile-setup" class="stack" style="gap:1rem">'
+  +field("Full name",textInput("fullName",v.fullName,"Your full name","text",'autocomplete="name" required'))
+  +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
+  +field("Username",textInput("username",v.username,"e.g. adarsh_pandey","text",'autocomplete="username" required'))
+  +field("Age",textInput("age",v.age||16,"","number",'min="8" max="30" required'))
+  +field("Class (optional)",textInput("className",v.className,"e.g. Class 11"))+'</div>'
+  +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
+  +field("City",textInput("city",v.city,"Your city"))
+  +field("School name (optional)",textInput("school",v.school,"Your school"))+'</div>'
+  +field("School board",selectInput("board",[["","Select board (optional)"],["CBSE","CBSE"],["ICSE","ICSE"],["State Board","State Board"],["Other","Other"]],v.board||""))
+  +'<button class="btn btn-p btn-block" type="submit">Create my profile</button></form>'
+  +'<p style="margin-top:1rem"><button class="btn btn-o btn-sm" data-act="logout-now">Log out</button></p>');
 }
 
 /* ---------- app shell ---------- */
@@ -497,6 +1041,7 @@ function shell(inner){
   +'<main class="main">'
   +'<div class="topbar glassbar"><button class="iconbtn" data-act="drawer" aria-label="Open menu" style="padding:.5rem .7rem">☰</button>'
   +'<h2 class="black" style="font-size:1.15rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(TITLES[ui.view]||"Skill Swap")+'</h2>'
+  +syncIndicatorHtml()
   +'<button class="iconbtn" data-act="go" data-view="notifications" aria-label="Alerts">🔔'+(unreadNotifs(m.id)?'<span class="badge">'+unreadNotifs(m.id)+'</span>':"")+'</button>'
   +'<button class="iconbtn" data-act="go" data-view="settings" aria-label="Settings">⚙️ <span class="hide-sm">Settings</span></button>'
   +'<button class="iconbtn" data-act="logout" aria-label="Log out">🚪 <span class="hide-sm">Log out</span></button></div>'
@@ -534,7 +1079,7 @@ function viewDashboard(){
   var pendingReq=db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";}).length;
   var quick=[["explore","🔍","Explore Students"],["matches","✨","Smart Matches"],["messages","💬","Messages"],["sessions","📅","Sessions"],["connections","🤝","Connections"],["paid","💳","Paid Learning"],["feed","🌍","Community Feed"],["profile","👤","My Profile"],["achievements","🎖️","Achievements"],["progress","📈","Skill Progress"],["favourites","⭐","Favourites & Wishlist"],["saved","🔖","Saved Profiles"],["schools","🏫","School Directory"],["leaderboard","🏆","Leaderboard & Badges"],["certificates","🎓","Certificates"],["ai","🤖","AI Assistant"],["notifications","🔔","Alerts"],["settings","⚙️","Settings"]];
   if(m.isAdmin)quick.push(["admin","🛡️","Admin Panel"]);
-  return '<div class="view stack">'
+  return '<div class="view stack">'+oldLocalNoticeHtml()
   +'<div class="card solid"><div class="row">'+avatar(m,60)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.45rem">Namaste, '+esc(m.fullName.split(" ")[0])+'! 👋</h2>'
   +'<p class="dim small">'+esc(m.studentCode)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · '+onlineText(m)+'</p>'
   +'<p class="small" style="margin-top:.3rem">'+skillChips(m)+' '+wantChips(m)+'</p></div>'
@@ -614,7 +1159,7 @@ function viewMatches(){
   }
   var noSkills=!skillsOf(m.id).length&&!wantedOf(m.id).length;
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">✨ Smart Matches</h2>'
-  +'<p class="dim small">Matches are calculated from your real profile skills and the students on this device.</p></div>'
+  +'<p class="dim small">Matches are calculated from your real profile skills and students registered on Skill Swap — including students who joined from another phone.</p></div>'
   +(!all.length?'<p class="noticebox">🎓 No other students have joined yet, so there is nobody to match with right now. Invite a friend to register — matches will appear here automatically.</p>':"")
   +(noSkills?'<p class="noticebox">Add <b>Skills I Know</b> and <b>Skills I Want to Learn</b> in your profile so Smart Matches can find your perfect exchange partner. <button class="btn btn-g btn-sm" data-act="go" data-view="edit">Edit profile</button></p>':"")
   +'<div class="tabs" role="tablist">'
@@ -643,7 +1188,7 @@ function viewStudent(){
   return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="explore" style="align-self:flex-start">← Back to Explore</button>'
   +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(u,76)
   +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(u.fullName)+' '+verifiedBadge(u)+'</h2>'
-  +'<p class="dim small">@'+esc(u.username)+' · Student ID '+esc(u.studentCode)+(u.age?' · Age '+u.age:"")+(u.privacy.showCity&&u.city?' · 📍 '+esc(u.city):"")+(rating?' · ⭐ '+rating+' ('+reviews.length+' review'+(reviews.length===1?"":"s")+')':"")+'</p>'
+  +'<p class="dim small">@'+esc(u.username)+' · Student ID '+esc(u.studentCode)+(u.age?' · Age '+u.age:"")+(u.className?' · '+esc(u.className):"")+(u.privacy.showCity&&u.city?' · 📍 '+esc(u.city):"")+(rating?' · ⭐ '+rating+' ('+reviews.length+' review'+(reviews.length===1?"":"s")+')':"")+'</p>'
   +'<p class="small">'+onlineText(u)+' · ⭐ '+u.xp+' XP</p>'
   +(u.privacy.showSchool&&u.school?'<p class="small dim" style="margin-top:.3rem">🏫 '+esc(u.school)+(u.board?' · '+esc(u.board):"")+(u.schoolVerification!=="verified"?' · <span class="chip amber">School unverified</span>':"")+'</p>':"")
   +(u.bio?'<p style="margin-top:.6rem">'+esc(u.bio)+'</p>':"")
@@ -689,7 +1234,7 @@ function viewMessages(){
   var partners={};
   db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);}).forEach(function(c){partners[c.fromId===m.id?c.toId:c.fromId]=true;});
   db.messages.forEach(function(msg){if(msg.fromId===m.id)partners[msg.toId]=true;if(msg.toId===m.id)partners[msg.fromId]=true;});
-  var ids=Object.keys(partners).map(Number).filter(function(id){return userById(id)&&!isBlocked(m.id,id);});
+  var ids=Object.keys(partners).filter(function(id){return userById(id)&&!isBlocked(m.id,id);});
   var chat=ui.chatWith?userById(ui.chatWith):null;
   var listHtml=ids.length?ids.map(function(id){var u=userById(id);
     var last=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id);}).slice(-1)[0];
@@ -796,8 +1341,8 @@ function viewLearning(){
   return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="sessions" style="align-self:flex-start">← Back to Sessions</button>'
   +'<div class="card solid stack" style="gap:.6rem"><h2 class="black" style="font-size:1.5rem">📚 Learning Room — '+esc(sess.skillName)+'</h2>'
   +'<p class="dim small">With <b>'+esc(other?other.fullName:"Student")+'</b>'+' · 📅 '+esc(sess.date)+' · 🕐 '+esc(sess.time)+' · '+sess.duration+' min · Status: '+esc(sess.status)+'</p>'
-  +'<p class="noticebox small">🎥 <b>Video calling is not configured in this static GitHub version</b>, so there is no fake call button. Use the shared notes below, message your partner in the app, and meet through your usual class link shared in chat.</p>'
-  +'<div class="row"><button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+(other?other.id:0)+'">💬 Message partner</button>'
+  +'<p class="noticebox small">🎥 <b>Video calling is not configured yet</b>, so there is no fake call button. Use the shared notes below, message your partner in the app, and meet through your usual class link shared in chat.</p>'
+  +'<div class="row"><button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+(other?other.id:'')+'">💬 Message partner</button>'
   +(sess.status==="accepted"?(myConfirm?'<span class="chip green">✅ You confirmed completion</span>':'<button class="btn btn-green btn-sm" data-act="learning-confirm" data-id="'+sess.id+'">✅ Confirm session completed</button>'):"")
   +(sess.status==="completed"?chip("🎓 Session completed","violet"):"")+'</div>'
   +'<p class="dim tiny">Completion needs confirmation from both student and teacher.</p></div>'
@@ -863,7 +1408,7 @@ function viewProfile(){
   return '<div class="view stack">'
   +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(m,76)
   +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(m.fullName)+' '+(m.isAdmin?chip("🛡️ Admin"):"")+' '+verifiedBadge(m)+'</h2>'
-  +'<p class="dim small">@'+esc(m.username)+' · Student ID '+esc(m.studentCode)+' · Age '+m.age+(m.city?' · 📍 '+esc(m.city):"")+'</p>'
+  +'<p class="dim small">@'+esc(m.username)+' · Student ID '+esc(m.studentCode)+' · Age '+m.age+(m.className?' · '+esc(m.className):"")+(m.city?' · 📍 '+esc(m.city):"")+'</p>'
   +'<p class="small">'+onlineText(m)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · 👥 '+followers+' followers · '+following+' following</p>'
   +(m.school?'<p class="small dim" style="margin-top:.3rem">🏫 '+esc(m.school)+(m.board?' · '+esc(m.board):"")+' · '+(m.schoolVerification==="verified"?"✅ School verified":m.schoolVerification==="pending"?"⏳ School verification pending":"School unverified — verified badge only after admin approval")+'</p>':"")
   +(m.bio?'<p style="margin-top:.6rem">'+esc(m.bio)+'</p>':"")
@@ -915,6 +1460,7 @@ function viewEdit(){
   +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'
   +field("Full name",textInput("fullName",m.fullName,"","text","required"))
   +field("Age",textInput("age",m.age,"","number",'min="8" max="30" required'))
+  +field("Class (optional)",textInput("className",m.className,"e.g. Class 11"))
   +field("City",textInput("city",m.city,"Your city"))
   +field("School name",textInput("school",m.school,"Your school"))
   +field("School board",selectInput("board",[["","Select board"],["CBSE","CBSE"],["ICSE","ICSE"],["State Board","State Board"],["Other","Other"]],m.board))
@@ -1066,7 +1612,7 @@ function viewCertificates(){
   +(mine.length?'<div class="stack" style="gap:1rem">'+mine.map(certCard).join("")+'</div>'
     :emptyState("🎓","No certificates yet","Book sessions from Explore or Paid Learning — after 3 completed sessions of a skill, your certificate appears here."))
   +'<form data-form="cert-verify" class="card solid stack" style="gap:.8rem"><h3 class="black">🔎 Verify a certificate</h3>'
-  +'<p class="dim small">Enter a certificate ID (e.g. SS-CERT-1) to check it against records on this device.</p>'
+  +'<p class="dim small">Enter a certificate ID (e.g. SS-CERT-1) to check it against shared Skill Swap records.</p>'
   +'<div class="row"><input class="input" name="certCode" placeholder="SS-CERT-…" style="flex:1;min-width:180px" required>'
   +'<button class="btn btn-p" type="submit">Verify</button></div>'
   +(ui.certResult?'<p class="noticebox small">'+ui.certResult+'</p>':"")+'</form></div>';
@@ -1163,8 +1709,8 @@ function viewSchools(){
     return true;});
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">🏫 India School Directory</h2>'
   +'<p class="dim small">Search schools by state, district, city and board. Selecting your school adds its name and board to your profile and sends it for admin verification — the verified badge appears only after admin approval.</p></div>'
-  +'<p class="noticebox small">📊 <b>Coverage status:</b> '+(db.schools.length?db.schools.length+" school(s) listed on this device ("+db.schools.filter(function(s){return s.verified;}).length+" verified, "+db.schools.filter(function(s){return !s.verified;}).length+" unverified/suggested)."
-    :"The directory starts empty on this device — no fake schools are shown. Students can suggest a school below (marked unverified), and an admin can import a verified dataset via CSV in the Admin Panel.")+'</p>'
+  +'<p class="noticebox small">📊 <b>Coverage status:</b> '+(db.schools.length?db.schools.length+" school(s) in the shared directory ("+db.schools.filter(function(s){return s.verified;}).length+" verified, "+db.schools.filter(function(s){return !s.verified;}).length+" unverified/suggested)."
+    :"The shared directory starts empty — no fake schools are shown. Students can suggest a school below (marked unverified), and an admin can import a verified dataset via CSV in the Admin Panel.")+'</p>'
   +'<form data-form="school-search" class="card solid stack" style="gap:.8rem">'
   +field("Search school name",textInput("q",f.q,"e.g. Delhi Public School"))
   +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
@@ -1210,10 +1756,10 @@ function viewSettings(){
     +field("Density",selectInput("density",[["compact","Compact"],["default","Default"],["comfortable","Comfortable"]],p.density))
     +field("Font size",selectInput("fontSize",[["small","Small"],["medium","Medium"],["large","Large"]],p.fontSize))
     +checkInput("reduceMotion","Reduce motion (fewer animations)",p.reduceMotion)
-    +'<p class="dim small">Appearance changes apply live and stay saved for your account on this device.</p></div>';
+    +'<p class="dim small">Appearance changes apply live and are saved as a preference on this device.</p></div>';
   }else if(ui.settingsTab==="account"){
     body='<div class="stack" style="gap:1rem"><h3 class="black">👤 Account</h3>'
-    +'<p class="small">Student ID: <b>'+esc(m.studentCode)+'</b> (permanent — never reassigned) · Username: <b>@'+esc(m.username)+'</b> · Email: <b>'+esc(m.email)+'</b> '+(m.emailVerified?chip("✅ Email verified","green"):chip("Email not verified","amber"))+'</p>'
+    +'<p class="small">Student ID: <b>'+esc(m.studentCode)+'</b> (permanent — never reassigned) · Username: <b>@'+esc(m.username)+'</b> · Email: <b>'+esc((authUser&&authUser.email)||m.email)+'</b> '+chip("✅ Email verified","green")+'</p>'
     +field("Full name",textInput("fullName",m.fullName,"","text","required"))
     +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
     +field("Age",textInput("age",m.age,"","number",'min="8" max="30" required'))
@@ -1235,7 +1781,7 @@ function viewSettings(){
     +checkInput("notifSessions","Session booking & reminder alerts",p.notifSessions)
     +checkInput("notifMatches","New Smart Match alerts",p.notifMatches)
     +checkInput("notifFeed","Community feed activity alerts",p.notifFeed)
-    +checkInput("emailNotifs","Email notifications (needs a mail service — off in this static version)",p.emailNotifs)
+    +checkInput("emailNotifs","Email notifications (preference only — notification emails are not sent yet)",p.emailNotifs)
     +field("Session reminder",selectInput("sessionReminder",["15 minutes before","1 hour before","1 day before","No reminder"],p.sessionReminder))+'</div>';
   }else if(ui.settingsTab==="learning"){
     body='<div class="stack" style="gap:1rem"><h3 class="black">🎯 Learning</h3>'
@@ -1248,7 +1794,7 @@ function viewSettings(){
   }else if(ui.settingsTab==="payments"){
     var myTxns=db.txns.filter(function(t){return t.userId===m.id||t.teacherId===m.id;}).slice(-5).reverse();
     body='<div class="stack" style="gap:1rem"><h3 class="black">💳 Payments &amp; Billing</h3>'
-    +'<p class="noticebox small">Payments run in <b>test mode</b> in this static version — no real money moves and no card details are collected.</p>'
+    +'<p class="noticebox small">Payments run in <b>test mode</b> — no real money moves and no card details are collected.</p>'
     +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
     +field("Billing name",textInput("billingName",p.billingName,"Guardian / payer name"))
     +field("Billing city",textInput("billingCity",p.billingCity,"City"))
@@ -1262,8 +1808,8 @@ function viewSettings(){
     +'<button class="btn btn-g btn-sm" data-act="go" data-view="paid" style="align-self:flex-start">💳 Open Paid Learning</button></div>';
   }else if(ui.settingsTab==="security"){
     body='<div class="stack" style="gap:1rem"><h3 class="black">🛡️ Security</h3>'
-    +'<p class="small">Email: <b>'+esc(m.email)+'</b> '+(m.emailVerified?chip("✅ Verified","green"):chip("Not verified","amber"))+' · Student ID: <b>'+esc(m.studentCode)+'</b></p>'
-    +'<p class="dim small">Passwords are stored hashed, never in plain text. Login locks for 15 minutes after 5 wrong attempts. In this static GitHub version, account data lives in your own browser.</p>'
+    +'<p class="small">Email: <b>'+esc((authUser&&authUser.email)||m.email)+'</b> '+chip("✅ Verified","green")+' · Student ID: <b>'+esc(m.studentCode)+'</b></p>'
+    +'<p class="dim small">Your password is handled only by Supabase Auth — it is never stored in Skill Swap app data. Email confirmation and password-reset links are also handled by Supabase.</p>'
     +'<form data-form="change-password" class="stack" style="gap:.8rem"><h4 class="black">Change password</h4>'
     +field("Current password",textInput("current","","Current password","password",'autocomplete="current-password" required'))
     +field("New password (at least 8 characters, letters + numbers)",textInput("next","","New password","password",'autocomplete="new-password" required'))
@@ -1276,8 +1822,8 @@ function viewSettings(){
     +[["How does the free first class work?","Your first paid class with every new teacher, per skill, is free. After that the teacher’s hourly price applies, with the platform fee shown before you book."],
        ["How do I get the school verified badge?","Pick your school in the School Directory (or suggest it). An admin reviews it — the badge appears only after approval. Unverified entries are always marked."],
        ["Is my phone number public?","No. Phone numbers, emails and guardian contacts are never shown publicly. Messaging happens inside Skill Swap after a connection is accepted."],
-       ["Where is my data stored in this version?","This GitHub version is a single static file, so accounts and activity are stored in your own browser (localStorage). Clearing browser data removes them."],
-       ["Video calling?","Not configured in this static version. Use the Learning Room notes and in-app messages to coordinate with your partner."]]
+       ["Where is my data stored?","Your account and shared Skill Swap data are stored in Supabase, so the same ID works on every phone. This browser keeps only your login session and appearance preferences."],
+       ["Video calling?","Not configured yet. Use the Learning Room notes and in-app messages to coordinate with your partner."]]
       .map(function(f){return '<details class="card" style="padding:1rem"><summary class="bold" style="cursor:pointer">'+esc(f[0])+'</summary><p class="dim small" style="margin-top:.5rem">'+esc(f[1])+'</p></details>';}).join("")
     +'</div><form data-form="support" class="stack" style="gap:.8rem"><h4 class="black">Contact support</h4>'
     +'<textarea class="input" name="text" rows="3" placeholder="Describe your problem or question…" required></textarea>'
@@ -1301,6 +1847,9 @@ function viewAdmin(){
   var openReports=db.reports.filter(function(r){return r.status==="open";});
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">🛡️ Admin Panel</h2>'
   +'<p class="dim small">'+db.users.length+' users · '+db.sessions.length+' sessions · '+db.schools.length+' schools · '+openReports.length+' open report(s)</p></div>'
+  +'<div class="card stack" style="gap:.6rem"><div class="spread"><h3 class="black">☁️ Supabase backend</h3>'+syncIndicatorHtml()+'</div>'
+  +'<p class="dim small">Accounts use Supabase Auth with email confirmation and password-reset emails. Shared app data syncs through <b>app_records</b> across all phones. No verification-code relay is needed in the Admin Panel. Private collections are fetched only for participants/admin in the app; before inviting many students, mirror that in Supabase RLS policies at the API level too.</p>'
+  +'<div class="row"><button class="btn btn-g btn-sm" data-act="sync-retry">🔄 Refresh shared data</button></div></div>'
   +'<form data-form="admin-settings" class="card solid stack" style="gap:1rem"><h3 class="black">Platform settings</h3>'
   +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'
   +field("Platform name",textInput("platformName",s.platformName,"Skill Swap"))
@@ -1338,7 +1887,7 @@ function viewAdmin(){
   +'<div class="card stack" style="gap:.7rem"><h3 class="black">👥 Manage users</h3>'
   +db.users.map(function(u){return '<div class="spread" style="border-bottom:1px solid var(--border);padding-bottom:.6rem"><span class="row" style="min-width:0">'+avatar(u,38)
     +'<span style="min-width:0"><b>'+esc(u.fullName)+'</b> '+(u.isAdmin?chip("Admin"):"")+' '+chip(u.status,u.status==="active"?"green":"red")+'<br>'
-    +'<span class="dim tiny">'+esc(u.email)+' · '+esc(u.studentCode)+' · '+esc(u.city||"")+' · '+skillsOf(u.id).length+' skills · '+(u.isOnline?"🟢 Online":"Offline")+'</span></span></span>'
+    +'<span class="dim tiny">@'+esc(u.username)+' · '+esc(u.studentCode)+' · '+esc(u.city||"")+' · '+skillsOf(u.id).length+' skills · '+(u.isOnline?"🟢 Online":"Offline")+'</span></span></span>'
     +(u.id!==m.id?'<span class="row">'
       +(u.status==="active"?'<button class="btn btn-o btn-sm" data-act="user-suspend" data-id="'+u.id+'">Suspend</button><button class="btn btn-red btn-sm" data-act="user-ban" data-id="'+u.id+'">Ban</button>'
         :'<button class="btn btn-green btn-sm" data-act="user-activate" data-id="'+u.id+'">Activate</button>')
@@ -1349,31 +1898,42 @@ function viewAdmin(){
   +'</div>';
 }
 
-/* ---------- auth logic ---------- */
-function genCode(){return String(Math.floor(100000+Math.random()*900000));}
-function issueCode(email,type,userId){var code=genCode();db.codes[email.toLowerCase()]={code:code,type:type,userId:userId,expires:now()+15*60000};ui.shownCode=code;save();return code;}
+/* ---------- auth logic (Supabase Auth only) ---------- */
 function validPassword(pw){return pw.length>=8&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
-function startSession(u){syncAdminRole();db.sessionUserId=u.id;db.sessionVersion=u.sessionVersion;u.isOnline=true;u.lastSeen=now();addXP(u,0);save();}
-function doLogout(allDevices){
-  var m=me();
-  if(m){m.isOnline=false;m.lastSeen=now();if(allDevices)m.sessionVersion=(m.sessionVersion||1)+1;}
-  db.sessionUserId=null;db.sessionVersion=0;ui.view="landing";ui.drawer=false;ui.chatWith=null;save();render();
+async function doLogout(allDevices){
+  var profile=myProfile();
+  try{
+    if(profile&&profile.status==="active"){profile.isOnline=false;profile.lastSeen=now();save();await flushSync();}
+  }catch(e){}
+  try{
+    if(sb)await sb.auth.signOut(allDevices?{scope:"global"}:{scope:"local"});
+  }catch(e){}
+  authUser=null;authLoadedFor="";db=emptyDb();remoteSnapshot={};ui.profileSetup=null;recoveryMode=false;
+  stopRealtimeAndPolling();setSyncStatus("idle","");
+  ui.view="landing";ui.drawer=false;ui.chatWith=null;render();
   toast(allDevices?"Logged out from all devices. Please log in again.":"Logged out. See you soon! 👋");
 }
-function go(view){ui.view=view;ui.drawer=false;ui.authErr="";if(view!=="login"&&view!=="register"&&view!=="verify"&&view!=="forgot")ui.authMsg="";render();window.scrollTo(0,0);}
+function go(view){ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
 
 /* ---------- render router ---------- */
 var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
 function render(){
   applyAppearance();
   var m=me();var html="";
-  if(!m&&PROTECTED.indexOf(ui.view)!==-1)ui.view="landing";
-  if(m&&(ui.view==="landing"||ui.view==="login"||ui.view==="register"||ui.view==="verify"||ui.view==="forgot"))ui.view="dashboard";
+  if(!authUser&&PROTECTED.indexOf(ui.view)!==-1)ui.view="landing";
+  if(authUser&&myProfile()&&myProfile().status!=="active"&&ui.view!=="reset-password")ui.view="account-status";
+  else if(authUser&&ui.profileSetup&&ui.view!=="reset-password")ui.view="profile-setup";
+  else if(m&&["landing","login","register","check-email","forgot","loading"].indexOf(ui.view)!==-1)ui.view="dashboard";
   switch(ui.view){
+    case "loading":html=viewLoading();break;
+    case "connection-error":html=viewConnectionError();break;
+    case "account-status":html=viewAccountStatus();break;
     case "login":html=viewLogin();break;
     case "register":html=viewRegister();break;
-    case "verify":html=viewVerify();break;
+    case "check-email":html=viewCheckEmail();break;
     case "forgot":html=viewForgot();break;
+    case "reset-password":html=viewResetPassword();break;
+    case "profile-setup":html=viewProfileSetup();break;
     case "dashboard":html=shell(viewDashboard());break;
     case "explore":html=shell(viewExplore());break;
     case "matches":html=shell(viewMatches());break;
@@ -1434,7 +1994,8 @@ function sendConnection(m,targetId){
 function maybeIssueCertificate(student,skillName){
   var count=db.sessions.filter(function(s){return s.studentId===student.id&&s.skillName===skillName&&s.status==="completed";}).length;
   if(count>=3&&!db.certs.some(function(c){return c.userId===student.id&&c.skillName===skillName;})){
-    var cert={id:uid("cert"),certCode:"SS-CERT-"+db.seq.cert,userId:student.id,skillName:skillName,sessions:count,createdAt:now()};
+    var certNo=db.certs.reduce(function(mx,c){var mm=/^SS-CERT-(\d+)$/.exec(c.certCode||"");return mm?Math.max(mx,Number(mm[1])):mx;},0)+1;
+    var cert={id:uid("cert"),certCode:"SS-CERT-"+certNo,userId:student.id,skillName:skillName,sessions:count,createdAt:now()};
     db.certs.push(cert);addXP(student,100);
     notify(student.id,"🎓 Certificate earned for "+skillName+"! ID: "+cert.certCode);
     return cert;
@@ -1490,7 +2051,7 @@ function bookSession(m,teacherId,skillId,method,date,time,duration){
 /* ---------- click actions ---------- */
 document.addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
-  var act=el.getAttribute("data-act");var id=Number(el.getAttribute("data-id"))||0;var m=me();
+  var act=el.getAttribute("data-act");var id=el.getAttribute("data-id")||"";var m=me();
   if(act==="modal-bg"){if(e.target===el)closeModal();return;}
   if(act==="drawer-bg"){if(e.target===el){ui.drawer=false;render();}return;}
   if(act==="go"){go(el.getAttribute("data-view"));return;}
@@ -1500,10 +2061,26 @@ document.addEventListener("click",function(e){
   if(act==="ask-yes"){var fn=ui.askFn;closeModal();if(fn)fn();return;}
   if(act==="logout"){askBox("Log out?","You will be logged out of Skill Swap on this device.","🚪 Log out",function(){doLogout(false);});return;}
   if(act==="logout-all"){askBox("Log out from all devices?","Every signed-in session for your account will be ended, including this one.","Log out everywhere",function(){doLogout(true);});return;}
+  if(act==="logout-now"){doLogout(false);return;}
+  if(act==="dismiss-old-local"){localPrefs.oldLocalNotice=false;persistLocalPrefs();render();return;}
+  if(act==="retry-connection"){window.location.reload();return;}
+  if(act==="sync-retry"){
+    if(!authUser){toast("Log in to sync your Skill Swap data across phones.");go("login");}
+    else{flushSync();refreshRemoteData("manual");}
+    return;}
+  if(act==="resend-confirmation"){
+    if(!sb||!ui.pendingEmail){toast("Enter your email on the login page first.",true);return;}
+    el.disabled=true;
+    sb.auth.resend({type:"signup",email:ui.pendingEmail,options:{emailRedirectTo:authRedirectUrl()}}).then(function(res){
+      el.disabled=false;
+      if(res.error){ui.authErr=friendlyAuthError(res.error);render();}
+      else{ui.authMsg="Confirmation email sent again to "+ui.pendingEmail+".";render();toast("📩 Confirmation email sent.");}
+    });
+    return;}
   if(!m)return;
   switch(act){
     case "view-student":ui.studentId=id;go("student");break;
-    case "book-teacher":ui.studentId=id;ui.bookSkillId=Number(el.getAttribute("data-skill"))||null;go("student");toast("Choose Paid Learning + date/time below to book your free first class 🎁");break;
+    case "book-teacher":ui.studentId=id;ui.bookSkillId=el.getAttribute("data-skill")||null;go("student");toast("Choose Paid Learning + date/time below to book your free first class 🎁");break;
     case "connect":sendConnection(m,id);break;
     case "open-chat":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
@@ -1514,27 +2091,27 @@ document.addEventListener("click",function(e){
     case "toggle-save":{
       var i=db.saved.findIndex(function(s){return s.userId===m.id&&s.targetId===id;});
       if(i!==-1){db.saved.splice(i,1);toast("Removed from saved profiles.");}
-      else{db.saved.push({userId:m.id,targetId:id});toast("🔖 Profile saved.");}
+      else{db.saved.push({id:uid("saved"),userId:m.id,targetId:id});toast("🔖 Profile saved.");}
       save();render();break;}
     case "toggle-follow":{
       var fi=db.follows.findIndex(function(f){return f.followerId===m.id&&f.followingId===id;});
       if(fi!==-1){db.follows.splice(fi,1);toast("Unfollowed.");}
-      else{db.follows.push({followerId:m.id,followingId:id});notify(id,"👥 "+m.fullName+" started following you.");toast("👥 Following! Their posts will appear in your Following feed.");}
+      else{db.follows.push({id:uid("follow"),followerId:m.id,followingId:id});notify(id,"👥 "+m.fullName+" started following you.");toast("👥 Following! Their posts will appear in your Following feed.");}
       save();render();break;}
     case "toggle-fav":{
       var vi=db.favTeachers.findIndex(function(f){return f.userId===m.id&&f.teacherId===id;});
       if(vi!==-1){db.favTeachers.splice(vi,1);toast("Removed from favourite teachers.");}
-      else{db.favTeachers.push({userId:m.id,teacherId:id});toast("⭐ Added to favourite teachers.");}
+      else{db.favTeachers.push({id:uid("fav"),userId:m.id,teacherId:id});toast("⭐ Added to favourite teachers.");}
       save();render();break;}
     case "toggle-online":m.isOnline=!m.isOnline;m.lastSeen=now();save();render();toast(m.isOnline?"🟢 You are now Online.":"⚪ You are now Offline.");break;
     case "block-user":{var t=userById(id);askBox("Block "+(t?t.fullName:"this student")+"?","They will disappear from your Explore, Matches and Messages, and cannot connect with you.","🚫 Block",function(){
-      db.blocks.push({byId:m.id,targetId:id});
+      db.blocks.push({id:uid("block"),byId:m.id,targetId:id});
       db.connections=db.connections.filter(function(c){return !((c.fromId===m.id&&c.toId===id)||(c.fromId===id&&c.toId===m.id));});
       save();toast("🚫 Account blocked.");go("explore");});break;}
     case "unblock":db.blocks=db.blocks.filter(function(b){return !(b.byId===m.id&&b.targetId===id);});save();render();toast("Account unblocked.");break;
     case "report-open":case "report-post":{
       var isPost=act==="report-post";var post=isPost?db.posts.find(function(p){return p.id===id;}):null;
-      var targetId=isPost?(post?post.userId:0):id;var tu=userById(targetId);
+      var targetId=isPost?(post?post.userId:""):id;var tu=userById(targetId);
       openModal('<h3 class="black" style="font-size:1.2rem">🚩 Report '+(isPost?"this post":esc(tu?tu.fullName:"student"))+'</h3>'
       +'<p class="dim small" style="margin:.6rem 0 1rem">Reports go to the admin for review. The other student is not told who reported them.</p>'
       +'<form data-form="report" class="stack" style="gap:.8rem"><input type="hidden" name="targetId" value="'+targetId+'">'
@@ -1623,11 +2200,6 @@ document.addEventListener("click",function(e){
       var blob=new Blob([text],{type:"text/plain"});var a=document.createElement("a");
       a.href=URL.createObjectURL(blob);a.download=cert.certCode+".txt";document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("⬇️ Certificate downloaded.");break;}
-    case "resend-code":{
-      var ruser=db.users.find(function(x){return x.email.toLowerCase()===(ui.pendingVerifyEmail||"").toLowerCase();});
-      if(ruser){issueCode(ruser.email,"verify",ruser.id);ui.authErr="";ui.authMsg="A new verification code was generated — it is shown below.";save();render();toast("📩 New code generated.");}
-      else toast("No pending verification found. Please register or log in again.",true);
-      break;}
     /* admin */
     case "school-approve":case "school-reject":{var su=userById(id);if(!su)break;
       su.schoolVerification=act==="school-approve"?"verified":"unverified";
@@ -1642,12 +2214,18 @@ document.addEventListener("click",function(e){
       var tu2=userById(id);if(!tu2)break;
       if(act==="user-delete"){askBox("Delete "+tu2.fullName+" permanently?","Their account and content will be removed. Their Student ID "+tu2.studentCode+" will never be reassigned.","Delete user",function(){
         db.users=db.users.filter(function(x){return x.id!==id;});
-        db.skills=db.skills.filter(function(x){return x.userId!==id;});
-        db.wanted=db.wanted.filter(function(x){return x.userId!==id;});
-        db.posts=db.posts.filter(function(x){return x.userId!==id;});
+        ["skills","wanted","connections","messages","sessions","posts","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"].forEach(function(collection){
+          db[collection]=db[collection].filter(function(x){
+            return ["userId","fromId","toId","studentId","teacherId","followerId","followingId","targetId","byId"].every(function(field){return x[field]!==id;});
+          });
+        });
+        db.posts.forEach(function(post){
+          post.likes=(post.likes||[]).filter(function(x){return x!==id;});
+          post.comments=(post.comments||[]).filter(function(c){return c.userId!==id;});
+        });
         save();render();toast("User deleted.");});}
       else{tu2.status=act==="user-suspend"?"suspended":act==="user-ban"?"banned":"active";
-        if(tu2.status!=="active"){tu2.isOnline=false;tu2.sessionVersion=(tu2.sessionVersion||1)+1;}
+        if(tu2.status!=="active"){tu2.isOnline=false;tu2.lastSeen=now();}
         save();render();toast(tu2.fullName+" is now "+tu2.status+".");}
       break;}
   }
@@ -1655,77 +2233,108 @@ document.addEventListener("click",function(e){
 
 /* ---------- form handling ---------- */
 function formData(form){var o={};new FormData(form).forEach(function(v,k){o[k]=typeof v==="string"?v.trim():v;});return o;}
-document.addEventListener("submit",function(e){
+document.addEventListener("submit",async function(e){
   var form=e.target.closest("[data-form]");if(!form)return;
   e.preventDefault();
   var kind=form.getAttribute("data-form");var f=formData(form);var m=me();
   ui.authErr="";
+  var submitBtn=form.querySelector('button[type="submit"]');
+  function setBusy(label){if(submitBtn){submitBtn.disabled=true;if(label)submitBtn.textContent=label;}}
   if(kind==="register"){
     var age=Number(f.age);
+    ui.registerDraft={fullName:f.fullName,username:f.username,age:f.age,className:f.className,email:f.email,city:f.city,school:f.school,board:f.board,guardianName:f.guardianName,guardianContact:f.guardianContact,guardianConsent:!!f.guardianConsent};
+    if(!sb){ui.authErr="Supabase is not connected yet. Check your internet and reload.";render();return;}
     if(!f.fullName||!f.username||!f.email||!f.password){ui.authErr="Please fill name, username, email and password.";render();return;}
     if(!/^[a-zA-Z0-9_]{3,20}$/.test(f.username)){ui.authErr="Username must be 3–20 characters: letters, numbers or underscore.";render();return;}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)){ui.authErr="Please enter a valid email address.";render();return;}
     if(!validPassword(f.password)){ui.authErr="Password must be at least 8 characters with letters and numbers.";render();return;}
     if(!(age>=8&&age<=30)){ui.authErr="Age must be between 8 and 30.";render();return;}
-    if(db.users.some(function(u){return u.email.toLowerCase()===f.email.toLowerCase();})){ui.authErr="This email is already registered. Log in instead — duplicate accounts are not allowed.";render();return;}
-    if(db.users.some(function(u){return u.username.toLowerCase()===f.username.toLowerCase();})){ui.authErr="This username is taken. Please choose another.";render();return;}
     if(age<18&&(!f.guardianName||!f.guardianContact||!f.guardianConsent)){ui.authErr="Under-18 students need guardian name, guardian contact and guardian consent.";render();return;}
-    var id=uid("user");
-    var user={id:id,studentCode:"SS-"+id,fullName:f.fullName,username:f.username,email:f.email,
-      passHash:hashPw(f.password,f.username),age:age,city:f.city||"",school:f.school||"",board:f.board||"",schoolId:null,
-      schoolVerification:f.school?"pending":"unverified",bio:"",guardianName:f.guardianName||"",guardianContact:f.guardianContact||"",
-      guardianConsent:!!f.guardianConsent||age>=18,availableDays:"",availableTime:"",avatarColor:COLORS[id%COLORS.length],
-      isAdmin:isAdminUsername(f.username),status:"active",emailVerified:false,isOnline:false,lastSeen:now(),xp:0,streak:0,lastActiveDay:"",
-      createdAt:now(),sessionVersion:1,privacy:defaultPrivacy(),prefs:defaultPrefs()};
-    db.users.push(user);syncAdminRole();
-    if(user.school)db.users.filter(function(u){return u.isAdmin&&u.id!==id;}).forEach(function(a){notify(a.id,"🏫 "+user.fullName+" ("+user.studentCode+") needs school verification for "+user.school+".");});
-    ui.pendingVerifyEmail=f.email;issueCode(f.email,"verify",id);
-    ui.authMsg="Account created! Your permanent Student ID is "+user.studentCode+(user.isAdmin?" — and this is the admin account.":"")+" Now verify your email.";
-    save();ui.view="verify";render();return;
-  }
-  if(kind==="verify"){
-    var rec=db.codes[(ui.pendingVerifyEmail||"").toLowerCase()];
-    if(!rec||rec.type!=="verify"){ui.authErr="No verification code is active. Tap Resend code.";render();return;}
-    if(now()>rec.expires){ui.authErr="That code has expired. Tap Resend code for a new one.";render();return;}
-    if(f.code!==rec.code){ui.authErr="Wrong code. Please check and try again.";render();return;}
-    var vu=userById(rec.userId);delete db.codes[(ui.pendingVerifyEmail||"").toLowerCase()];ui.shownCode="";
-    if(vu){vu.emailVerified=true;startSession(vu);notify(vu.id,"🎉 Welcome to Skill Swap, "+vu.fullName.split(" ")[0]+"! Add your skills in Edit Profile to get matched.");
-      save();ui.authMsg="";go("dashboard");toast("✅ Email verified. Welcome to Skill Swap!");}
+    setBusy("Creating your account…");
+    try{
+      var signUp=await sb.auth.signUp({email:f.email,password:f.password,options:{
+        emailRedirectTo:authRedirectUrl(),
+        data:{username:f.username,full_name:f.fullName,name:f.fullName,age:age,class_name:f.className||"",
+          city:f.city||"",school:f.school||"",board:f.board||"",guardian_name:f.guardianName||"",
+          guardian_contact:f.guardianContact||"",guardian_consent:!!f.guardianConsent||age>=18}
+      }});
+      if(signUp.error)throw signUp.error;
+      ui.pendingEmail=f.email;ui.registerDraft={};
+      if(signUp.data&&signUp.data.session){
+        ui.authMsg="";await handleAuthSession(signUp.data.session);
+        toast("🎉 Welcome to Skill Swap! Your profile is ready.");
+      }else{
+        ui.authMsg="Account created! Confirm your email, then log in to get your permanent Student ID.";
+        ui.view="check-email";render();
+      }
+    }catch(err){ui.authErr=friendlyAuthError(err);render();}
     return;
   }
   if(kind==="login"){
-    var ident=(f.identifier||"").toLowerCase();
-    var attempt=db.loginAttempts[ident]||{count:0,lockedUntil:0};
-    if(attempt.lockedUntil>now()){ui.authErr="🔒 Too many wrong attempts. This account is locked for "+Math.ceil((attempt.lockedUntil-now())/60000)+" more minute(s).";render();return;}
-    var u=db.users.find(function(x){return x.email.toLowerCase()===ident||x.username.toLowerCase()===ident;});
-    if(!u||u.passHash!==hashPw(f.password||"",u.username)){
-      attempt.count=(attempt.count||0)+1;
-      if(attempt.count>=5){attempt.lockedUntil=now()+15*60000;attempt.count=0;db.loginAttempts[ident]=attempt;save();
-        ui.authErr="🔒 5 wrong attempts — login locked for 15 minutes for security.";}
-      else{db.loginAttempts[ident]=attempt;save();ui.authErr="Incorrect email/username or password. "+(5-attempt.count)+" attempt(s) left before lockout.";}
-      render();return;
+    if(!sb){ui.authErr="Supabase is not connected yet. Check your internet and reload.";render();return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email||"")){ui.authErr="Please log in with your email address (not your username).";render();return;}
+    setBusy("Logging in…");
+    try{
+      var signIn=await sb.auth.signInWithPassword({email:f.email,password:f.password});
+      if(signIn.error)throw signIn.error;
+      ui.pendingEmail=f.email;
+      await handleAuthSession(signIn.data.session);
+      var profile=myProfile();
+      if(profile&&profile.status==="active")toast("Welcome back, "+profile.fullName.split(" ")[0]+"! 👋");
+    }catch(err){
+      ui.pendingEmail=f.email;
+      if(err&&/email not confirmed/i.test(err.message||"")){
+        ui.authMsg="Your email is not confirmed yet. Open the confirmation link, or resend it below.";
+        ui.view="check-email";render();
+      }else{ui.authErr=friendlyAuthError(err);render();}
     }
-    if(u.status!=="active"){ui.authErr="This account is "+u.status+". Please contact the admin.";render();return;}
-    delete db.loginAttempts[ident];
-    if(!u.emailVerified){ui.pendingVerifyEmail=u.email;issueCode(u.email,"verify",u.id);
-      ui.authMsg="Email verification is compulsory — enter the code to finish logging in.";save();ui.view="verify";render();return;}
-    startSession(u);save();go("dashboard");toast("Welcome back, "+u.fullName.split(" ")[0]+"! 👋");return;
+    return;
   }
   if(kind==="forgot"){
-    var fu=db.users.find(function(x){return x.email.toLowerCase()===(f.email||"").toLowerCase();});
-    if(!fu){ui.authErr="No account found with that email.";render();return;}
-    ui.resetEmail=fu.email;issueCode(fu.email,"reset",fu.id);
-    ui.authMsg="Reset code generated. Enter it below with your new password.";save();render();return;
+    if(!sb){ui.authErr="Supabase is not connected yet. Check your internet and reload.";render();return;}
+    setBusy("Sending reset link…");
+    try{
+      var reset=await sb.auth.resetPasswordForEmail(f.email,{redirectTo:authRedirectUrl()});
+      if(reset.error)throw reset.error;
+      ui.pendingEmail=f.email;
+      ui.authMsg="If an account exists for "+f.email+", a password-reset link has been emailed. Open it on this device to set a new password.";
+      render();
+    }catch(err){ui.authErr=friendlyAuthError(err);render();}
+    return;
   }
-  if(kind==="reset"){
-    var rrec=db.codes[(ui.resetEmail||"").toLowerCase()];
-    if(!rrec||rrec.type!=="reset"){ui.authErr="Request a reset code first.";render();return;}
-    if(now()>rrec.expires){ui.authErr="That code has expired. Request a new one.";render();return;}
-    if(f.code!==rrec.code){ui.authErr="Wrong reset code.";render();return;}
+  if(kind==="reset-password"){
+    if(!sb||!authUser){ui.authErr="This reset link has expired. Request a new one from Forgot password.";ui.view="forgot";render();return;}
     if(!validPassword(f.password)){ui.authErr="New password must be at least 8 characters with letters and numbers.";render();return;}
-    var ru=userById(rrec.userId);delete db.codes[(ui.resetEmail||"").toLowerCase()];ui.shownCode="";ui.resetEmail="";
-    if(ru){ru.passHash=hashPw(f.password,ru.username);ru.sessionVersion=(ru.sessionVersion||1)+1;save();
-      ui.authMsg="✅ Password reset successful. Log in with your new password.";ui.view="login";render();}
+    if(f.password!==f.confirm){ui.authErr="The two passwords do not match.";render();return;}
+    setBusy("Saving new password…");
+    try{
+      var upd=await sb.auth.updateUser({password:f.password});
+      if(upd.error)throw upd.error;
+      recoveryMode=false;ui.authMsg="";
+      try{window.history.replaceState(null,"",authRedirectUrl());}catch(e){}
+      if(!authLoadedFor){var sess=await sb.auth.getSession();await handleAuthSession(sess.data.session);}
+      else if(ui.profileSetup){ui.view="profile-setup";render();}
+      else go("dashboard");
+      toast("🛡️ Password updated. You are logged in.");
+    }catch(err){ui.authErr=friendlyAuthError(err);render();}
+    return;
+  }
+  if(kind==="profile-setup"){
+    if(!authUser){toast("Please log in first.",true);go("login");return;}
+    var setupAge=Number(f.age);
+    if(!f.fullName||!/^[a-zA-Z0-9_]{3,20}$/.test(f.username||"")){ui.authErr="Please enter your full name and a username of 3–20 letters, numbers or underscore.";ui.profileSetup=f;render();return;}
+    if(!(setupAge>=8&&setupAge<=30)){ui.authErr="Age must be between 8 and 30.";ui.profileSetup=f;render();return;}
+    if(usernameTaken(f.username,authUser.id)){ui.authErr="That username is already taken. Please pick a different one.";ui.profileSetup=f;render();return;}
+    setBusy("Creating your profile…");
+    try{
+      var meta=authUser.user_metadata||{};
+      var created=await createProfile({username:f.username,fullName:f.fullName,age:setupAge,className:f.className||"",
+        city:f.city||"",school:f.school||"",board:f.board||"",guardianName:meta.guardian_name||"",
+        guardianConsent:!!meta.guardian_consent});
+      updatePrivateMetadata(created);
+      ui.authMsg="";go("dashboard");
+      toast("🎉 Profile created! Your permanent Student ID is "+created.studentCode+".");
+    }catch(err){ui.authErr="Profile could not be saved: "+friendlyAuthError(err);ui.profileSetup=f;render();}
     return;
   }
   if(!m){toast("Please log in first.",true);go("login");return;}
@@ -1739,10 +2348,10 @@ document.addEventListener("submit",function(e){
       db.schools.push(sc);
       db.users.filter(function(u){return u.isAdmin;}).forEach(function(a){notify(a.id,"🏫 New unverified school suggested: "+sc.name+", "+sc.city+".");});
       save();render();toast("🏫 School suggested (marked unverified). Select it from the list to add it to your profile.");break;}
-    case "book":{var err=bookSession(m,Number(f.teacherId),Number(f.skillId),f.method,f.date,f.time,Number(f.duration));
+    case "book":{var err=bookSession(m,f.teacherId,f.skillId,f.method,f.date,f.time,Number(f.duration));
       if(err)toast(err,true);break;}
     case "send-msg":{
-      var toId=Number(f.toId);var target=userById(toId);
+      var toId=f.toId;var target=userById(toId);
       if(!isConnected(m.id,toId)){toast("Connect first — messaging opens after acceptance.",true);break;}
       db.messages.push({id:uid("msg"),fromId:m.id,toId:toId,text:f.text,read:false,createdAt:now()});
       if(target)notify(toId,"💬 New message from "+m.fullName+".");
@@ -1751,17 +2360,17 @@ document.addEventListener("submit",function(e){
       db.posts.push({id:uid("post"),userId:m.id,text:f.text,kind:f.kind==="achievement"?"achievement":"post",likes:[],comments:[],createdAt:now()});
       addXP(m,10);save();render();toast("🌍 Posted to the community feed! +10 XP");break;
     case "post-comment":{
-      var p=db.posts.find(function(x){return x.id===Number(f.postId);});if(!p)break;
+      var p=db.posts.find(function(x){return x.id===f.postId;});if(!p)break;
       p.comments.push({id:uid("comment"),userId:m.id,text:f.text,createdAt:now()});
       if(p.userId!==m.id)notify(p.userId,"💬 "+m.fullName+" commented on your post.");
       save();render();break;}
     case "report":
-      db.reports.push({id:uid("report"),fromId:m.id,targetId:Number(f.targetId)||0,targetLabel:f.targetLabel||"",
+      db.reports.push({id:uid("report"),fromId:m.id,targetId:f.targetId||"",targetLabel:f.targetLabel||"",
         reason:f.reason+(f.details?" — "+f.details:""),status:"open",createdAt:now()});
       db.users.filter(function(u){return u.isAdmin;}).forEach(function(a){notify(a.id,"🚩 New report from "+m.fullName+": "+f.reason);});
       save();closeModal();toast("🚩 Report submitted. Admin will review it. Thank you for keeping Skill Swap safe.");break;
     case "review":{
-      var s=db.sessions.find(function(x){return x.id===Number(f.sessionId);});if(!s)break;
+      var s=db.sessions.find(function(x){return x.id===f.sessionId;});if(!s)break;
       db.reviews.push({id:uid("review"),sessionId:s.id,fromId:m.id,teacherId:s.teacherId,skillName:s.skillName,stars:ui.rateStars,text:f.text,createdAt:now()});
       notify(s.teacherId,"⭐ "+m.fullName+" reviewed your "+s.skillName+" session: "+ui.rateStars+" stars.");
       save();closeModal();render();toast("⭐ Review submitted. Thank you!");break;}
@@ -1769,14 +2378,14 @@ document.addEventListener("submit",function(e){
       var age2=Number(f.age);
       if(!f.fullName||!(age2>=8&&age2<=30)){toast("Please check name and age (8–30).",true);break;}
       var schoolChanged=(f.school||"")!==m.school||(f.board||"")!==m.board;
-      m.fullName=f.fullName;m.age=age2;m.city=f.city||"";m.school=f.school||"";m.board=f.board||"";
+      m.fullName=f.fullName;m.age=age2;m.className=f.className||"";m.city=f.city||"";m.school=f.school||"";m.board=f.board||"";
       m.bio=f.bio||"";m.availableDays=f.availableDays||"";m.availableTime=f.availableTime||"";
       if(f.avatarColor)m.avatarColor=f.avatarColor;
       m.privacy.publicProfile=!!f.publicProfile;m.privacy.showOnline=!!f.showOnline;
       m.privacy.showSchool=!!f.showSchool;m.privacy.showCity=!!f.showCity;
       if(schoolChanged&&m.school){m.schoolVerification="pending";m.schoolId=null;
         db.users.filter(function(u){return u.isAdmin&&u.id!==m.id;}).forEach(function(a){notify(a.id,"🏫 "+m.fullName+" ("+m.studentCode+") updated school to "+m.school+" — verification needed.");});}
-      save();render();toast("✅ Profile saved.");break;}
+      save();updatePrivateMetadata(m);render();toast("✅ Profile saved.");break;}
     case "skill-add":{
       var price=Math.max(0,Number(f.price)||0);
       db.skills.push({id:uid("skill"),userId:m.id,skillName:f.skillName,category:f.category,level:f.level,
@@ -1796,9 +2405,9 @@ document.addEventListener("submit",function(e){
     case "prog-add":
       db.progress.push({id:uid("prog"),userId:m.id,skillName:f.skillName,percent:Math.max(0,Math.min(100,Number(f.percent)||0))});
       save();render();toast("📈 Now tracking "+f.skillName+".");break;
-    case "learning-note":{var ls=db.sessions.find(function(x){return x.id===Number(f.sessionId);});if(!ls)break;
+    case "learning-note":{var ls=db.sessions.find(function(x){return x.id===f.sessionId;});if(!ls)break;
       ls.notes=ls.notes||[];ls.notes.push({byId:m.id,text:f.text,createdAt:now()});save();render();toast("📝 Note added to the learning room.");break;}
-    case "learning-resource":{var ls2=db.sessions.find(function(x){return x.id===Number(f.sessionId);});if(!ls2)break;
+    case "learning-resource":{var ls2=db.sessions.find(function(x){return x.id===f.sessionId;});if(!ls2)break;
       if(!/^https?:\/\//i.test(f.url)){toast("Please enter a valid https:// link.",true);break;}
       ls2.resources=ls2.resources||[];ls2.resources.push({byId:m.id,title:f.title,url:f.url,createdAt:now()});
       save();render();toast("🔗 Resource shared.");break;}
@@ -1806,25 +2415,31 @@ document.addEventListener("submit",function(e){
       var cert=db.certs.find(function(c){return c.certCode.toLowerCase()===(f.certCode||"").toLowerCase();});
       if(cert){var cu=userById(cert.userId);
         ui.certResult="✅ <b>Valid certificate.</b> "+esc(cu?cu.fullName:"Student")+" ("+esc(cu?cu.studentCode:"")+") completed "+cert.sessions+" sessions of "+esc(cert.skillName)+". Issued "+fmtDate(cert.createdAt)+".";}
-      else ui.certResult="❌ <b>No certificate found</b> with ID "+esc(f.certCode)+" on this device. Check the ID and try again.";
+      else ui.certResult="❌ <b>No certificate found</b> with ID "+esc(f.certCode)+". Check the ID and try again.";
       render();break;}
     case "ai-ask":ui.aiOut=aiGenerate("ask",f.q);render();break;
     case "settings-save":{
       var p=m.prefs;
       if(ui.settingsTab==="appearance"){p.theme=f.theme;p.glass=!!f.glass;p.glassBlur=f.glassBlur;p.density=f.density;p.fontSize=f.fontSize;p.reduceMotion=!!f.reduceMotion;}
-      else if(ui.settingsTab==="account"){if(f.fullName)m.fullName=f.fullName;var a3=Number(f.age);if(a3>=8&&a3<=30)m.age=a3;m.city=f.city||"";}
+      else if(ui.settingsTab==="account"){if(f.fullName)m.fullName=f.fullName;var a3=Number(f.age);if(a3>=8&&a3<=30)m.age=a3;m.city=f.city||"";updatePrivateMetadata(m);}
       else if(ui.settingsTab==="privacy"){m.privacy.publicProfile=!!f.publicProfile;m.privacy.showOnline=!!f.showOnline;m.privacy.showSchool=!!f.showSchool;m.privacy.showCity=!!f.showCity;}
       else if(ui.settingsTab==="notifications"){p.notifMessages=!!f.notifMessages;p.notifSessions=!!f.notifSessions;p.notifMatches=!!f.notifMatches;p.notifFeed=!!f.notifFeed;p.emailNotifs=!!f.emailNotifs;p.sessionReminder=f.sessionReminder;}
       else if(ui.settingsTab==="learning"){p.prefCategories=f.prefCategories||"";p.learningGoal=f.learningGoal||"";}
       else if(ui.settingsTab==="payments"){p.billingName=f.billingName||"";p.billingCity=f.billingCity||"";p.billingState=f.billingState||"";p.billingPin=f.billingPin||"";p.upiId=f.upiId||"";}
-      save();render();toast("Settings saved ✅ — they will stay saved after refresh and on your next login.");break;}
-    case "change-password":
-      if(m.passHash!==hashPw(f.current||"",m.username)){toast("Current password is incorrect.",true);break;}
+      save();render();toast("Settings saved ✅ — account settings sync across phones; appearance stays on this device.");break;}
+    case "change-password":{
       if(!validPassword(f.next)){toast("New password must be at least 8 characters with letters and numbers.",true);break;}
-      m.passHash=hashPw(f.next,m.username);m.sessionVersion=(m.sessionVersion||1)+1;db.sessionVersion=m.sessionVersion;
-      save();render();toast("🛡️ Password changed. Other devices have been logged out.");break;
+      setBusy("Changing password…");
+      try{
+        var reauth=await sb.auth.signInWithPassword({email:authUser.email,password:f.current});
+        if(reauth.error)throw new Error("Current password is incorrect.");
+        var changed=await sb.auth.updateUser({password:f.next});
+        if(changed.error)throw changed.error;
+        render();toast("🛡️ Password changed through Supabase Auth.");
+      }catch(err){render();toast(friendlyAuthError(err),true);}
+      break;}
     case "support":
-      db.support.push({userId:m.id,text:f.text,createdAt:now()});
+      db.support.push({id:uid("support"),userId:m.id,text:f.text,createdAt:now()});
       db.users.filter(function(u){return u.isAdmin;}).forEach(function(a){notify(a.id,"💬 Support message from "+m.fullName+".");});
       save();render();toast("💬 Support message sent to the admin.");break;
     case "admin-settings":{
@@ -1853,15 +2468,7 @@ document.addEventListener("submit",function(e){
       db.categories.push(f.name);save();render();toast("Category added.");break;
   }
 });
-/* Resend verification code (works before login too) */
-document.addEventListener("click",function(e){
-  var el=e.target.closest('[data-act="resend-code"]');if(!el)return;
-  if(!ui.pendingVerifyEmail){toast("Enter your email on the login page first.",true);return;}
-  var u=db.users.find(function(x){return x.email.toLowerCase()===ui.pendingVerifyEmail.toLowerCase();});
-  issueCode(ui.pendingVerifyEmail,"verify",u?u.id:0);
-  ui.authMsg="A new verification code has been generated.";save();render();
-});
-render();
+initApp();
 </script>
 </body>
 </html>
