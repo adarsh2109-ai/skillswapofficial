@@ -170,6 +170,7 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
    Data is stored in this browser (localStorage). No backend, no mail service,
    no payment gateway and no video calling are configured in this version. */
 var LS_KEY = "skillswap_official_v1";
+var ADMIN_USERNAME = "adarsh_pandey"; /* sole admin account (case-insensitive) */
 var CATEGORIES = ["Academics","Music","Technology","Art & Design","Languages","Sports & Games","Photography & Media","Performing Arts","Cooking","Other"];
 var COLORS = ["#2563eb","#7c3aed","#db2777","#059669","#d97706","#0f766e","#dc2626","#4f46e5"];
 var ui = { view:"landing", studentId:null, chatWith:null, sessionId:null, settingsTab:"appearance",
@@ -184,6 +185,12 @@ function now(){return Date.now();}
 function uid(kind){db.seq[kind]=(db.seq[kind]||0)+1;return db.seq[kind];}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(db));}catch(e){}}
 function load(){try{var raw=localStorage.getItem(LS_KEY);if(raw){db=JSON.parse(raw);return;}}catch(e){} db=null;}
+function isAdminUsername(username){return String(username||"").trim().toLowerCase()===ADMIN_USERNAME;}
+/* Promote an existing @adarsh_pandey account in place (data/session untouched) and
+   clear admin from every other account, incl. legacy "first account" admins. */
+function syncAdminRole(){if(!db||!Array.isArray(db.users))return false;var changed=false;
+  db.users.forEach(function(u){var should=isAdminUsername(u.username);if(!!u.isAdmin!==should){u.isAdmin=should;changed=true;}});
+  if(changed)save();return changed;}
 function hashPw(pw,salt){var h1=0xdeadbeef^salt.length,h2=0x41c6ce57^salt.length,s=salt+"::"+pw;for(var i=0;i<s.length;i++){var ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
 function fmtDate(ts){if(!ts)return "";return new Date(ts).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});}
 function fmtTime(ts){if(!ts)return "";return new Date(ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});}
@@ -260,6 +267,7 @@ load(); if(!db || !db.users) seed();
   if(gone[db.sessionUserId])db.sessionUserId=null;
   save();
 })();
+syncAdminRole();
 
 /* ---------- data helpers ---------- */
 function userById(id){return db.users.find(function(u){return u.id===id;})||null;}
@@ -413,7 +421,6 @@ function viewLogin(){
   +'<p class="noticebox" style="margin-top:1.4rem">No account yet? Register free, verify your email, and start swapping skills.</p>');
 }
 function viewRegister(){
-  var hasAdmin=db.users.some(function(u){return u.isAdmin;});
   return authShell("Join Skill Swap 🎓","Create your free student account. You will get a permanent Student ID.",
   '<form data-form="register" class="stack" style="gap:1rem">'
   +field("Full name",textInput("fullName","","e.g. Adarsh Pandey","text",'autocomplete="name" required'))
@@ -430,7 +437,7 @@ function viewRegister(){
   +field("Guardian name",textInput("guardianName","","Parent / guardian name"))
   +field("Guardian contact (never shown publicly)",textInput("guardianContact","","Guardian phone or email"))
   +checkInput("guardianConsent","My guardian knows and agrees that I am joining Skill Swap.",false)+'</div>'
-  +(hasAdmin?"":'<p class="noticebox">ℹ️ No admin exists yet on this device — the first real account registered becomes the admin.</p>')
+  +'<p class="noticebox">🛡️ Admin access is reserved for the @adarsh_pandey account.</p>'
   +'<button class="btn btn-p btn-block" type="submit">Create account &amp; verify email</button></form>'
   +'<p class="dim small" style="margin-top:1rem;text-align:center">Already have an account? <button class="btn btn-g btn-sm" data-act="go" data-view="login">Log in</button></p>');
 }
@@ -1288,7 +1295,7 @@ function viewSettings(){
 
 /* ---------- admin panel ---------- */
 function viewAdmin(){
-  var m=me();if(!m.isAdmin)return '<div class="view">'+emptyState("🛡️","Admin access only","Only the platform admin can open this panel.")+'</div>';
+  var m=me();if(!m.isAdmin)return '<div class="view">'+emptyState("🛡️","Admin access only","Only the @adarsh_pandey admin account can open this panel.")+'</div>';
   var s=db.settings;
   var pendingSchools=db.users.filter(function(u){return u.schoolVerification==="pending";});
   var openReports=db.reports.filter(function(r){return r.status==="open";});
@@ -1346,7 +1353,7 @@ function viewAdmin(){
 function genCode(){return String(Math.floor(100000+Math.random()*900000));}
 function issueCode(email,type,userId){var code=genCode();db.codes[email.toLowerCase()]={code:code,type:type,userId:userId,expires:now()+15*60000};ui.shownCode=code;save();return code;}
 function validPassword(pw){return pw.length>=8&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
-function startSession(u){db.sessionUserId=u.id;db.sessionVersion=u.sessionVersion;u.isOnline=true;u.lastSeen=now();addXP(u,0);save();}
+function startSession(u){syncAdminRole();db.sessionUserId=u.id;db.sessionVersion=u.sessionVersion;u.isOnline=true;u.lastSeen=now();addXP(u,0);save();}
 function doLogout(allDevices){
   var m=me();
   if(m){m.isOnline=false;m.lastSeen=now();if(allDevices)m.sessionVersion=(m.sessionVersion||1)+1;}
@@ -1663,18 +1670,17 @@ document.addEventListener("submit",function(e){
     if(db.users.some(function(u){return u.email.toLowerCase()===f.email.toLowerCase();})){ui.authErr="This email is already registered. Log in instead — duplicate accounts are not allowed.";render();return;}
     if(db.users.some(function(u){return u.username.toLowerCase()===f.username.toLowerCase();})){ui.authErr="This username is taken. Please choose another.";render();return;}
     if(age<18&&(!f.guardianName||!f.guardianContact||!f.guardianConsent)){ui.authErr="Under-18 students need guardian name, guardian contact and guardian consent.";render();return;}
-    var hasAdmin=db.users.some(function(u){return u.isAdmin;});
     var id=uid("user");
     var user={id:id,studentCode:"SS-"+id,fullName:f.fullName,username:f.username,email:f.email,
       passHash:hashPw(f.password,f.username),age:age,city:f.city||"",school:f.school||"",board:f.board||"",schoolId:null,
       schoolVerification:f.school?"pending":"unverified",bio:"",guardianName:f.guardianName||"",guardianContact:f.guardianContact||"",
       guardianConsent:!!f.guardianConsent||age>=18,availableDays:"",availableTime:"",avatarColor:COLORS[id%COLORS.length],
-      isAdmin:!hasAdmin,status:"active",emailVerified:false,isOnline:false,lastSeen:now(),xp:0,streak:0,lastActiveDay:"",
+      isAdmin:isAdminUsername(f.username),status:"active",emailVerified:false,isOnline:false,lastSeen:now(),xp:0,streak:0,lastActiveDay:"",
       createdAt:now(),sessionVersion:1,privacy:defaultPrivacy(),prefs:defaultPrefs()};
-    db.users.push(user);
+    db.users.push(user);syncAdminRole();
     if(user.school)db.users.filter(function(u){return u.isAdmin&&u.id!==id;}).forEach(function(a){notify(a.id,"🏫 "+user.fullName+" ("+user.studentCode+") needs school verification for "+user.school+".");});
     ui.pendingVerifyEmail=f.email;issueCode(f.email,"verify",id);
-    ui.authMsg="Account created! Your permanent Student ID is "+user.studentCode+(user.isAdmin?" — and you are the admin (first real account).":"")+" Now verify your email.";
+    ui.authMsg="Account created! Your permanent Student ID is "+user.studentCode+(user.isAdmin?" — and this is the admin account.":"")+" Now verify your email.";
     save();ui.view="verify";render();return;
   }
   if(kind==="verify"){
