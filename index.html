@@ -80,12 +80,12 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
 .dot.off{background:#94a3b8}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}
 .dot.on{animation:pulse 2.2s ease-in-out infinite}
-.wrap{max-width:80rem;margin:0 auto;padding:0 1rem 3rem}
-@media(min-width:640px){.wrap{padding:0 1.5rem 3rem}}
+.wrap{max-width:80rem;margin:0 auto;padding:0 1rem 8rem}
+@media(min-width:640px){.wrap{padding:0 1.5rem 8rem}}
 /* App shell */
 .shell{display:flex;min-height:100dvh}
 .sidebar{display:none}
-.main{flex:1;min-width:0;padding:0 1rem 6.5rem;max-width:80rem;margin:0 auto;width:100%}
+.main{flex:1;min-width:0;padding:0 1rem 8.5rem;max-width:80rem;margin:0 auto;width:100%}
 @media(min-width:1024px){
  .sidebar{display:flex;flex-direction:column;gap:.25rem;width:264px;flex:none;padding:1.25rem 1rem;position:sticky;top:0;height:100dvh;overflow-y:auto;border-right:1px solid var(--glass-border)}
  .main{padding:0 2rem 3rem}
@@ -99,12 +99,24 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
 @media(min-width:1024px){.topbar{margin:0 -2rem;padding-left:2rem;padding-right:2rem}}
 .iconbtn{position:relative;border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:.5rem .85rem;font-weight:700;display:inline-flex;align-items:center;gap:.4rem}
 .iconbtn .badge{position:absolute;top:-4px;right:-4px}
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;padding:.45rem .25rem calc(.45rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--glass-border)}
+/* Floating premium dock (phone + tablet); laptop uses the sidebar */
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);width:min(580px,calc(100% - 16px));bottom:calc(.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:60;display:flex;gap:2px;padding:.5rem .45rem;border-radius:30px;border:1px solid var(--glass-border);background:var(--glass-bg);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 22px 48px -14px rgba(15,23,42,.45),0 4px 14px -4px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.35)}
 @media(min-width:1024px){.bottomnav{display:none}}
-.bottomnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:700;color:var(--dim);padding:.35rem .5rem;border-radius:12px;min-width:56px;position:relative}
-.bottomnav button.active{color:var(--accent);background:var(--accent-soft)}
-.bottomnav .ic{font-size:1.25rem;line-height:1}
-.bottomnav .badge{position:absolute;top:0;right:6px}
+.bottomnav button{flex:1 1 0;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.6rem;letter-spacing:-.01em;font-weight:700;color:var(--dim);padding:.3rem 0;border-radius:20px;position:relative;min-height:3.4rem}
+@media(max-width:420px){.bottomnav button{font-size:.56rem}.bottomnav button .ic{width:2.3rem}}
+.bottomnav button .ic{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:1.9rem;border-radius:999px;font-size:1.18rem;line-height:1;transition:transform .18s ease,background-color .18s ease}
+.bottomnav button .lb{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottomnav button:active .ic{transform:scale(.9)}
+.bottomnav button.active{color:var(--accent)}
+.bottomnav button.active .ic{background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff;box-shadow:0 8px 18px -6px var(--accent-glow);transform:translateY(-3px) scale(1.06)}
+.bottomnav .badge{position:absolute;top:-2px;right:calc(50% - 1.55rem);z-index:1}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.7rem}
+.feat-tile{display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center;padding:1rem .5rem;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);font-weight:700;font-size:.82rem;color:var(--text);position:relative;min-height:5.6rem}
+:root[data-glass="on"] .feat-tile{background:var(--glass-bg);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.35);backdrop-filter:blur(var(--glass-blur)) saturate(1.35);border:1px solid var(--glass-border)}
+.feat-tile .fic{font-size:1.55rem;line-height:1.1}
+.feat-tile .badge{position:absolute;top:.45rem;right:.45rem}
+.feat-tile:active{transform:scale(.97)}
+section[id]{scroll-margin-top:1rem}
 .drawer{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.5)}
 .drawer-panel{position:absolute;left:0;top:0;bottom:0;width:min(300px,85vw);overflow-y:auto;padding:1.25rem 1rem;background:var(--glass-solid);display:flex;flex-direction:column;gap:.25rem}
 @media(min-width:1024px){.drawer{display:none}}
@@ -118,7 +130,7 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
 .modal{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;background:var(--glass-solid);padding:1.4rem;animation:pop .2s ease-out both}
 @media(min-width:640px){.modal{border-radius:20px}}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:100;background:#0f172a;color:#f8fafc;padding:.8rem 1.15rem;border-radius:14px;font-weight:600;box-shadow:0 16px 40px -10px rgba(2,6,23,.5);max-width:min(92vw,480px);text-align:center;animation:pop .2s ease-out both}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(7.2rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:100;background:#0f172a;color:#f8fafc;padding:.8rem 1.15rem;border-radius:14px;font-weight:600;box-shadow:0 16px 40px -10px rgba(2,6,23,.5);max-width:min(92vw,480px);text-align:center;animation:pop .2s ease-out both}
 .toast.err{background:#991b1b}
 .offline{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#020617,#0f172a 55%,#17112b);color:#f1f5f9;display:flex;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
 .errbox{background:rgba(220,38,38,.12);color:var(--red);border:1px solid rgba(220,38,38,.35);padding:.7rem .9rem;border-radius:12px;font-weight:600;font-size:.9rem}
@@ -339,11 +351,23 @@ function viewLanding(){
   +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" style="background:var(--green)" aria-hidden="true">🤝</span><h3 class="black" style="font-size:1.25rem">A. Free Skill Exchange</h3><p class="dim small">Swap what you already know for a new skill — teach Guitar while learning Mathematics at ₹0 cost, with automatic mutual match detection.</p><button class="btn btn-g" data-act="go" data-view="register">Start swapping free</button></div>'
   +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" aria-hidden="true">₹</span><h3 class="black" style="font-size:1.25rem">B. First Class FREE + Paid Mentoring</h3><p class="dim small">Get 1 FREE introductory class with any new teacher per skill'+(s.freeClassEnabled?"":" (offer currently off)")+', then continue with transparent pricing ('+s.commissionPct+'% platform fee) and guardian-approved safety. Payments run in test mode in this version.</p><button class="btn btn-g" data-act="go" data-view="register">Try a free first class</button></div></div>'
   +'<div class="card" style="margin-top:1rem"><div class="row"><span style="font-size:1.8rem" aria-hidden="true">🛡️</span><div><h3 class="black">Safe for Students</h3><p class="dim small">Guardian consent for under-18s, in-app messaging only after connection, no public phone numbers or emails, reporting &amp; blocking, and admin moderation.</p></div></div></div></section>'
-  +'<section style="padding:1.5rem 0"><div class="spread" style="margin-bottom:1rem"><h2 class="black" style="font-size:1.5rem">🆕 New Members</h2><span class="dim tiny bold">Demo students are labelled “Demo”</span></div>'+newMembers(6)+'</section>'
-  +'<section style="padding:1rem 0"><h2 class="black" style="font-size:1.5rem;margin-bottom:1rem">Explore Students</h2><div class="grid g3">'
+  +'<section id="all-features" style="padding:1.5rem 0"><h2 class="black" style="text-align:center;font-size:1.8rem">Sab kuch ek hi app mein 🚀</h2>'
+  +'<p class="dim" style="text-align:center;margin:.5rem auto 1.4rem;max-width:36rem">Dock se har feature ek tap par — Home, Explore, Matches, Messages, Sessions, Profile aur Settings. Login ke baad ye sab milta hai:</p>'
+  +'<div class="feat-grid">'
+  +[["✨","Smart Matches"],["🎁","First Class FREE"],["💬","Messages"],["📅","Sessions"],["📚","Learning Room"],["🌍","Community Feed"],["🏆","XP, Badges & Leaderboard"],["🎓","Certificates"],["🤖","AI Assistant"],["🏫","School Directory"],["🎖️","Achievements"],["📈","Skill Progress"],["⭐","Favourites & Wishlist"],["🔖","Saved Profiles"],["💳","Paid Learning"],["⚙️","8-Section Settings"],["🔔","Alerts"],["🛡️","Safety & Admin"]]
+    .map(function(f){return '<button class="feat-tile" data-act="go" data-view="register"><span class="fic" aria-hidden="true">'+f[0]+'</span>'+f[1]+'</button>';}).join("")
+  +'</div></section>'
+  +'<section id="new-members" style="padding:1.5rem 0"><div class="spread" style="margin-bottom:1rem"><h2 class="black" style="font-size:1.5rem">🆕 New Members</h2><span class="dim tiny bold">Demo students are labelled “Demo”</span></div>'+newMembers(6)+'</section>'
+  +'<section id="landing-explore" style="padding:1rem 0"><h2 class="black" style="font-size:1.5rem;margin-bottom:1rem">Explore Students</h2><div class="grid g3">'
   +publicUsers(0).slice(0,3).map(function(u){return profileCard(u);}).join("")+'</div></section>'
   +'<p class="dim small" style="text-align:center;margin-top:1.5rem">Registration is '+(s.registrationFee>0?"₹"+s.registrationFee:"free")+'. Under-18 students need guardian consent. This GitHub version stores data in your own browser.</p>'
-  +'</div>';
+  +'</div>'+landingDock();
+}
+function landingDock(){
+  var items=[["scroll-to","top","Home","🏠",true],["scroll-to","all-features","Features","🚀",false],["scroll-to","new-members","New","🆕",false],["scroll-to","landing-explore","Explore","🔍",false],["go","login","Log in","🔑",false],["go","register","Join free","🎓",false]];
+  return '<nav class="bottomnav dock" aria-label="Main navigation dock">'
+  +items.map(function(n){return '<button class="'+(n[4]?"active":"")+'" data-act="'+n[0]+'" '+(n[0]==="go"?'data-view="'+n[1]+'"':'data-target="'+n[1]+'"')+' aria-label="'+n[2]+'"><span class="ic" aria-hidden="true">'+n[3]+'</span><span class="lb">'+n[2]+'</span></button>';}).join("")
+  +'</nav>';
 }
 function authShell(title,sub,inner){
   return '<div class="wrap view" style="max-width:36rem"><button class="btn btn-g btn-sm" data-act="go" data-view="landing" style="margin:1rem 0">← Back</button>'
@@ -414,21 +438,24 @@ function viewForgot(){
 var NAV=[["dashboard","Dashboard","🏠"],["explore","Explore Students","🔍"],["matches","Smart Matches","✨"],["messages","Messages","💬"],
 ["sessions","Sessions","📅"],["paid","Paid Learning","💳"],["feed","Community Feed","🌍"],["profile","My Profile","👤"],
 ["notifications","Alerts","🔔"],["schools","School Directory","🏫"],["saved","Saved Profiles","🔖"],["leaderboard","Leaderboard","🏆"],
-["certificates","Certificates","🎓"],["ai","AI Assistant","🤖"],["connections","My Connections","🤝"],["settings","Settings","⚙️"]];
+["certificates","Certificates","🎓"],["achievements","Achievements","🎖️"],["progress","Skill Progress","📈"],
+["favourites","Favourites & Wishlist","⭐"],["ai","AI Assistant","🤖"],["connections","My Connections","🤝"],["settings","Settings","⚙️"]];
 function navBadge(view,m){
   if(view==="messages"){var n=unreadCount(m.id);return n?'<span class="badge">'+n+'</span>':"";}
   if(view==="notifications"){var n2=unreadNotifs(m.id);return n2?'<span class="badge">'+n2+'</span>':"";}
   if(view==="connections"){var n3=db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";}).length;return n3?'<span class="badge">'+n3+'</span>':"";}
+  if(view==="sessions"){var n4=db.sessions.filter(function(x){return x.teacherId===m.id&&x.status==="pending";}).length;return n4?'<span class="badge">'+n4+'</span>':"";}
   return "";
 }
 function navItems(m){
   var items=NAV.slice();if(m.isAdmin)items.push(["admin","Admin Panel","🛡️"]);
   return items.map(function(n){return '<button class="navitem'+(ui.view===n[0]?" active":"")+'" data-act="go" data-view="'+n[0]+'"><span aria-hidden="true">'+n[2]+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("");
 }
-var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",ai:"AI Learning Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
+var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",achievements:"Student Achievements",progress:"Skill Progress Tracker",favourites:"Favourites & Wishlist",ai:"AI Learning Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
 function shell(inner){
   var m=me();var s=db.settings;
-  var bottom=[["dashboard","Home","🏠"],["explore","Explore","🔍"],["matches","Matches","✨"],["messages","Messages","💬"],["settings","Settings","⚙️"]];
+  var bottom=[["dashboard","Home","🏠"],["explore","Explore","🔍"],["matches","Matches","✨"],["messages","Messages","💬"],["sessions","Sessions","📅"],["profile","Profile","👤"],["settings","Settings","⚙️"]];
+  var dockActive={edit:"profile",student:"explore",learning:"sessions",achievements:"profile",progress:"profile",favourites:"profile",saved:"profile",certificates:"profile",leaderboard:"profile",connections:"messages"}[ui.view]||ui.view;
   return '<div class="shell">'
   +'<aside class="sidebar glassbar"><div class="row" style="padding:.2rem .4rem 1rem"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><span><span class="black" style="font-size:1.25rem;display:block;line-height:1.1">'+esc(s.platformName)+'</span><span class="dim tiny bold">Student Skill Exchange</span></span></div>'
   +navItems(m)
@@ -438,12 +465,12 @@ function shell(inner){
   +'<div class="topbar glassbar"><button class="iconbtn" data-act="drawer" aria-label="Open menu" style="padding:.5rem .7rem">☰</button>'
   +'<h2 class="black" style="font-size:1.15rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(TITLES[ui.view]||"Skill Swap")+'</h2>'
   +'<button class="iconbtn" data-act="go" data-view="notifications" aria-label="Alerts">🔔'+(unreadNotifs(m.id)?'<span class="badge">'+unreadNotifs(m.id)+'</span>':"")+'</button>'
-  +'<button class="iconbtn" data-act="go" data-view="settings" aria-label="Settings">⚙️ Settings</button>'
+  +'<button class="iconbtn" data-act="go" data-view="settings" aria-label="Settings">⚙️ <span class="hide-sm">Settings</span></button>'
   +'<button class="iconbtn" data-act="logout" aria-label="Log out">🚪 <span class="hide-sm">Log out</span></button></div>'
   +(s.announcement?'<p class="noticebox" style="margin-top:1rem">'+esc(s.announcement)+'</p>':"")
   +inner+'</main></div>'
-  +'<nav class="bottomnav glassbar" aria-label="Main navigation">'
-  +bottom.map(function(n){return '<button class="'+(ui.view===n[0]?"active":"")+'" data-act="go" data-view="'+n[0]+'"><span class="ic" aria-hidden="true">'+n[2]+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("")
+  +'<nav class="bottomnav dock" aria-label="Main navigation dock">'
+  +bottom.map(function(n){return '<button class="'+(dockActive===n[0]?"active":"")+'" data-act="go" data-view="'+n[0]+'" aria-label="'+n[1]+'"'+(dockActive===n[0]?' aria-current="page"':"")+'><span class="ic" aria-hidden="true">'+n[2]+'</span><span class="lb">'+n[1]+'</span>'+navBadge(n[0],m)+'</button>';}).join("")
   +'</nav>'
   +(ui.drawer?'<div class="drawer" data-act="drawer-bg"><div class="drawer-panel"><div class="spread" style="padding-bottom:.8rem"><span class="row"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><b>'+esc(s.platformName)+'</b></span><button class="iconbtn" data-act="drawer" aria-label="Close menu">✕</button></div>'
     +navItems(m)+'<button class="navitem" data-act="logout"><span aria-hidden="true">🚪</span>Log out</button></div></div>':"");
@@ -472,7 +499,8 @@ function viewDashboard(){
   var m=me();
   var upcoming=db.sessions.filter(function(s){return (s.studentId===m.id||s.teacherId===m.id)&&(s.status==="pending"||s.status==="accepted");}).slice(0,4);
   var pendingReq=db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";}).length;
-  var quick=[["settings","⚙️ Settings"],["explore","🔍 Explore Students"],["matches","✨ Smart Matches"],["schools","🏫 School Directory"],["saved","🔖 Saved Profiles"],["feed","🌍 Community Feed"],["leaderboard","🏆 Leaderboard"],["certificates","🎓 Certificates"],["ai","🤖 AI Assistant"],["paid","💳 Paid Learning"]];
+  var quick=[["explore","🔍","Explore Students"],["matches","✨","Smart Matches"],["messages","💬","Messages"],["sessions","📅","Sessions"],["connections","🤝","Connections"],["paid","💳","Paid Learning"],["feed","🌍","Community Feed"],["profile","👤","My Profile"],["achievements","🎖️","Achievements"],["progress","📈","Skill Progress"],["favourites","⭐","Favourites & Wishlist"],["saved","🔖","Saved Profiles"],["schools","🏫","School Directory"],["leaderboard","🏆","Leaderboard & Badges"],["certificates","🎓","Certificates"],["ai","🤖","AI Assistant"],["notifications","🔔","Alerts"],["settings","⚙️","Settings"]];
+  if(m.isAdmin)quick.push(["admin","🛡️","Admin Panel"]);
   return '<div class="view stack">'
   +'<div class="card solid"><div class="row">'+avatar(m,60)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.45rem">Namaste, '+esc(m.fullName.split(" ")[0])+'! 👋</h2>'
   +'<p class="dim small">'+esc(m.studentCode)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · '+onlineText(m)+'</p>'
@@ -483,8 +511,8 @@ function viewDashboard(){
      ["📅 Upcoming sessions",upcoming.length],["💬 Unread messages",unreadCount(m.id)],["🔔 New alerts",unreadNotifs(m.id)]]
     .map(function(x){return '<div class="card" style="padding:1rem"><p class="stat-num">'+x[1]+'</p><p class="dim small">'+x[0]+'</p></div>';}).join("")+'</div>'
   +(pendingReq?'<p class="noticebox">🤝 You have <b>'+pendingReq+' connection request(s)</b> waiting. <button class="btn btn-g btn-sm" data-act="go" data-view="connections">View requests</button></p>':"")
-  +'<div><h3 class="black" style="margin-bottom:.7rem">Quick actions</h3><div class="row">'
-  +quick.map(function(q){return '<button class="btn btn-g btn-sm" data-act="go" data-view="'+q[0]+'">'+q[1]+'</button>';}).join("")+'</div></div>'
+  +'<div><h3 class="black" style="margin-bottom:.7rem">🚀 Sab features — All features</h3><div class="feat-grid">'
+  +quick.map(function(q){return '<button class="feat-tile" data-act="go" data-view="'+q[0]+'"><span class="fic" aria-hidden="true">'+q[1]+'</span>'+q[2]+navBadge(q[0],m)+'</button>';}).join("")+'</div></div>'
   +'<div><div class="spread" style="margin-bottom:.7rem"><h3 class="black">📅 Upcoming sessions</h3><button class="btn btn-g btn-sm" data-act="go" data-view="sessions">All sessions</button></div>'
   +(upcoming.length?'<div class="stack" style="gap:.8rem">'+upcoming.map(function(s){return sessionCard(s,m);}).join("")+'</div>'
     :'<p class="card dim">No upcoming sessions. Book one from a match or the Paid Learning page.</p>')+'</div>'
@@ -809,6 +837,10 @@ function viewProfile(){
   +'<div class="row" style="margin-top:1.1rem"><button class="btn btn-p" data-act="go" data-view="edit">✏️ Edit Profile</button>'
   +'<button class="btn btn-g" data-act="go" data-view="settings">⚙️ Settings</button>'
   +'<button class="btn btn-g" data-act="go" data-view="schools">🏫 School Directory</button>'
+  +'<button class="btn btn-g" data-act="go" data-view="achievements">🎖️ Achievements</button>'
+  +'<button class="btn btn-g" data-act="go" data-view="progress">📈 Skill Progress</button>'
+  +'<button class="btn btn-g" data-act="go" data-view="favourites">⭐ Favourites &amp; Wishlist</button>'
+  +'<button class="btn btn-g" data-act="go" data-view="saved">🔖 Saved Profiles</button>'
   +'<button class="btn btn-o" data-act="toggle-online">'+(m.isOnline?"🟢 You are Online — tap to go Offline":"⚪ You are Offline — tap to go Online")+'</button>'
   +'<button class="btn btn-red" data-act="logout">🚪 Log out</button></div></div>'
   +'<div class="grid g2"><div class="card stack" style="gap:.8rem"><h3 class="black">🎓 Skills I Know</h3>'
@@ -892,6 +924,74 @@ function viewSaved(){
     :emptyState("🔖","No saved profiles yet","Tap “Save” on any student card to keep them here."))
   +(blocked.length?'<div><h3 class="black" style="margin-bottom:.7rem">🚫 Blocked accounts</h3><div class="stack" style="gap:.7rem">'
     +blocked.map(function(u){return '<div class="card spread" style="padding:1rem"><span class="row">'+avatar(u,40)+'<b>'+esc(u.fullName)+'</b></span><button class="btn btn-g btn-sm" data-act="unblock" data-id="'+u.id+'">Unblock</button></div>';}).join("")+'</div></div>':"")
+  +'</div>';
+}
+
+/* ---------- achievements, progress, favourites (own pages, also on profile) ---------- */
+function viewAchievements(){
+  var m=me();var ach=db.achievements.filter(function(a){return a.userId===m.id;});
+  return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">🎖️ Student Achievements</h2>'
+  +'<p class="dim small">Your learning achievements — olympiads, performances, projects, anything you are proud of. They also show on your profile.</p></div>'
+  +(ach.length?'<div class="grid g2">'+ach.map(function(a){return '<article class="card"><p class="bold" style="font-size:1.05rem">🎖️ '+esc(a.title)+'</p>'
+    +(a.description?'<p class="dim small" style="margin-top:.35rem">'+esc(a.description)+'</p>':"")
+    +'<p class="dim tiny" style="margin-top:.4rem">Added '+fmtDate(a.createdAt)+'</p>'
+    +'<button class="btn btn-o btn-sm" data-act="ach-delete" data-id="'+a.id+'" style="margin-top:.7rem">🗑️ Remove</button></article>';}).join("")+'</div>'
+    :emptyState("🎖️","No achievements yet","Add your first achievement below — a competition, a performance, a project you finished."))
+  +'<form data-form="ach-add" class="card solid stack" style="gap:.8rem"><h3 class="black">➕ Add an achievement</h3>'
+  +field("Achievement title",textInput("title","","e.g. School Maths Olympiad — 2nd place","text","required"))
+  +field("Details (optional)",textInput("description","","What did you achieve?"))
+  +'<button class="btn btn-p" type="submit" style="align-self:flex-start">Add achievement</button></form>'
+  +'<div class="row"><button class="btn btn-g btn-sm" data-act="go" data-view="progress">📈 Skill Progress Tracker</button>'
+  +'<button class="btn btn-g btn-sm" data-act="go" data-view="certificates">🎓 My certificates</button>'
+  +'<button class="btn btn-g btn-sm" data-act="go" data-view="leaderboard">🏆 Leaderboard &amp; badges</button>'
+  +'<button class="btn btn-g btn-sm" data-act="go" data-view="feed">🌍 Share on Community Feed</button></div></div>';
+}
+function viewProgress(){
+  var m=me();var prog=db.progress.filter(function(x){return x.userId===m.id;});
+  var completed=db.sessions.filter(function(x){return x.studentId===m.id&&x.status==="completed";});
+  var bySkill={};completed.forEach(function(x){bySkill[x.skillName]=(bySkill[x.skillName]||0)+1;});
+  return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">📈 Skill Progress Tracker</h2>'
+  +'<p class="dim small">Track how much of each skill you have completed. Update it after every session — it also shows on your profile.</p></div>'
+  +(prog.length?'<div class="grid g2">'+prog.map(function(x){return '<article class="card"><div class="spread"><p class="bold">'+esc(x.skillName)+'</p><p class="dim small">'+x.percent+'% complete</p></div>'
+    +'<div class="progress" style="margin:.6rem 0"><div style="width:'+x.percent+'%"></div></div>'
+    +(x.percent>=100?'<p>'+chip("🎉 Skill complete!","green")+'</p>':"")
+    +'<div class="row" style="margin-top:.6rem"><button class="btn btn-g btn-sm" data-act="prog-minus" data-id="'+x.id+'">− 10%</button>'
+    +'<button class="btn btn-g btn-sm" data-act="prog-plus" data-id="'+x.id+'">+ 10%</button>'
+    +'<button class="btn btn-o btn-sm" data-act="prog-delete" data-id="'+x.id+'">🗑️ Remove</button></div></article>';}).join("")+'</div>'
+    :emptyState("📈","No skills being tracked yet","Add a skill below and update its percentage as you learn."))
+  +'<form data-form="prog-add" class="card solid stack" style="gap:.8rem"><h3 class="black">➕ Track a skill</h3>'
+  +'<div class="grid" style="grid-template-columns:1fr 110px">'
+  +field("Skill",textInput("skillName","","e.g. Guitar","text","required"))
+  +field("Done %",textInput("percent","10","","number",'min="0" max="100" required'))+'</div>'
+  +'<button class="btn btn-p" type="submit" style="align-self:flex-start">Track this skill</button></form>'
+  +(Object.keys(bySkill).length?'<div class="card"><h3 class="black" style="margin-bottom:.6rem">🎓 Certificate progress (3 completed sessions = certificate)</h3>'
+    +Object.keys(bySkill).map(function(k){var n=Math.min(bySkill[k],3);return '<div style="margin-bottom:.7rem"><div class="spread"><span class="bold small">'+esc(k)+'</span><span class="dim small">'+bySkill[k]+' / 3 sessions</span></div><div class="progress" style="margin-top:.35rem"><div style="width:'+(n/3*100)+'%"></div></div></div>';}).join("")+'</div>':"")
+  +'<div class="row"><button class="btn btn-g btn-sm" data-act="go" data-view="sessions">📅 My sessions</button>'
+  +'<button class="btn btn-g btn-sm" data-act="go" data-view="achievements">🎖️ Achievements</button>'
+  +'<button class="btn btn-g btn-sm" data-act="go" data-view="ai">🤖 AI roadmap</button></div></div>';
+}
+function viewFavourites(){
+  var m=me();
+  var favs=db.favTeachers.filter(function(f){return f.userId===m.id;}).map(function(f){return userById(f.teacherId);}).filter(Boolean);
+  var wish=db.wishlist.filter(function(w){return w.userId===m.id;});
+  var savedList=db.saved.filter(function(x){return x.userId===m.id;}).map(function(x){return userById(x.targetId);}).filter(Boolean);
+  var following=db.follows.filter(function(f){return f.followerId===m.id;}).map(function(f){return userById(f.followingId);}).filter(Boolean);
+  return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">⭐ Favourites &amp; Wishlist</h2>'
+  +'<p class="dim small">Your favourite teachers, the skills you dream of learning, saved profiles and students you follow — all in one place.</p></div>'
+  +'<div><h3 class="black" style="margin-bottom:.7rem">⭐ Favourite teachers ('+favs.length+')</h3>'
+  +(favs.length?'<div class="grid g3">'+favs.map(function(u){return profileCard(u);}).join("")+'</div>'
+    :emptyState("⭐","No favourite teachers yet","Tap “Favourite teacher” on a Smart Match or a student profile to save them here."))+'</div>'
+  +'<div class="card solid stack" style="gap:.8rem"><h3 class="black">💭 My skill wishlist</h3>'
+  +(wish.length?'<div class="row">'+wish.map(function(w){return '<span class="chip violet">'+esc(w.skillName)+' <button data-act="wishlist-remove" data-id="'+w.id+'" aria-label="Remove '+esc(w.skillName)+'" style="border:0;background:transparent;color:inherit;font-weight:900;min-height:1.6rem;padding:0 .2rem">✕</button></span>';}).join("")+'</div>'
+    :'<p class="dim small">Your wishlist is empty. Add skills you dream of learning.</p>')
+  +'<form data-form="wishlist" class="row"><input class="input" name="skillName" placeholder="e.g. Piano" style="flex:1;min-width:180px" required><button class="btn btn-p" type="submit">Add to wishlist</button></form></div>'
+  +'<div><div class="spread" style="margin-bottom:.7rem"><h3 class="black">🔖 Saved profiles ('+savedList.length+')</h3>'
+  +'<button class="btn btn-g btn-sm" data-act="go" data-view="saved">Open Saved Profiles</button></div>'
+  +(savedList.length?'<div class="grid g3">'+savedList.map(function(u){return profileCard(u);}).join("")+'</div>'
+    :'<p class="card dim">No saved profiles yet — tap “Save” on any student card.</p>')+'</div>'
+  +'<div><h3 class="black" style="margin-bottom:.7rem">👥 Following ('+following.length+')</h3>'
+  +(following.length?'<div class="grid g3">'+following.map(function(u){return profileCard(u);}).join("")+'</div>'
+    :'<p class="card dim">You are not following anyone yet — follow students from Explore to see their posts in your Community Feed.</p>')+'</div>'
   +'</div>';
 }
 
@@ -1229,7 +1329,7 @@ function doLogout(allDevices){
 function go(view){ui.view=view;ui.drawer=false;ui.authErr="";if(view!=="login"&&view!=="register"&&view!=="verify"&&view!=="forgot")ui.authMsg="";render();window.scrollTo(0,0);}
 
 /* ---------- render router ---------- */
-var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","settings","admin","schools","saved","leaderboard","certificates","ai","connections","learning"];
+var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
 function render(){
   applyAppearance();
   var m=me();var html="";
@@ -1257,6 +1357,9 @@ function render(){
     case "saved":html=shell(viewSaved());break;
     case "leaderboard":html=shell(viewLeaderboard());break;
     case "certificates":html=shell(viewCertificates());break;
+    case "achievements":html=shell(viewAchievements());break;
+    case "progress":html=shell(viewProgress());break;
+    case "favourites":html=shell(viewFavourites());break;
     case "ai":html=shell(viewAI());break;
     case "connections":html=shell(viewConnections());break;
     case "learning":html=shell(viewLearning());break;
@@ -1369,6 +1472,7 @@ document.addEventListener("click",function(e){
   if(act==="modal-bg"){if(e.target===el)closeModal();return;}
   if(act==="drawer-bg"){if(e.target===el){ui.drawer=false;render();}return;}
   if(act==="go"){go(el.getAttribute("data-view"));return;}
+  if(act==="scroll-to"){var t=el.getAttribute("data-target");if(t==="top")window.scrollTo({top:0,behavior:"smooth"});else{var sec=document.getElementById(t);if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});}return;}
   if(act==="drawer"){ui.drawer=!ui.drawer;render();return;}
   if(act==="close-modal"){closeModal();return;}
   if(act==="ask-yes"){var fn=ui.askFn;closeModal();if(fn)fn();return;}
@@ -1501,7 +1605,11 @@ document.addEventListener("click",function(e){
       var blob=new Blob([text],{type:"text/plain"});var a=document.createElement("a");
       a.href=URL.createObjectURL(blob);a.download=cert.certCode+".txt";document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("⬇️ Certificate downloaded.");break;}
-    case "resend-code":break;
+    case "resend-code":{
+      var ruser=db.users.find(function(x){return x.email.toLowerCase()===(ui.pendingVerifyEmail||"").toLowerCase();});
+      if(ruser){issueCode(ruser.email,"verify",ruser.id);ui.authErr="";ui.authMsg="A new verification code was generated — it is shown below.";save();render();toast("📩 New code generated.");}
+      else toast("No pending verification found. Please register or log in again.",true);
+      break;}
     /* admin */
     case "school-approve":case "school-reject":{var su=userById(id);if(!su)break;
       su.schoolVerification=act==="school-approve"?"verified":"unverified";
