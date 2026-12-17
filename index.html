@@ -967,7 +967,6 @@ function viewRegister(){
   +field("Guardian name",textInput("guardianName",d.guardianName,"Parent / guardian name"))
   +field("Guardian contact (private — never shown to students)",textInput("guardianContact",d.guardianContact,"Guardian phone or email"))
   +checkInput("guardianConsent","My guardian knows and agrees that I am joining Skill Swap.",!!d.guardianConsent)+'</div>'
-  +'<p class="noticebox">🛡️ Admin access is reserved for the @adarsh_pandey account.</p>'
   +'<button class="btn btn-p btn-block" type="submit">Create account &amp; email me a confirmation link</button></form>'
   +'<p class="dim small" style="margin-top:1rem;text-align:center">Already have an account? <button class="btn btn-g btn-sm" data-act="go" data-view="login">Log in</button></p>');
 }
