@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2563eb">
@@ -203,22 +203,60 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 .chat-body .ticks{color:#bae6fd;font-weight:900;letter-spacing:-.12em}
 .date-sep,.call-log{align-self:center;background:var(--surface);border:1px solid var(--border);color:var(--dim);padding:.28rem .75rem;border-radius:999px;font-size:.75rem;font-weight:800;box-shadow:0 2px 8px -4px rgba(15,23,42,.2);margin:.35rem 0}
 .call-log{color:var(--text)}
-.chat-emojirow{display:flex;gap:.35rem;flex-wrap:wrap;padding:.5rem .7rem 0;background:var(--glass-solid)}
-.chat-emojirow button{border:0;background:var(--surface2);border-radius:10px;font-size:1.15rem;padding:.3rem .5rem;min-height:2.5rem;min-width:2.5rem}
 .chat-inputbar{display:flex;gap:.5rem;align-items:center;padding:.6rem .7rem;background:var(--glass-solid);border-top:1px solid var(--border)}
-.chat-input{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:999px;padding:.72rem 1.05rem;background:var(--surface);color:var(--text)}
+.chat-input{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:999px;padding:.72rem 1.05rem;background:var(--surface);color:var(--text);font-size:max(16px,1rem)}
 .chat-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .send-btn{width:48px;height:48px;min-height:48px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff;font-size:1.1rem;flex:none;box-shadow:0 8px 18px -8px var(--accent-glow);padding:0}
+/* Attachment (+) sheet, preview and media bubbles */
+.plus-btn{font-size:1.55rem;font-weight:500;line-height:1;transition:transform .18s ease,background-color .18s ease,color .18s ease}
+.plus-btn.open{transform:rotate(45deg);background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff}
+.attach-sheet{display:flex;gap:.6rem;padding:.8rem .7rem .15rem;background:var(--glass-solid)}
+.attach-opt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:.75rem .35rem;font-weight:800;font-size:.86rem;color:var(--text);min-height:5.2rem}
+.attach-opt:active{transform:scale(.96)}
+.attach-opt .ao-ic{width:48px;height:48px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;line-height:1}
+.attach-opt .ao-cam{background:rgba(219,39,119,.14)}
+.attach-opt .ao-photos{background:rgba(124,58,237,.14)}
+.attach-opt .ao-files{background:rgba(217,119,6,.16)}
+.attach-preview{padding:.7rem;background:var(--glass-solid);border-top:1px solid var(--border)}
+.attach-preview .ap-img{display:block;max-width:min(100%,340px);max-height:36dvh;width:auto;height:auto;margin:0 auto;border-radius:14px;object-fit:contain;background:var(--surface2)}
+.attach-preview .ap-row{display:flex;gap:.5rem;align-items:center;margin-top:.65rem}
+.attach-preview .ap-caption{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:999px;padding:.68rem 1rem;background:var(--surface);color:var(--text);font-size:max(16px,1rem)}
+.attach-preview .ap-caption:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.attach-busy{display:flex;align-items:center;justify-content:center;gap:.5rem;font-weight:700;color:var(--dim);padding:1.1rem .7rem}
+.hidden-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.chat-body .bubble.has-media{padding:.35rem .35rem .4rem;max-width:min(330px,84%)}
+.msg-img-btn{display:block;border:0;background:transparent;padding:0;min-height:0;width:100%;cursor:zoom-in}
+.msg-img{display:block;width:100%;max-width:320px;max-height:380px;object-fit:cover;border-radius:14px;background:var(--surface2)}
+.msg-caption{padding:.45rem .5rem 0;white-space:pre-wrap;word-break:break-word}
+.chat-body .bubble.has-media .meta{padding:0 .45rem}
+.file-card{display:flex;gap:.65rem;align-items:center;text-decoration:none;color:inherit;background:rgba(100,116,139,.14);padding:.65rem .7rem;border-radius:12px;min-width:min(250px,68vw)}
+.chat-body .bubble.me .file-card{background:rgba(255,255,255,.18);color:#fff}
+.file-card .file-ic{font-size:1.7rem;line-height:1;flex:none}
+.file-card .file-main{flex:1;min-width:0}
+.file-card .file-name{font-weight:800;word-break:break-all;line-height:1.3}
+.file-card .file-sub{font-size:.76rem;opacity:.82;margin-top:.15rem;font-weight:700}
+.sending-note{font-weight:800}
+.viewer-img{display:block;width:100%;max-height:76dvh;object-fit:contain;border-radius:14px;background:#020617}
 .chat-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;color:var(--dim);padding:2rem}
 @media(max-width:860px){
  .msgwrap{grid-template-columns:minmax(0,1fr)}
  .msg-list{max-height:none;min-height:0}
  .msgwrap.has-chat .msg-list{display:none}
  .chat-placeholder{display:none}
- .chat-pane{position:fixed;inset:0;z-index:70;height:100dvh;min-height:0;border-radius:0;border:0}
- .chat-head{padding-top:calc(.55rem + env(safe-area-inset-top,0px))}
+ /* Open chat = truly full-screen (WhatsApp-style): the floating dock and the
+    main topbar hide, so nothing can cover the chat header or typing box.
+    Height/top follow the visual viewport (set from JS) so the input bar
+    rides up above the on-screen keyboard and typed text stays visible. */
+ body.chat-open .bottomnav,body.chat-open .topbar{display:none!important}
+ .chat-pane{position:fixed;left:0;right:0;top:var(--vv-top,0px);bottom:auto;z-index:90;height:var(--vvh,100dvh);min-height:0;border-radius:0;border:0}
+ .chat-head{flex:none;padding-top:calc(.55rem + env(safe-area-inset-top,0px))}
  .chat-back{display:inline-flex}
- .chat-inputbar{padding-bottom:calc(.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .chat-body{flex:1;min-height:0}
+ .attach-sheet,.attach-preview{flex:none}
+ .attach-preview .ap-img{max-height:30dvh}
+ .chat-inputbar{flex:none;padding-bottom:calc(.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ body.kb-open .chat-inputbar{padding-bottom:.6rem}
+ body.kb-open .attach-preview .ap-img{max-height:15dvh}
  .chat-body .bubble{max-width:84%}
 }
 /* ---------- Requests panel ---------- */
@@ -316,7 +354,8 @@ var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settin
   explore:{q:"",cat:"",level:"",mode:"",city:""}, school:{q:"",state:"",district:"",city:"",board:""},
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
   pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
-  askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"", emojiOpen:false };
+  askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"",
+  attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"" };
 var COLLECTIONS = ["users","skills","wanted","connections","messages","calls","sessions","posts","schools","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"];
 var sb = null;
 var authUser = null;
@@ -380,6 +419,10 @@ function syncBodyScroll(){
   }catch(e){lock=false;}
   document.body.style.overflow=lock?"hidden":"";
   document.documentElement.style.overflowY=lock?"hidden":"";
+  /* Phone chat open: hide dock + topbar (CSS body.chat-open) so the chat
+     header and typing box are never covered. */
+  try{document.body.classList.toggle("chat-open",
+    ui.view==="messages"&&!!ui.chatWith&&window.innerWidth<=860);}catch(e){}
 }
 function openModal(html){$("#overlay").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';syncBodyScroll();}
 function closeModal(){$("#overlay").innerHTML="";ui.askFn=null;syncBodyScroll();}
@@ -1399,6 +1442,225 @@ function dayLabel(ts){
   if(d.toDateString()===new Date(now()-86400000).toDateString())return "Yesterday";
   return fmtDate(ts);
 }
+/* ---------- chat attachments (camera / photos / files) ----------
+   No Supabase Storage bucket exists for this project and the public client
+   key cannot create one, so attachments travel inside the message record in
+   app_records: photos are compressed client-side (max 1280px JPEG, ~500KB),
+   files are capped at 5MB. The receiver gets them through the same
+   messages sync (poll + realtime) as text messages. */
+var ATTACH_IMAGE_MAX_BYTES=500*1024;
+var ATTACH_FILE_MAX_BYTES=5*1024*1024;
+var ATTACH_OK_MIMES={"image/jpeg":1,"image/png":1,"image/gif":1,"image/webp":1,
+  "application/pdf":1,"text/plain":1,"text/csv":1,"text/markdown":1,
+  "application/msword":1,"application/vnd.openxmlformats-officedocument.wordprocessingml.document":1,
+  "application/vnd.ms-powerpoint":1,"application/vnd.openxmlformats-officedocument.presentationml.presentation":1,
+  "application/vnd.ms-excel":1,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":1,
+  "application/zip":1,"application/x-zip-compressed":1,"application/rtf":1,"text/rtf":1,
+  "application/vnd.oasis.opendocument.text":1,"application/octet-stream":1};
+function fmtBytes(n){n=Number(n)||0;if(n<1024)return n+" B";if(n<1024*1024)return Math.round(n/1024)+" KB";return (n/(1024*1024)).toFixed(1)+" MB";}
+function safeAttachUrl(att){
+  /* Only allowlisted base64 data URLs may render/download — a crafted
+     javascript: or data:text/html URL from another account must never run. */
+  if(!att||typeof att.dataUrl!=="string")return "";
+  var url=att.dataUrl;
+  if(url.slice(0,5)!=="data:")return "";
+  var idx=url.indexOf(";base64,");
+  if(idx===-1||idx>140)return "";
+  var mime=url.slice(5,idx).toLowerCase();
+  if(!ATTACH_OK_MIMES[mime])return "";
+  /* Strict base64 payload check: nothing after the prefix may break out of
+     the src/href attribute (quotes, spaces, markup) in the recipient's chat. */
+  var payload=url.slice(idx+8);
+  if(!payload||payload.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(payload))return "";
+  return url;
+}
+function attachFileIcon(name,mime){
+  var ext=String(name||"").split(".").pop().toLowerCase();
+  if(ext==="pdf"||mime==="application/pdf")return "📕";
+  if(ext==="zip")return "🗜️";
+  if(ext==="xls"||ext==="xlsx"||ext==="csv")return "📊";
+  if(ext==="ppt"||ext==="pptx")return "📙";
+  if(ext==="txt"||ext==="md")return "📝";
+  return "📄";
+}
+function attachBubbleHtml(x){
+  var att=x.attachment;if(!att)return null;
+  var url=safeAttachUrl(att);
+  var caption=x.caption?'<div class="msg-caption">'+esc(x.caption)+'</div>':"";
+  if(x.type==="image"&&url){
+    return '<button type="button" class="msg-img-btn" data-act="view-image" data-id="'+esc(x.id)+'" aria-label="Photo badi karke dekho">'
+      +'<img class="msg-img" src="'+url+'" alt="'+esc(x.caption||att.name||"Photo")+'" loading="lazy"></button>'+caption;
+  }
+  if(x.type==="file"){
+    var inner='<span class="file-ic" aria-hidden="true">'+attachFileIcon(att.name,att.mime)+'</span>'
+      +'<span class="file-main"><span class="file-name">'+esc(att.name||"File")+'</span>'
+      +'<span class="file-sub" style="display:block">'+fmtBytes(att.size)+(url?" · ⬇️ Download / Open":"")+'</span></span>';
+    return (url?'<a class="file-card" href="'+url+'" download="'+esc(att.name||"file")+'">'+inner+'</a>'
+      :'<span class="file-card">'+inner+'</span>')+caption;
+  }
+  return null;
+}
+function readFileDataUrl(file){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(){resolve(String(r.result||""));};
+    r.onerror=function(){reject(new Error("read"));};
+    r.readAsDataURL(file);
+  });
+}
+async function decodeImageFile(file){
+  if(window.createImageBitmap){
+    try{var bmp=await createImageBitmap(file,{imageOrientation:"from-image"});
+      return {src:bmp,w:bmp.width,h:bmp.height,close:function(){try{bmp.close();}catch(e){}}};}
+    catch(e){}
+    try{var bmp2=await createImageBitmap(file);
+      return {src:bmp2,w:bmp2.width,h:bmp2.height,close:function(){try{bmp2.close();}catch(e){}}};}
+    catch(e2){}
+  }
+  return new Promise(function(resolve,reject){
+    var objUrl=URL.createObjectURL(file);var img=new Image();
+    img.onload=function(){resolve({src:img,w:img.naturalWidth,h:img.naturalHeight,
+      close:function(){try{URL.revokeObjectURL(objUrl);}catch(e){}}});};
+    img.onerror=function(){try{URL.revokeObjectURL(objUrl);}catch(e){}reject(new Error("decode"));};
+    img.src=objUrl;
+  });
+}
+async function prepareImageAttachment(file){
+  var decoded=await decodeImageFile(file);
+  try{
+    var maxDim=Math.max(decoded.w,decoded.h);
+    /* Small photos go as-is (GIF animation bhi bachi rehti hai). */
+    if(file.size<=450*1024&&maxDim<=1280&&/image\/(jpeg|png|gif|webp)/.test(file.type)){
+      return {dataUrl:await readFileDataUrl(file),mime:file.type,size:file.size,
+        width:decoded.w,height:decoded.h,name:file.name||"photo.jpg"};
+    }
+    var scale=Math.min(1,1280/Math.max(1,maxDim));
+    var factors=[1,0.8,0.64,0.5,0.4],qualities=[0.85,0.75,0.65,0.55,0.45,0.35];
+    var best="";
+    for(var fi=0;fi<factors.length&&!best;fi++){
+      var w=Math.max(1,Math.round(decoded.w*scale*factors[fi]));
+      var h=Math.max(1,Math.round(decoded.h*scale*factors[fi]));
+      var canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+      ctx.drawImage(decoded.src,0,0,w,h);
+      for(var qi=0;qi<qualities.length;qi++){
+        var url=canvas.toDataURL("image/jpeg",qualities[qi]);
+        if(url.length<=680000){best=url;decoded.outW=w;decoded.outH=h;break;}
+        if(fi===factors.length-1&&qi===qualities.length-1){best=url;decoded.outW=w;decoded.outH=h;}
+      }
+    }
+    var size=Math.max(1,Math.round((best.length-best.indexOf(",")-1)*3/4));
+    var base=String(file.name||"photo").replace(/\.[a-z0-9]+$/i,"")||"photo";
+    return {dataUrl:best,mime:"image/jpeg",size:size,
+      width:decoded.outW||decoded.w,height:decoded.outH||decoded.h,name:base+".jpg"};
+  }finally{decoded.close();}
+}
+async function handleAttachPick(kind,input){
+  var file=input.files&&input.files[0];
+  input.value="";
+  if(!file)return;
+  var m=me();
+  if(!m||!ui.chatWith)return;
+  var typedEl=document.getElementById("msg-input");
+  var typed=typedEl?typedEl.value.trim():"";
+  var isImage=/^image\//.test(file.type||"");
+  if((kind==="camera"||kind==="photos")&&!isImage){
+    toast("Ye photo nahi hai bhai — Camera/Photos se sirf photo bhejo.",true);return;
+  }
+  if(kind==="files"&&!isImage){
+    var ext=String(file.name||"").split(".").pop().toLowerCase();
+    var okExt=["pdf","doc","docx","txt","md","zip","ppt","pptx","xls","xlsx","csv","rtf","odt"].indexOf(ext)!==-1;
+    if(!okExt&&!ATTACH_OK_MIMES[String(file.type||"").toLowerCase()]){
+      toast("Ye file type nahi chalega. PDF, Word, Excel, PowerPoint, TXT ya ZIP bhejo.",true);return;
+    }
+    if(file.size>ATTACH_FILE_MAX_BYTES){
+      toast("File bahut badi hai ("+fmtBytes(file.size)+"). 5 MB se chhoti file bhejo.",true);return;
+    }
+  }
+  if(isImage&&file.size>25*1024*1024){
+    toast("Photo bahut badi hai ("+fmtBytes(file.size)+"). Chhoti photo chuno.",true);return;
+  }
+  ui.attachBusy=true;ui.attachOpen=false;render();
+  try{
+    var att;
+    if(isImage){
+      var prepared=await prepareImageAttachment(file);
+      att={kind:"image",toId:ui.chatWith,name:prepared.name,size:prepared.size,mime:prepared.mime,
+        dataUrl:prepared.dataUrl,width:prepared.width,height:prepared.height};
+    }else{
+      att={kind:"file",toId:ui.chatWith,name:file.name||"file",size:file.size,
+        mime:file.type||"application/octet-stream",dataUrl:await readFileDataUrl(file),width:0,height:0};
+    }
+    ui.pendingAttach=att;
+    ui.attachCaption=typed;
+    ui.attachBusy=false;
+    render();
+    var cap=document.getElementById("attach-caption");
+    if(cap)cap.focus();
+  }catch(err){
+    ui.attachBusy=false;render();
+    toast(isImage?"Photo taiyaar nahi ho payi — dusri photo try karo.":"File padh nahi payi — dobara try karo.",true);
+  }
+}
+function trackAttachSync(msgId){
+  /* Sending note stays until Supabase confirms the row (snapshot update);
+     sync itself keeps retrying in the background either way. */
+  try{flushSync();}catch(e){}
+  var tries=0;
+  var timer=setInterval(function(){
+    tries++;
+    if(remoteSnapshot["messages:"+msgId]){
+      clearInterval(timer);
+      if(ui.sendingAttachId===msgId){ui.sendingAttachId="";renderPreservingInput();}
+      return;
+    }
+    if(tries>=150){
+      clearInterval(timer);
+      if(ui.sendingAttachId===msgId){
+        ui.sendingAttachId="";renderPreservingInput();
+        toast("Network slow hai — photo/file sync hote hi pahunch jayega. Cloud button se retry bhi kar sakte ho.",true);
+      }
+    }
+  },600);
+}
+function sendPendingAttach(caption){
+  var m=me();var att=ui.pendingAttach;
+  if(!m||!att)return;
+  if(att.toId!==ui.chatWith||!isConnected(m.id,att.toId)){
+    toast("Connect first — messaging opens after acceptance.",true);return;
+  }
+  caption=String(caption||"").trim();
+  var msg={id:uid("msg"),fromId:m.id,toId:att.toId,
+    text:caption||(att.kind==="image"?"📷 Photo":"📁 "+att.name),
+    caption:caption,type:att.kind,
+    attachment:{kind:att.kind,name:att.name,size:att.size,mime:att.mime,
+      dataUrl:att.dataUrl,width:att.width||0,height:att.height||0},
+    read:false,createdAt:now()};
+  db.messages.push(msg);
+  notify(att.toId,att.kind==="image"
+    ?"📷 "+m.fullName+" ne photo bheja."
+    :"📁 "+m.fullName+" ne file bheji: "+att.name,{kind:"message",refId:m.id});
+  ui.pendingAttach=null;ui.attachCaption="";ui.sendingAttachId=msg.id;
+  save();render();
+  trackAttachSync(msg.id);
+}
+function attachPreviewHtml(){
+  var att=ui.pendingAttach;if(!att)return "";
+  var url=safeAttachUrl(att);
+  var head=att.kind==="image"&&url
+    ?'<img class="ap-img" src="'+url+'" alt="'+esc(att.name||"Photo preview")+'">'
+    :'<div class="file-card" style="margin:0 auto;max-width:340px"><span class="file-ic" aria-hidden="true">'+attachFileIcon(att.name,att.mime)+'</span>'
+      +'<span class="file-main"><span class="file-name">'+esc(att.name||"File")+'</span>'
+      +'<span class="file-sub" style="display:block">'+fmtBytes(att.size)+'</span></span></div>';
+  return '<form data-form="send-attach" class="attach-preview" aria-label="Bhejne se pehle preview">'
+    +head
+    +'<div class="ap-row">'
+    +'<button type="button" class="btn btn-o btn-sm" data-act="attach-cancel">✕ Cancel</button>'
+    +'<input class="ap-caption" id="attach-caption" name="caption" placeholder="Caption likho (optional)…" autocomplete="off" value="'+esc(ui.attachCaption||"")+'" aria-label="Caption">'
+    +'<button class="btn btn-p btn-sm" type="submit">➤ Bhejo</button>'
+    +'</div></form>';
+}
 function viewMessages(){
   var m=me();
   var partners={};
@@ -1414,7 +1676,10 @@ function viewMessages(){
     var thread=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id);});
     var last=thread.slice().sort(function(a,b){return a.createdAt-b.createdAt;}).slice(-1)[0];
     var unread=db.messages.filter(function(x){return x.fromId===id&&x.toId===m.id&&!x.read;}).length;
-    var preview=last?((last.fromId===m.id&&last.type!=="call"?(last.read?"✓✓ ":"✓ "):"")+last.text):"Tap to start chatting 👋";
+    var lastText=last?(last.type==="image"?"📷 "+(last.caption||"Photo")
+      :last.type==="file"?"📁 "+((last.attachment&&last.attachment.name)||"File")+(last.caption?" · "+last.caption:"")
+      :last.text):"";
+    var preview=last?((last.fromId===m.id&&last.type!=="call"?(last.read?"✓✓ ":"✓ "):"")+lastText):"Tap to start chatting 👋";
     return '<button class="chat-row'+(chat&&chat.id===id?" active":"")+'" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+'">'
     +avatar(u,52)
     +'<span class="cr-main"><span class="cr-top"><span class="cr-name">'+esc(u.fullName)+'</span>'
@@ -1437,8 +1702,12 @@ function viewMessages(){
       if(day!==lastDay){bodyHtml+='<div class="date-sep">'+esc(day)+'</div>';lastDay=day;}
       if(x.type==="call"){bodyHtml+='<div class="call-log">'+esc(x.text)+' · '+fmtTime(x.createdAt)+'</div>';return;}
       var mine=x.fromId===m.id;
-      bodyHtml+='<div class="bubble'+(mine?" me":"")+'">'+esc(x.text)
-        +'<div class="meta">'+fmtTime(x.createdAt)+(mine?' <span class="ticks">'+(x.read?"✓✓":"✓")+'</span>':"")+'</div></div>';
+      var mediaHtml=attachBubbleHtml(x);
+      var sending=ui.sendingAttachId&&ui.sendingAttachId===x.id;
+      bodyHtml+='<div class="bubble'+(mine?" me":"")+(mediaHtml?" has-media":"")+'">'
+        +(mediaHtml||esc(x.text))
+        +'<div class="meta">'+(sending?'<span class="sending-note">⏳ Bhej raha hai…</span> · ':"")
+        +fmtTime(x.createdAt)+(mine&&!sending?' <span class="ticks">'+(x.read?"✓✓":"✓")+'</span>':"")+'</div></div>';
     });
     chatHtml='<section class="chat-pane" aria-label="Chat with '+esc(chat.fullName)+'">'
     +'<div class="chat-head"><button class="round-icon chat-back" data-act="chat-back" aria-label="Back to chat list">←</button>'
@@ -1447,11 +1716,21 @@ function viewMessages(){
     +'<button class="round-icon" data-act="call-voice" data-id="'+chat.id+'" aria-label="Voice call '+esc(chat.fullName)+'">📞</button>'
     +'<button class="round-icon" data-act="call-video" data-id="'+chat.id+'" aria-label="Video call '+esc(chat.fullName)+'">🎥</button></div>'
     +'<div class="chatlog chat-body" id="chatlog">'+bodyHtml+'</div>'
-    +(ui.emojiOpen?'<div class="chat-emojirow" aria-label="Insert emoji">'+["😊","👍","🎉","📚","🎸","🔢","🙏","❤️","😂","🔥"].map(function(e){return '<button type="button" data-act="emoji" data-emoji="'+e+'" aria-label="Insert '+e+'">'+e+'</button>';}).join("")+'</div>':"")
+    +(ui.attachOpen&&!ui.pendingAttach&&!ui.attachBusy
+      ?'<div class="attach-sheet" role="menu" aria-label="Photo ya file bhejo">'
+      +'<button type="button" class="attach-opt" data-act="attach-camera"><span class="ao-ic ao-cam" aria-hidden="true">📷</span>Camera</button>'
+      +'<button type="button" class="attach-opt" data-act="attach-photos"><span class="ao-ic ao-photos" aria-hidden="true">🖼️</span>Photos</button>'
+      +'<button type="button" class="attach-opt" data-act="attach-files"><span class="ao-ic ao-files" aria-hidden="true">📁</span>Files</button>'
+      +'</div>':"")
+    +(ui.attachBusy?'<div class="attach-preview attach-busy" role="status">⏳ Taiyaar ho raha hai…</div>':"")
+    +(ui.pendingAttach?attachPreviewHtml():"")
     +'<form data-form="send-msg" class="chat-inputbar"><input type="hidden" name="toId" value="'+chat.id+'">'
-    +'<button type="button" class="round-icon" data-act="emoji-toggle" aria-label="Emoji">😊</button>'
+    +'<button type="button" class="round-icon plus-btn'+(ui.attachOpen?" open":"")+'" data-act="attach-toggle" aria-label="Photo ya file bhejo" aria-expanded="'+(ui.attachOpen?"true":"false")+'">+</button>'
     +'<input class="chat-input" id="msg-input" name="text" placeholder="Message…" autocomplete="off" required aria-label="Type a message">'
     +'<button class="send-btn" type="submit" aria-label="Send message">➤</button></form>'
+    +'<input class="hidden-file" id="attach-camera-input" type="file" accept="image/*" capture="environment" aria-hidden="true" tabindex="-1">'
+    +'<input class="hidden-file" id="attach-photos-input" type="file" accept="image/*" aria-hidden="true" tabindex="-1">'
+    +'<input class="hidden-file" id="attach-files-input" type="file" accept=".pdf,.doc,.docx,.txt,.md,.zip,.ppt,.pptx,.xls,.xlsx,.csv,.rtf,.odt,image/*" aria-hidden="true" tabindex="-1">'
     +'</section>';
   }else{
     chatHtml='<section class="chat-pane chat-placeholder"><p style="font-size:3rem" aria-hidden="true">💬</p>'
@@ -1485,9 +1764,9 @@ function incomingRequestCards(m){
   (db.calls||[]).filter(function(c){return c.toId===m.id&&isFreshRinging(c);})
     .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(c){
       cards.push(reqCardHtml(c.kind==="video"?"🎥":"📞",userById(c.fromId),
-        c.kind==="video"?"Incoming video call":"Incoming voice call",
-        "Ringing now · "+fmtTime(c.createdAt)+" — accept to join the call.",
-        '<button class="btn btn-green btn-sm" data-act="call-accept" data-id="'+c.id+'">✅ Accept call</button>'
+        c.kind==="video"?"Video call request":"Voice call request",
+        "Request aayi "+fmtTime(c.createdAt)+" — approve karoge tabhi call connect hogi.",
+        '<button class="btn btn-green btn-sm" data-act="call-accept" data-id="'+c.id+'">✅ Approve call</button>'
         +'<button class="btn btn-red btn-sm" data-act="call-reject" data-id="'+c.id+'">✕ Reject</button>'));
     });
   db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";})
@@ -1515,9 +1794,9 @@ function viewRequests(){
   var outgoing=[];
   (db.calls||[]).filter(function(c){return c.fromId===m.id&&isFreshRinging(c);}).forEach(function(c){
     outgoing.push(reqCardHtml(c.kind==="video"?"🎥":"📞",userById(c.toId),
-      c.kind==="video"?"Video call ringing…":"Voice call ringing…",
-      "Calling since "+fmtTime(c.createdAt),
-      '<button class="btn btn-red btn-sm" data-act="call-cancel-req" data-id="'+c.id+'">✕ Cancel call</button>'));
+      c.kind==="video"?"Video call request bheji":"Voice call request bheji",
+      "Approval ka wait ho raha hai · "+fmtTime(c.createdAt),
+      '<button class="btn btn-red btn-sm" data-act="call-cancel-req" data-id="'+c.id+'">✕ Cancel request</button>'));
   });
   db.connections.filter(function(c){return c.fromId===m.id&&c.status==="pending";})
     .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(c){
@@ -2515,10 +2794,10 @@ async function onPersonalSignal(payload){
   var peer=userById(callState.peerId);
   var peerName=peer?peer.fullName.split(" ")[0]:"Your partner";
   if(payload.type==="rejected"){
-    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" declined");
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" rejected");
     finishCall({status:"rejected",toastMsg:payload.reason==="busy"
       ?"📞 "+peerName+" is busy on another call."
-      :"📞 "+peerName+" declined the "+callKindLabel(callState.kind)+"."});
+      :"📞 "+peerName+" ne call request reject kar di."});
   }else if(payload.type==="cancelled"||payload.type==="missed"){
     finishCall({toastMsg:"📞 "+peerName+" cancelled the "+callKindLabel(callState.kind)+"."});
   }else if(payload.type==="failed"){
@@ -2537,7 +2816,7 @@ function showIncomingCall(rec){
     ringTimeout:setTimeout(function(){
       if(callState&&callState.phase==="ringing-in")
         finishCall({toastMsg:"📞 Missed "+callKindLabel(rec.kind)+" from "+(peer?peer.fullName:"a student")+"."});
-    },50000)};
+    },60000)};
   showCallUI();startRingtone(true);
   renderPreservingInput();
 }
@@ -2557,9 +2836,12 @@ function syncCallStateFromDb(){
   if(!callState||callState.finished)return;
   var rec=(db.calls||[]).find(function(c){return c.id===callState.callId;});
   if(!rec)return;
-  if(callState.phase==="ringing-out"&&rec.status==="rejected"){
-    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" declined");
-    finishCall({toastMsg:"📞 The "+callKindLabel(callState.kind)+" was declined."});
+  if(callState.phase==="ringing-out"&&rec.status==="accepted"){
+    /* Approved on the saved record (signal may have been missed). */
+    beginCallerConnect();
+  }else if(callState.phase==="ringing-out"&&rec.status==="rejected"){
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" rejected");
+    finishCall({toastMsg:"📞 Call request reject kar di gayi."});
   }else if(callState.phase==="ringing-in"&&(rec.status==="cancelled"||rec.status==="missed")){
     finishCall({toastMsg:"📞 The caller cancelled the "+callKindLabel(callState.kind)+"."});
   }else if(callState.phase==="active"&&rec.status==="ended"){
@@ -2629,14 +2911,8 @@ async function onCallSignal(payload){
   if(payload.fromId!==callState.peerId)return;
   try{
     if(payload.type==="accept"&&callState.role==="caller"){
-      stopRingtone();callState.phase="connecting";setCallStatus("Connecting…");
-      if(callState.pc.localDescription){
-        broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp});
-      }else{
-        var offer=await callState.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:callState.kind==="video"});
-        await callState.pc.setLocalDescription(offer);
-        broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp});
-      }
+      /* Approval received — media/WebRTC starts only from here. */
+      await beginCallerConnect();
     }else if(payload.type==="offer"&&callState.role==="callee"){
       if(callState.remoteDesc)return;
       await callState.pc.setRemoteDescription(new RTCSessionDescription({type:"offer",sdp:payload.sdp}));
@@ -2685,22 +2961,18 @@ async function startCall(peerId,kind){
   if(!canCallPeer(m,peerId)){toast("Calls open after the connection is accepted (or for an accepted session). Send a learning request first 🤝",true);return;}
   if(!sb||!authUser){toast("You are not connected. Check your internet and try again.",true);return;}
   if(!window.RTCPeerConnection){toast("This browser does not support voice/video calls. Try Chrome or Safari.",true);return;}
+  /* Approval-first calling: only a call REQUEST goes out. No camera/mic is
+     captured and no WebRTC connection exists until the other person
+     approves (see beginCallerConnect). */
   callState={callId:uid("call"),peerId:peerId,peerName:peer.fullName,kind:kind,role:"caller",
-    phase:"connecting",pc:null,localStream:null,remoteStream:null,channel:null,muted:false,
+    phase:"ringing-out",pc:null,localStream:null,remoteStream:null,channel:null,muted:false,
     camOff:false,speakerOn:false,connectedAt:0,timerInt:null,pendingIce:[],remoteDesc:false,
-    logged:false,finished:false,recordSaved:false,ringTimeout:null};
-  showCallUI();setCallStatus(kind==="video"?"Starting video call… allow camera & mic":"Starting voice call… allow microphone");
-  try{
-    callState.localStream=await getCallMedia(kind);
-  }catch(err){
-    finishCall({toastErr:true,toastMsg:mediaErrorMessage(err,kind)});return;
-  }
-  if(!callState||callState.finished)return;
-  attachCallStreams();
+    logged:false,finished:false,recordSaved:false,ringTimeout:null,mediaStarted:false};
+  showCallUI();setCallStatus("Call request bhej rahe hain…");
   var rec={id:callState.callId,fromId:m.id,toId:peerId,kind:kind,status:"ringing",
     createdAt:now(),startedAt:null,endedAt:null,durationSec:0};
   db.calls.push(rec);callState.recordSaved=true;
-  notify(peerId,(kind==="video"?"🎥 ":"📞 ")+m.fullName+" is "+callKindLabel(kind)+"ing you…",{kind:"call",refId:rec.id});
+  notify(peerId,(kind==="video"?"🎥 ":"📞 ")+m.fullName+" ne "+callKindLabel(kind)+" request bheji hai — approve karoge tabhi call connect hogi.",{kind:"call",refId:rec.id});
   save();
   var synced=await waitForRowSync("calls:"+rec.id,8000);
   if(!callState||callState.finished)return;
@@ -2708,24 +2980,63 @@ async function startCall(peerId,kind){
     finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ Call request could not be saved (sync failed). Check your internet and try again."});return;
   }
   try{
-    setupPeerConnection();
+    /* Signaling channel only — still no media, no peer connection. */
     await joinCallChannel();
   }catch(err){
     sendPersonalSignal(peerId,{type:"cancelled",callId:rec.id});
     finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ "+((err&&err.message)||err)});return;
   }
   if(!callState||callState.finished)return;
-  callState.phase="ringing-out";showCallUI();startRingtone(false);
+  showCallUI();startRingtone(false);
   sendPersonalSignal(peerId,{type:"invite",callId:rec.id,kind:kind});
   callState.ringTimeout=setTimeout(function(){
     if(callState&&callState.phase==="ringing-out"){
       var p=userById(callState.peerId);
       notify(callState.peerId,"📞 Missed "+callKindLabel(callState.kind)+" from "+m.fullName+".",{kind:"call",refId:callState.callId});
       sendPersonalSignal(callState.peerId,{type:"missed",callId:callState.callId});
-      logCallMessage((callState.kind==="video"?"🎥":"📞")+" Missed "+callKindLabel(callState.kind));
-      finishCall({status:"missed",toastMsg:"📞 No answer from "+(p?p.fullName.split(" ")[0]:"your partner")+". They will see a missed-call alert."});
+      logCallMessage((callState.kind==="video"?"🎥":"📞")+" Missed "+callKindLabel(callState.kind)+" (no approval)");
+      finishCall({status:"missed",toastMsg:"📞 "+(p?p.fullName.split(" ")[0]:"Your partner")+" ne 60 second mein approve nahi kiya. Unhe missed-call alert mil jayega."});
     }
-  },45000);
+  },60000);
+}
+/* The callee approved: NOW (and only now) capture camera/mic, build the
+   WebRTC connection and send the offer. Idempotent — approval can arrive
+   twice (signal retry + saved record) but media starts once. */
+async function beginCallerConnect(){
+  if(!callState||callState.finished||callState.role!=="caller"||callState.mediaStarted)return;
+  callState.mediaStarted=true;
+  var m=me();
+  stopRingtone();
+  if(callState.ringTimeout){clearTimeout(callState.ringTimeout);callState.ringTimeout=null;}
+  callState.phase="connecting";showCallUI();
+  setCallStatus("✅ Approve ho gaya! Connecting… "+(callState.kind==="video"?"camera & mic":"mic")+" allow karo");
+  try{
+    callState.localStream=await getCallMedia(callState.kind);
+  }catch(err){
+    var peerId=callState.peerId,cid=callState.callId;
+    updateCallRecord(cid,{status:"failed",endedAt:now()});
+    if(m)notify(peerId,"⚠️ "+m.fullName+" could not join the "+callKindLabel(callState.kind)+" (camera/mic issue).",{kind:"call",refId:cid});
+    sendPersonalSignal(peerId,{type:"failed",callId:cid});
+    finishCall({toastErr:true,toastMsg:mediaErrorMessage(err,callState.kind)});return;
+  }
+  if(!callState||callState.finished)return;
+  attachCallStreams();refreshCallControls();
+  try{
+    setupPeerConnection();
+    var offer=await callState.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:callState.kind==="video"});
+    await callState.pc.setLocalDescription(offer);
+    broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp});
+    var offerTries=0;
+    callState.acceptRetry=setInterval(function(){
+      if(!callState||callState.finished||callState.remoteDesc||callState.phase==="active"||++offerTries>6){
+        if(callState&&callState.acceptRetry)clearInterval(callState.acceptRetry);return;}
+      if(callState.pc&&callState.pc.localDescription)
+        broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp});
+    },4000);
+  }catch(err){
+    if(callState&&!callState.finished)
+      finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ Call setup failed: "+((err&&err.message)||err)});
+  }
 }
 async function acceptCall(callId){
   var m=me();if(!m)return;
@@ -2911,7 +3222,11 @@ function callControlsHtml(){
   }
   if(cs.phase==="ringing-in"){
     return ctrl("call-reject",'<span class="ph">📞</span>',"Reject","end")
-      +ctrl("call-accept","📞","Accept","accept");
+      +ctrl("call-accept","✅","Approve","accept");
+  }
+  if(cs.phase==="ringing-out"){
+    /* Waiting for approval — no media yet, only Cancel. */
+    return ctrl("call-end",'<span class="ph">📞</span>',"Cancel request","end");
   }
   var html=ctrl("call-mute",cs.muted?"🔇":"🎙️",cs.muted?"Unmute":"Mute",cs.muted?"off":"","call-mute-btn");
   if(cs.kind==="video")html+=ctrl("call-cam",cs.camOff?"📷":"🎥",cs.camOff?"Camera on":"Camera off",cs.camOff?"off":"","call-cam-btn");
@@ -2927,8 +3242,8 @@ function showCallUI(){
   if(!callState)return;
   var cs=callState;var peer=userById(cs.peerId);
   var statusText={
-    "ringing-in":"Incoming "+callKindLabel(cs.kind)+"…",
-    "ringing-out":"Ringing… waiting for "+cs.peerName.split(" ")[0]+" to accept",
+    "ringing-in":"📞 "+callKindLabel(cs.kind)+" request aayi hai",
+    "ringing-out":"Request bheji gayi — "+cs.peerName.split(" ")[0]+" ke approval ka wait karo…",
     "connecting":"Connecting…",
     "active":""
   }[cs.phase]||"";
@@ -2943,7 +3258,8 @@ function showCallUI(){
       ?'<p class="call-status"><span id="call-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.kind==="video"?"🎥 Video call":"📞 Voice call")+'</p>'
       :'<p class="call-status" id="call-status">'+esc(statusText)+'</p>')
   +'<p class="call-status" id="call-peer-state" style="display:none"></p>'
-  +(cs.phase==="ringing-in"?'<p class="call-status" style="font-size:.85rem">Accept karne par '+(cs.kind==="video"?"camera + mic":"mic")+' permission manga jayega.</p>':"")
+  +(cs.phase==="ringing-in"?'<p class="call-status" style="font-size:.85rem">Approve karoge tabhi call connect hogi. Approve karne par '+(cs.kind==="video"?"camera + mic":"mic")+' permission manga jayega.</p>':"")
+  +(cs.phase==="ringing-out"?'<p class="call-status" style="font-size:.85rem">Approval milte hi call connect hogi — tab tak tumhara '+(cs.kind==="video"?"camera/mic":"mic")+' band hai.</p>':"")
   +'</div>'
   +'<div class="call-controls" id="call-controls">'+callControlsHtml()+'</div>'
   +'</div>';
@@ -2996,13 +3312,34 @@ document.addEventListener("click",function(e){
     case "connect":sendConnection(m,id);break;
     case "open-chat":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
-      ui.chatWith=id;ui.emojiOpen=false;
+      ui.chatWith=id;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
       db.messages.forEach(function(x){if(x.fromId===id&&x.toId===m.id)x.read=true;});
       save();go("messages");break;}
-    case "emoji":{var inp=$("#msg-input");if(inp){inp.value+=el.getAttribute("data-emoji");inp.focus();}break;}
-    case "chat-back":ui.chatWith=null;ui.emojiOpen=false;render();break;
-    case "emoji-toggle":ui.emojiOpen=!ui.emojiOpen;render();
-      {var mi=$("#msg-input");if(mi)mi.focus();}break;
+    case "chat-back":ui.chatWith=null;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";render();break;
+    case "attach-toggle":
+      ui.attachOpen=!ui.attachOpen;
+      render();break;
+    case "attach-camera":case "attach-photos":case "attach-files":{
+      var pickId=act==="attach-camera"?"attach-camera-input":act==="attach-photos"?"attach-photos-input":"attach-files-input";
+      var picker=document.getElementById(pickId);
+      if(picker)picker.click();
+      break;}
+    case "attach-cancel":
+      ui.pendingAttach=null;ui.attachCaption="";render();
+      {var mi3=$("#msg-input");if(mi3)mi3.focus();}
+      break;
+    case "view-image":{
+      var imgMsg=db.messages.find(function(x){return x.id===id;});
+      var imgUrl=imgMsg?safeAttachUrl(imgMsg.attachment):"";
+      if(imgMsg&&imgUrl){
+        openModal('<img class="viewer-img" src="'+imgUrl+'" alt="'+esc(imgMsg.caption||"Photo")+'">'
+          +(imgMsg.caption?'<p style="margin-top:.8rem">'+esc(imgMsg.caption)+'</p>':"")
+          +'<p class="dim small" style="margin-top:.4rem">'+fmtTime(imgMsg.createdAt)+' · '+fmtBytes(imgMsg.attachment.size)+'</p>'
+          +'<div class="row" style="justify-content:flex-end;margin-top:1rem">'
+          +'<a class="btn btn-o" href="'+imgUrl+'" download="'+esc(imgMsg.attachment.name||"photo.jpg")+'">⬇️ Download</a>'
+          +'<button class="btn btn-p" data-act="close-modal">Band karo</button></div>');
+      }
+      break;}
     case "call-voice":startCall(id,"voice");break;
     case "call-video":startCall(id,"video");break;
     case "call-accept":acceptCall(id||(callState?callState.callId:""));break;
@@ -3283,6 +3620,9 @@ document.addEventListener("submit",async function(e){
       save();render();
       {var mi2=$("#msg-input");if(mi2)mi2.focus();}
       break;}
+    case "send-attach":
+      sendPendingAttach(f.caption||"");
+      break;
     case "post-create":
       db.posts.push({id:uid("post"),userId:m.id,text:f.text,kind:f.kind==="achievement"?"achievement":"post",likes:[],comments:[],createdAt:now()});
       addXP(m,10);save();render();toast("🌍 Posted to the community feed! +10 XP");break;
@@ -3395,12 +3735,66 @@ document.addEventListener("submit",async function(e){
       db.categories.push(f.name);save();render();toast("Category added.");break;
   }
 });
+function closeAttachSheet(){
+  if(!ui.attachOpen)return;
+  ui.attachOpen=false;
+  var sheet=document.querySelector(".attach-sheet");
+  if(sheet&&sheet.parentNode)sheet.parentNode.removeChild(sheet);
+  var plus=document.querySelector(".plus-btn");
+  if(plus){plus.classList.remove("open");plus.setAttribute("aria-expanded","false");}
+}
+document.addEventListener("change",function(e){
+  if(!e.target)return;
+  if(e.target.id==="attach-camera-input")handleAttachPick("camera",e.target);
+  else if(e.target.id==="attach-photos-input")handleAttachPick("photos",e.target);
+  else if(e.target.id==="attach-files-input")handleAttachPick("files",e.target);
+});
 document.addEventListener("input",function(e){
   if(e.target&&e.target.id==="chat-search"){
     ui.chatSearch=e.target.value;
     renderPreservingInput();
   }
+  if(e.target&&e.target.id==="attach-caption")ui.attachCaption=e.target.value;
+  /* Typing closes the attachment panel so it never covers the text. */
+  if(e.target&&e.target.id==="msg-input"){closeAttachSheet();}
 });
+document.addEventListener("focusin",function(e){
+  if(e.target&&e.target.id==="msg-input"){
+    closeAttachSheet();
+    setTimeout(syncVisualViewport,60);
+    setTimeout(syncVisualViewport,350);
+  }
+  if(e.target&&e.target.id==="attach-caption"){
+    setTimeout(syncVisualViewport,60);
+    setTimeout(syncVisualViewport,350);
+  }
+});
+/* Keep the full-screen chat exactly as tall as the visible area: when the
+   on-screen keyboard opens, the visual viewport shrinks and the typing box
+   rides up above the keyboard instead of hiding behind it. */
+function syncVisualViewport(){
+  try{
+    var vv=window.visualViewport;
+    var h=vv?vv.height:window.innerHeight;
+    var top=vv?vv.offsetTop:0;
+    document.documentElement.style.setProperty("--vvh",Math.round(h)+"px");
+    document.documentElement.style.setProperty("--vv-top",Math.round(top)+"px");
+    var kb=window.innerHeight-h>120;
+    document.body.classList.toggle("kb-open",kb);
+    if(kb&&document.body.classList.contains("chat-open")){
+      var log=document.getElementById("chatlog");
+      if(log)log.scrollTop=log.scrollHeight;
+    }
+  }catch(e){}
+}
+try{
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",syncVisualViewport);
+    window.visualViewport.addEventListener("scroll",syncVisualViewport);
+  }
+  window.addEventListener("resize",syncVisualViewport);
+  syncVisualViewport();
+}catch(e){}
 
 /* ---------- Installable app (PWA) ---------- */
 var deferredInstallPrompt=null;
