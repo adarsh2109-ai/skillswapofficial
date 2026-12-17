@@ -36,10 +36,10 @@
   --accent-soft:rgba(91,140,255,.16);--accent-glow:rgba(79,124,255,.45);
   --on-accent:#fff;
   --radius:20px;--radius-sm:14px;--pad:1.35rem;
-  --glass-bg:rgba(17,25,43,.72);--glass-border:rgba(148,163,184,.18);
-  --glass-blur:18px;--glass-solid:rgba(15,22,39,.96);
-  --shadow:0 20px 44px -20px rgba(0,0,0,.65),0 2px 8px -2px rgba(0,0,0,.35);
-  --shadow-sm:0 8px 22px -12px rgba(0,0,0,.55);
+  --glass-bg:rgba(17,25,43,.87);--glass-border:rgba(148,163,184,.18);
+  --glass-blur:12px;--glass-solid:rgba(15,22,39,.96);
+  --shadow:0 14px 30px -18px rgba(0,0,0,.6),0 2px 8px -2px rgba(0,0,0,.32);
+  --shadow-sm:0 6px 16px -10px rgba(0,0,0,.5);
   --inset-hi:inset 0 1px 0 rgba(255,255,255,.07);
   --green:#22c55e;--red:#f04438;--amber:#f59e0b;
   --chat-bg:linear-gradient(180deg,#0a1020,#0d1428);
@@ -53,10 +53,10 @@
   --text:#0b1226;--dim:#55648a;--faint:#8494b8;
   --border:rgba(15,23,42,.09);--border-strong:rgba(15,23,42,.16);
   --accent-soft:rgba(59,130,246,.12);--accent-glow:rgba(59,130,246,.35);
-  --glass-bg:rgba(255,255,255,.74);--glass-border:rgba(255,255,255,.65);
+  --glass-bg:rgba(255,255,255,.89);--glass-border:rgba(255,255,255,.65);
   --glass-solid:rgba(255,255,255,.97);
-  --shadow:0 20px 44px -22px rgba(30,48,110,.28),0 2px 8px -2px rgba(30,48,110,.08);
-  --shadow-sm:0 8px 22px -12px rgba(30,48,110,.22);
+  --shadow:0 14px 30px -20px rgba(30,48,110,.26),0 2px 8px -2px rgba(30,48,110,.08);
+  --shadow-sm:0 6px 16px -10px rgba(30,48,110,.2);
   --inset-hi:inset 0 1px 0 rgba(255,255,255,.9);
   --green:#16a34a;--red:#dc2626;--amber:#d97706;
   --chat-bg:linear-gradient(180deg,#eef2fc,#e6ecfa);
@@ -69,10 +69,10 @@
     --text:#0b1226;--dim:#55648a;--faint:#8494b8;
     --border:rgba(15,23,42,.09);--border-strong:rgba(15,23,42,.16);
     --accent-soft:rgba(59,130,246,.12);--accent-glow:rgba(59,130,246,.35);
-    --glass-bg:rgba(255,255,255,.74);--glass-border:rgba(255,255,255,.65);
+    --glass-bg:rgba(255,255,255,.89);--glass-border:rgba(255,255,255,.65);
     --glass-solid:rgba(255,255,255,.97);
-    --shadow:0 20px 44px -22px rgba(30,48,110,.28),0 2px 8px -2px rgba(30,48,110,.08);
-    --shadow-sm:0 8px 22px -12px rgba(30,48,110,.22);
+    --shadow:0 14px 30px -20px rgba(30,48,110,.26),0 2px 8px -2px rgba(30,48,110,.08);
+    --shadow-sm:0 6px 16px -10px rgba(30,48,110,.2);
     --inset-hi:inset 0 1px 0 rgba(255,255,255,.9);
     --green:#16a34a;--red:#dc2626;--amber:#d97706;
     --chat-bg:linear-gradient(180deg,#eef2fc,#e6ecfa);
@@ -86,7 +86,7 @@
 :root[data-fontsize="small"]{font-size:14px}:root[data-fontsize="large"]{font-size:18px}
 :root[data-density="compact"]{--radius:14px;--radius-sm:10px;--pad:1rem}
 :root[data-density="comfortable"]{--radius:26px;--radius-sm:18px;--pad:1.75rem}
-:root[data-glassblur="low"]{--glass-blur:8px}:root[data-glassblur="high"]{--glass-blur:26px}
+:root[data-glassblur="low"]{--glass-blur:6px}:root[data-glassblur="high"]{--glass-blur:18px}
 
 *{box-sizing:border-box}
 html,body{overflow-x:clip;max-width:100%}
@@ -95,26 +95,18 @@ body{
   margin:0;color:var(--text);
   font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size:1rem;line-height:1.55;letter-spacing:-.01em;
-  background:
-    radial-gradient(1100px 560px at 85% -10%,rgba(139,92,246,.20),transparent 60%),
-    radial-gradient(900px 520px at -10% 0%,rgba(56,189,248,.16),transparent 55%),
-    linear-gradient(180deg,var(--bg2),var(--bg) 340px);
-  background-attachment:fixed;
+  background:var(--bg);
   -webkit-tap-highlight-color:transparent;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
-:root[data-theme="light"] body{
-  background:
-    radial-gradient(1100px 560px at 85% -10%,rgba(139,92,246,.16),transparent 60%),
-    radial-gradient(900px 520px at -10% 0%,rgba(56,189,248,.20),transparent 55%),
-    linear-gradient(180deg,var(--bg2),var(--bg) 340px);
-  background-attachment:fixed;
-}
+/* Page gradient lives on the fixed .ambient layer below (composited once),
+   not as background-attachment:fixed on body, which repainted every
+   scroll frame on phones. Same look, no scroll repaint. */
 a{color:var(--accent-500);text-decoration:none}
 a:hover{text-decoration:underline}
 button,input,select,textarea{font:inherit;color:inherit}
 button,[role="button"],select,summary,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){min-height:2.75rem}
-button{cursor:pointer;transition:transform .15s ease,filter .15s ease,background-color .15s ease,box-shadow .15s ease,border-color .15s ease}
+button{cursor:pointer;transition:transform .15s ease,background-color .15s ease,border-color .15s ease}
 button:hover:not(:disabled){filter:brightness(1.07)}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -127,13 +119,24 @@ p{margin:0}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* Ambient glow orbs behind everything */
-.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transform:translateZ(0)}
-.orb{position:absolute;border-radius:9999px;filter:blur(90px);opacity:.4}
-:root[data-theme="light"] .orb{opacity:.32}
-.orb1{width:460px;height:460px;top:-160px;left:-110px;background:#2563eb}
-.orb2{width:420px;height:420px;bottom:-150px;right:-90px;background:#7c3aed}
-.orb3{width:300px;height:300px;top:42%;right:16%;background:#0ea5e9;opacity:.2}
-:root[data-glass="off"] .orb{opacity:.08}
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transform:translateZ(0);
+  background:
+    radial-gradient(1100px 560px at 85% -10%,rgba(139,92,246,.20),transparent 60%),
+    radial-gradient(900px 520px at -10% 0%,rgba(56,189,248,.16),transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 340px)}
+:root[data-theme="light"] .ambient{
+  background:
+    radial-gradient(1100px 560px at 85% -10%,rgba(139,92,246,.16),transparent 60%),
+    radial-gradient(900px 520px at -10% 0%,rgba(56,189,248,.20),transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 340px)}
+/* Orbs are pre-softened radial gradients, not filter:blur() layers:
+   identical glow, but nothing huge gets re-blurred while scrolling. */
+.orb{position:absolute;border-radius:9999px}
+.orb1{width:640px;height:640px;top:-250px;left:-200px;background:radial-gradient(circle,rgba(37,99,235,.34) 0%,rgba(37,99,235,.16) 42%,transparent 70%)}
+.orb2{width:600px;height:600px;bottom:-240px;right:-180px;background:radial-gradient(circle,rgba(124,58,237,.32) 0%,rgba(124,58,237,.15) 42%,transparent 70%)}
+.orb3{width:440px;height:440px;top:34%;right:8%;background:radial-gradient(circle,rgba(14,165,233,.16) 0%,rgba(14,165,233,.07) 42%,transparent 70%)}
+:root[data-theme="light"] .orb{opacity:.8}
+:root[data-glass="off"] .orb{opacity:.25}
 .content{position:relative;z-index:1}
 
 /* ---------- Cards & surfaces ---------- */
@@ -143,12 +146,10 @@ p{margin:0}
   background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--bg)));
   border:1px solid var(--border);
   box-shadow:var(--shadow),var(--inset-hi);
-  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+  transition:transform .22s ease,border-color .22s ease;
 }
 :root[data-glass="on"] .card,:root[data-glass="on"] .glassbar{
   background:var(--glass-bg);
-  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.45);
-  backdrop-filter:blur(var(--glass-blur)) saturate(1.45);
   border:1px solid var(--glass-border);
 }
 .card.solid{background:var(--glass-solid)}
@@ -191,7 +192,7 @@ p{margin:0}
 .input{
   width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);
   padding:.72rem .95rem;background:var(--surface2);color:var(--text);
-  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+  transition:border-color .15s ease,background-color .15s ease;
 }
 .input::placeholder{color:var(--faint)}
 .input:focus{border-color:var(--accent-500);outline:none;background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
@@ -229,8 +230,8 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
 .hero-card .avatar{box-shadow:0 0 0 2.5px #16224a,0 0 0 5px var(--grad-b),var(--shadow-sm)}
 .dot{width:12px;height:12px;border-radius:9999px;background:#22c55e;border:2.5px solid var(--surface);position:absolute;right:-1px;bottom:-1px;z-index:1}
 .dot.off{background:#8494b8}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}
-.dot.on{animation:pulse 2.2s ease-in-out infinite}
+.dot.on::after{content:"";position:absolute;inset:-2.5px;border-radius:9999px;border:2px solid rgba(34,197,94,.55);animation:dotPing 2.2s ease-out infinite;pointer-events:none}
+@keyframes dotPing{0%{transform:scale(.55);opacity:.9}70%,100%{transform:scale(1.45);opacity:0}}
 
 /* ---------- App shell: sidebar (laptop) + topbar ---------- */
 .shell{display:flex;min-height:100dvh}
@@ -287,8 +288,8 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
   padding:.45rem .15rem calc(.45rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   border-radius:0;border:0;border-top:1px solid rgba(148,163,184,.22);
   background:var(--dock-bg);
-  -webkit-backdrop-filter:blur(20px) saturate(1.5);
-  backdrop-filter:blur(20px) saturate(1.5);
+  -webkit-backdrop-filter:blur(13px) saturate(1.4);
+  backdrop-filter:blur(13px) saturate(1.4);
   box-shadow:0 -14px 34px -16px rgba(0,0,0,.65);
 }
 @media(min-width:1024px){.bottomnav{display:none}}
@@ -303,7 +304,7 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
 .bottomnav button .ic{
   display:inline-flex;align-items:center;justify-content:center;
   width:2.5rem;height:1.85rem;border-radius:999px;font-size:1.18rem;line-height:1;
-  transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease;
+  transition:transform .18s ease,background-color .18s ease;
 }
 .bottomnav button .lb{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bottomnav button:active .ic{transform:scale(.88)}
@@ -326,9 +327,9 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
   background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--bg)));
   border:1px solid var(--border);box-shadow:var(--shadow-sm),var(--inset-hi);
   font-weight:700;font-size:.82rem;color:var(--text);position:relative;min-height:6rem;
-  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  transition:transform .18s ease,border-color .18s ease;
 }
-:root[data-glass="on"] .feat-tile{background:var(--glass-bg);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.45);backdrop-filter:blur(var(--glass-blur)) saturate(1.45);border:1px solid var(--glass-border)}
+:root[data-glass="on"] .feat-tile{background:var(--glass-bg);border:1px solid var(--glass-border)}
 .feat-tile .fic{
   width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;
   border-radius:16px;font-size:1.45rem;line-height:1;background:var(--accent-soft);
@@ -376,7 +377,7 @@ section[id]{scroll-margin-top:5.5rem}
 @keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ---------- Modals, toasts, states ---------- */
-.modal-bg{position:fixed;inset:0;z-index:80;background:rgba(4,7,16,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fadeIn .2s ease both}
+.modal-bg{position:fixed;inset:0;z-index:80;background:rgba(4,7,16,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fadeIn .2s ease both}
 @media(min-width:640px){.modal-bg{align-items:center;padding:1rem}}
 .modal{
   width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;
@@ -394,7 +395,7 @@ section[id]{scroll-margin-top:5.5rem}
   bottom:calc(7.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   z-index:100;background:rgba(13,20,38,.94);color:#f2f5fc;
   border:1px solid rgba(148,163,184,.3);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   padding:.85rem 1.3rem;border-radius:999px;font-weight:600;font-size:.93rem;
   box-shadow:0 20px 44px -14px rgba(0,0,0,.65);
   max-width:min(92vw,480px);text-align:center;animation:pop .22s ease-out both;
@@ -448,7 +449,6 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:640px){
   :root{--pad:1.05rem}
-  .orb{filter:blur(55px)}
   .hide-sm{display:none}
   .iconbtn{padding:.5rem .62rem;font-size:.88rem}
   .landing-head .btn{padding:.55rem .85rem;font-size:.88rem}
@@ -457,7 +457,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 /* ---------- WhatsApp/Instagram-style messages ---------- */
 .msgwrap{display:grid;grid-template-columns:350px minmax(0,1fr);gap:1rem;align-items:start}
 .msg-list{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;max-height:calc(100dvh - 175px);min-height:420px}
-:root[data-glass="on"] .msg-list{background:var(--glass-bg);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.45);backdrop-filter:blur(var(--glass-blur)) saturate(1.45)}
+:root[data-glass="on"] .msg-list{background:var(--glass-bg)}
 .chat-searchbar{padding:.85rem;border-bottom:1px solid var(--border)}
 .chat-searchbar input{width:100%;border:1.5px solid var(--border);border-radius:999px;padding:.68rem 1.05rem;background:var(--surface2);color:var(--text)}
 .chat-searchbar input::placeholder{color:var(--faint)}
@@ -596,7 +596,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .cam-status{position:relative;z-index:2;text-align:center;font-weight:700;font-size:.9rem;color:#e2e8f0;text-shadow:0 1px 10px rgba(0,0,0,.8);padding:0 1.2rem}
 .cam-spacer{flex:1}
 .cam-controls{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:2.3rem;padding:1rem 1rem calc(1.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.cam-round{width:54px;height:54px;min-height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.16);color:#fff;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;padding:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cam-round{width:54px;height:54px;min-height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.16);color:#fff;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;padding:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .cam-round:active{transform:scale(.92)}
 .cam-round:disabled{opacity:.45}
 .cam-shutter{width:78px;height:78px;min-height:78px;border-radius:999px;border:5px solid #fff;background:transparent;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
@@ -692,7 +692,7 @@ body.chat-open .ai-fab{display:none!important}
 @keyframes ringPulseSoft{0%,100%{box-shadow:0 0 0 0 rgba(96,165,250,.45)}50%{box-shadow:0 0 0 22px rgba(96,165,250,0)}}
 .call-controls{position:relative;z-index:3;display:flex;justify-content:center;gap:1.2rem;flex-wrap:wrap;padding:1.15rem 1rem calc(1.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .call-ctrl{display:flex;flex-direction:column;align-items:center;gap:.38rem}
-.call-btn{width:66px;height:66px;min-height:66px;border-radius:999px;border:1px solid rgba(255,255,255,.24);font-size:1.45rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:0}
+.call-btn{width:66px;height:66px;min-height:66px;border-radius:999px;border:1px solid rgba(255,255,255,.24);font-size:1.45rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0}
 .call-btn:active{transform:scale(.92)}
 .call-btn.end{background:linear-gradient(135deg,#f04438,#b42318);border-color:transparent;box-shadow:0 16px 32px -12px rgba(240,68,56,.75)}
 .call-btn.end .ph{display:inline-block;transform:rotate(135deg)}
@@ -711,7 +711,7 @@ body.chat-open .ai-fab{display:none!important}
   padding:.72rem .85rem;border-radius:22px;color:#f8fafc;
   background:linear-gradient(135deg,rgba(16,26,52,.96),rgba(35,22,80,.96));
   border:1px solid rgba(148,163,184,.4);
-  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
   box-shadow:0 22px 50px -14px rgba(0,0,0,.7);
   overflow:hidden;animation:callBannerIn .3s cubic-bezier(.2,.9,.3,1) both;
 }
@@ -732,12 +732,27 @@ body.chat-open .ai-fab{display:none!important}
 @media print{.call-banner{display:none!important}}
 @media print{.sidebar,.bottomnav,.topbar,.ambient,.toast{display:none!important}.main{padding:0}}
 
+/* ---------- Scroll performance ----------
+   Off-screen list items are skipped by the browser until they near the
+   viewport (content-visibility), so Explore/feed/leaderboard/dashboard
+   stay smooth however long they get. contain-intrinsic-size:auto makes
+   the browser remember each item's real height, so the scrollbar and
+   scroll position do not jump. Chat bubbles are left alone on purpose:
+   their scroll-to-bottom maths needs real heights. */
+.main .card,.wrap .card{content-visibility:auto;contain-intrinsic-size:auto 240px}
+.feat-tile{content-visibility:auto;contain-intrinsic-size:auto 118px}
+.chat-row{content-visibility:auto;contain-intrinsic-size:auto 76px}
+.chat-body,.chat-rows,.chatlog,.drawer-panel,.modal,.sidebar{scrollbar-width:thin}
+.topbar,.landing-head,.ai-fab{transform:translateZ(0)}
+@media(prefers-reduced-motion:reduce){.dot.on::after{animation:none}}
+@media print{.main .card,.wrap .card,.feat-tile,.chat-row{content-visibility:visible}}
+
 /* ---------- Installable app (PWA) touches ---------- */
 /* Page scroll must always work on phones: no overscroll lock on html/body,
    momentum scrolling inside panels, lighter blur so Android stays smooth. */
 html,body{overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;touch-action:auto}
 .chat-body,.chat-rows,.chatlog,.msg-list,.drawer-panel,.modal,.sidebar{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-@media(max-width:640px){.orb{filter:blur(48px)}:root{--glass-blur:11px}}
+@media(max-width:640px){:root{--glass-blur:10px}:root[data-glassblur="high"]{--glass-blur:14px}}
 .bottomnav,.topbar,.sidebar,.drawer-panel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .topbar{padding-top:calc(.7rem + env(safe-area-inset-top,0px))}
 .drawer-panel{padding-top:calc(1.25rem + env(safe-area-inset-top,0px));padding-bottom:calc(1.25rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1197,6 +1212,24 @@ function removeRecordFromDb(collection,recordId){
   if(COLLECTIONS.indexOf(collection)===-1)return;
   db[collection]=db[collection].filter(function(x){return String(x.id)!==String(recordId);});
 }
+/* Background updates (15s poll + realtime) go through this scheduler:
+   bursts collapse into one render, and if the user is actively
+   scrolling the rebuild waits until the scroll settles (max ~0.9s),
+   so the page never stutters or jumps under their finger. Direct
+   taps still render instantly via render(). */
+var softRenderTimer=null,softRenderWaited=0,lastScrollAt=0;
+try{window.addEventListener("scroll",function(){lastScrollAt=Date.now();},{passive:true});}catch(e){}
+function scheduleSoftRender(){
+  if(softRenderTimer)return;
+  softRenderTimer=setTimeout(function(){
+    softRenderTimer=null;
+    if(Date.now()-lastScrollAt<180&&softRenderWaited<900){
+      softRenderWaited+=60;scheduleSoftRender();return;
+    }
+    softRenderWaited=0;
+    try{renderPreservingInput();}catch(e){}
+  },60);
+}
 function renderPreservingInput(){
   var active=document.activeElement;
   var saved=null;
@@ -1269,17 +1302,25 @@ async function refreshRemoteData(reason){
     var oldMe=oldDb.users.find(function(u){return authUser&&u.id===authUser.id;});
     var newMe=myProfile();
     if(oldMe&&newMe)newMe.prefs=Object.assign(defaultPrefs(),newMe.prefs||{},oldMe.prefs||{});
-    remoteSnapshot=snapshotFromRows(rows);
+    var newSnapshot=snapshotFromRows(rows);
+    var remoteChanged=Object.keys(newSnapshot).length!==Object.keys(remoteSnapshot).length
+      ||Object.keys(newSnapshot).some(function(k){return newSnapshot[k]!==remoteSnapshot[k];});
+    remoteSnapshot=newSnapshot;
     lastRemoteRefreshAt=now();
     mergeLocalPrefsIntoProfile();
+    var forcedView=false;
     if(authUser&&!myProfile()&&!ui.profileSetup){
       var meta=authUser.user_metadata||{};
       ui.profileSetup={username:meta.username||"",fullName:meta.full_name||meta.name||"",className:meta.class_name||meta.class||"",
         age:meta.age||"",city:meta.city||"",school:meta.school||"",board:meta.board||""};
-      ui.view="profile-setup";
+      ui.view="profile-setup";forcedView=true;
     }
     if(syncStatus==="error")setSyncStatus("syncing","Connection back — retrying sync…");
-    renderPreservingInput();
+    /* Most polls change nothing: rebuilding the whole page anyway was
+       a scroll-jank source every 15s. Only re-render on real change
+       (or local pending edits / a forced view switch). */
+    if(remoteChanged||forcedView||deletionHeal
+      ||Object.keys(pendingUpserts).length||Object.keys(pendingDeletes).length)scheduleSoftRender();
     checkIncomingCallsFromDb();
     if(Object.keys(pendingUpserts).length||Object.keys(pendingDeletes).length||deletionHeal)scheduleSync();
     else if(syncStatus!=="syncing")setSyncStatus("saved","Shared data is up to date.");
@@ -1295,15 +1336,17 @@ function handleRemoteRow(payload){
   var localStable=current[row.id]?stableStringify(current[row.id]):null;
   var localPending=(localStable||null)!==(remoteSnapshot[row.id]||null);
   if(payload.eventType==="DELETE"){
+    var hadRow=Object.prototype.hasOwnProperty.call(remoteSnapshot,row.id);
     delete remoteSnapshot[row.id];
     if(!localPending){
       var parts=row.id.split(":");removeRecordFromDb(parts[0],parts.slice(1).join(":"));
-      renderPreservingInput();
+      if(hadRow)scheduleSoftRender();
     }else scheduleSync();
     return;
   }
   var incoming={id:row.id,collection:row.collection,owner:row.owner||null,data:row.data||{}};
   var incomingStable=stableStringify(incoming);
+  var unchangedEcho=remoteSnapshot[row.id]===incomingStable&&!localPending;
   remoteSnapshot[row.id]=incomingStable;
   lastRemoteRefreshAt=now();
   if(row.collection==="messages"&&row.data){
@@ -1316,10 +1359,11 @@ function handleRemoteRow(payload){
       localPending=(localStable||null)!==(remoteSnapshot[row.id]||null);
     }
   }
-  if(localPending&&localStable!==incomingStable){renderPreservingInput();scheduleSync();return;}
+  if(localPending&&localStable!==incomingStable){scheduleSoftRender();scheduleSync();return;}
+  if(unchangedEcho&&!localPending)return; /* echo of a row we already have: no rebuild (pending local edits still heal/sync below) */
   applyRecordToDb(row.collection,row.data||{});
   mergeLocalPrefsIntoProfile();
-  renderPreservingInput();
+  scheduleSoftRender();
   if(row.collection==="calls")checkIncomingCallsFromDb();
 }
 function startRealtimeAndPolling(){
@@ -1990,7 +2034,7 @@ function attachBubbleHtml(x){
   var caption=x.caption?'<div class="msg-caption">'+esc(x.caption)+'</div>':"";
   if(x.type==="image"&&url){
     return '<button type="button" class="msg-img-btn" data-act="view-image" data-id="'+esc(x.id)+'" aria-label="View photo larger">'
-      +'<img class="msg-img" src="'+url+'" alt="'+esc(x.caption||att.name||"Photo")+'" loading="lazy"></button>'+caption;
+      +'<img class="msg-img" src="'+url+'" alt="'+esc(x.caption||att.name||"Photo")+'" loading="lazy" decoding="async"></button>'+caption;
   }
   if(x.type==="voice"){
     return voiceNoteHtml(x)+caption;
@@ -2153,7 +2197,7 @@ function attachPreviewHtml(){
   var att=ui.pendingAttach;if(!att)return "";
   var url=safeAttachUrl(att);
   var head=att.kind==="image"&&url
-    ?'<img class="ap-img" src="'+url+'" alt="'+esc(att.name||"Photo preview")+'">'
+    ?'<img class="ap-img" src="'+url+'" alt="'+esc(att.name||"Photo preview")+'" decoding="async">'
     :'<div class="file-card" style="margin:0 auto;max-width:340px"><span class="file-ic" aria-hidden="true">'+attachFileIcon(att.name,att.mime)+'</span>'
       +'<span class="file-main"><span class="file-name">'+esc(att.name||"File")+'</span>'
       +'<span class="file-sub" style="display:block">'+fmtBytes(att.size)+'</span></span></div>';
@@ -4048,11 +4092,34 @@ function render(){
     case "learning":html=shell(viewLearning());break;
     default:html=viewLanding();
   }
-  /* AI chat: keep the reader's place across re-renders; stick to the
-     bottom only if they were already near it. */
+  /* Identical HTML (background poll/realtime with nothing new on
+     screen): keep the existing DOM — no rebuild, no scroll jump,
+     no lost input focus. Side effects below still run. */
+  if(html===render._lastHtml&&document.getElementById("app").firstChild){
+    syncBodyScroll();
+    try{
+      if(ui.view==="messages"&&ui.chatWith&&authUser)ensureTypingChannel(ui.chatWith);
+      else if(typingChannelPeer&&ui.view!=="messages")closeTypingChannels();
+    }catch(e){}
+    try{updateVoicePlayerUI();}catch(e){}
+    updateOffline();
+    return;
+  }
+  render._lastHtml=html;
+  /* AI chat + Messages: keep the reader's place across re-renders;
+     stick to the bottom only if they were already near it (or just
+     sent a message themselves). */
   var aiLogOld=document.getElementById("ai-chatlog");
   var aiStick=!aiLogOld||(aiLogOld.scrollHeight-aiLogOld.scrollTop-aiLogOld.clientHeight<160);
   var aiScrollTop=aiLogOld?aiLogOld.scrollTop:null;
+  var chatLogOld=document.getElementById("chatlog");
+  var chatStick=!chatLogOld||(chatLogOld.scrollHeight-chatLogOld.scrollTop-chatLogOld.clientHeight<160);
+  var chatScrollTop=chatLogOld?chatLogOld.scrollTop:null;
+  if(!chatStick&&authUser&&db&&db.messages){
+    try{for(var mi=db.messages.length-1;mi>=0;mi--){var mm=db.messages[mi];
+      if(mm.fromId===authUser.id&&mm.toId===ui.chatWith){if(now()-mm.createdAt<6000)chatStick=true;break;}
+      if(mm.toId===authUser.id&&mm.fromId===ui.chatWith)break;}}catch(e){}
+  }
   $("#app").innerHTML=html;
   syncBodyScroll();
   var aiLogNew=document.getElementById("ai-chatlog");
@@ -4066,7 +4133,7 @@ function render(){
   var composerEl=document.getElementById("msg-input");
   if(composerEl)updateComposer(composerEl);
   try{updateVoicePlayerUI();}catch(e){}
-  var log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;
+  var log=$("#chatlog");if(log)log.scrollTop=chatStick?log.scrollHeight:(chatScrollTop||0);
   updateOffline();
 }
 var wentOffline=false;
@@ -4902,7 +4969,7 @@ document.addEventListener("click",function(e){
       var imgMsg=db.messages.find(function(x){return x.id===id;});
       var imgUrl=(imgMsg&&!imgMsg.deletedForAll)?safeAttachUrl(imgMsg.attachment):"";
       if(imgMsg&&imgUrl){
-        openModal('<img class="viewer-img" src="'+imgUrl+'" alt="'+esc(imgMsg.caption||"Photo")+'">'
+        openModal('<img class="viewer-img" src="'+imgUrl+'" alt="'+esc(imgMsg.caption||"Photo")+'" decoding="async">'
           +(imgMsg.caption?'<p style="margin-top:.8rem">'+esc(imgMsg.caption)+'</p>':"")
           +'<p class="dim small" style="margin-top:.4rem">'+fmtTime(imgMsg.createdAt)+' · '+fmtBytes(imgMsg.attachment.size)+'</p>'
           +'<div class="row" style="justify-content:flex-end;margin-top:1rem">'
@@ -5449,12 +5516,17 @@ function syncVisualViewport(){
     syncBodyScroll();
   }catch(e){}
 }
+var vvRafPending=false;
+function queueSyncVisualViewport(){
+  if(vvRafPending)return;vvRafPending=true;
+  requestAnimationFrame(function(){vvRafPending=false;syncVisualViewport();});
+}
 try{
   if(window.visualViewport){
-    window.visualViewport.addEventListener("resize",syncVisualViewport);
-    window.visualViewport.addEventListener("scroll",syncVisualViewport);
+    window.visualViewport.addEventListener("resize",queueSyncVisualViewport,{passive:true});
+    window.visualViewport.addEventListener("scroll",queueSyncVisualViewport,{passive:true});
   }
-  window.addEventListener("resize",syncVisualViewport);
+  window.addEventListener("resize",queueSyncVisualViewport,{passive:true});
   syncVisualViewport();
 }catch(e){}
 
@@ -5562,8 +5634,8 @@ function hideSplash(){
 }
 setTimeout(hideSplash,900);
 /* Rotating / resizing must never leave the page scroll-locked. */
-window.addEventListener("resize",function(){try{syncBodyScroll();}catch(e){}});
-window.addEventListener("orientationchange",function(){try{syncBodyScroll();}catch(e){}});
+window.addEventListener("resize",function(){try{syncBodyScroll();}catch(e){}},{passive:true});
+window.addEventListener("orientationchange",function(){try{syncBodyScroll();}catch(e){}},{passive:true});
 initApp();
 </script>
 </body>
