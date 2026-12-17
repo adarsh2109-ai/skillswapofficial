@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Skill Swap">
-<meta name="description" content="Skill Swap Official — students teach what they know and learn what they want. Install the app for full-screen learning, chat and voice/video calls.">
+<meta name="description" content="Skill Swap Official — students teach what they know and learn what they want.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%233b82f6%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%231d4ed8%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%2736%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M148%20198%20H332%27%2F%3E%3Cpath%20d%3D%27M288%20152%20L336%20198%20L288%20244%27%2F%3E%3Cpath%20d%3D%27M364%20314%20H180%27%2F%3E%3Cpath%20d%3D%27M224%20268%20L176%20314%20L224%20360%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%233b82f6%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%231d4ed8%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%2736%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M148%20198%20H332%27%2F%3E%3Cpath%20d%3D%27M288%20152%20L336%20198%20L288%20244%27%2F%3E%3Cpath%20d%3D%27M364%20314%20H180%27%2F%3E%3Cpath%20d%3D%27M224%20268%20L176%20314%20L224%20360%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <title>Skill Swap — Student Skill Exchange &amp; Learning Platform</title>
@@ -1022,7 +1022,7 @@ function viewLanding(){
   +'<div>'+chip("🎓 Students teaching students","amber")
   +'<h1 class="hero-h" style="margin-top:1rem">Tum Guitar sikhao,<br>woh tumhe Maths sikhayega.</h1>'
   +'<p class="dim" style="font-size:1.1rem;margin-top:1rem;max-width:34rem">Skill Swap connects students who teach what they know and learn what they want — free through skill exchange, or through safe paid sessions with guardian-approved payments. Your account now syncs across all your phones.</p>'
-  +'<div class="row" style="margin-top:1.4rem"><button class="btn btn-p" data-act="go" data-view="register">Create free account</button>'+installBtnHtml()+'<button class="btn btn-g" data-act="go" data-view="login">I already have an account</button></div>'+(isStandaloneApp()?'<p class="small bold" style="margin-top:.9rem;color:var(--green)">✅ Skill Swap app installed hai — tum app se hi khol rahe ho.</p>':'<p class="dim small" style="margin-top:.9rem">📱 Phone par <b>Install App</b> dabao — home screen par icon aa jayega aur Skill Swap full-screen app ki tarah khulega, bina browser bar ke.</p>')
+  +'<div class="row" style="margin-top:1.4rem"><button class="btn btn-p" data-act="go" data-view="register">Create free account</button>'+installBtnHtml()+'<button class="btn btn-g" data-act="go" data-view="login">I already have an account</button></div>'
   +'<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.8rem;max-width:32rem">'
   +[["☁️","Shared across phones"],["✅","Email-verified accounts"],["🎁","First class free"]].map(function(x){return '<div class="card" style="padding:1rem"><p style="font-size:1.5rem" aria-hidden="true">'+x[0]+'</p><p class="dim small bold">'+x[1]+'</p></div>';}).join("")
   +'</div></div>'
@@ -3409,7 +3409,7 @@ function isStandaloneApp(){
   try{return !!(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;}
   catch(e){return false;}
 }
-function canShowInstall(){return !isStandaloneApp()&&!appJustInstalled;}
+function canShowInstall(){return false;} /* Install prompts removed — APK is distributed via GitHub Releases */
 function installBtnHtml(cls,label){
   if(!canShowInstall())return "";
   return '<button type="button" class="btn btn-p install-app-btn '+(cls||"")+'" data-act="install-app" aria-label="Install Skill Swap app">📱 '+esc(label||"Install App")+'</button>';
@@ -3430,6 +3430,11 @@ function installNavHtml(){
   return '<button class="navitem install-app-btn" data-act="install-app"><span aria-hidden="true">📱</span>Install App</button>';
 }
 function installSettingsCardHtml(){
+  return '<div class="card"><div class="row" style="align-items:center"><span style="font-size:1.4rem" aria-hidden="true">📱</span><div style="flex:1;min-width:200px">'
+    +'<h3 class="black" style="font-size:1rem">Android App</h3>'
+    +'<p class="dim small">Skill Swap ka asli Android app (APK) download karke install karo.</p></div>'
+    +'<a class="btn btn-o btn-sm" href="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk" download>📱 Android App download karo</a></div></div>';
+  /* legacy install card below is unreachable */
   if(isStandaloneApp()||appJustInstalled){
     return '<div class="card"><div class="row"><span style="font-size:1.8rem" aria-hidden="true">✅</span><div style="flex:1;min-width:220px">'
       +'<h3 class="black">Skill Swap app installed hai</h3>'
