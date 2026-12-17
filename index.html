@@ -197,16 +197,62 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 .round-icon:active{transform:scale(.93)}
 .chat-back{display:none}
 .chat-body{flex:1;overflow-y:auto;padding:1rem .9rem;display:flex;flex-direction:column;gap:.45rem;background:radial-gradient(rgba(100,116,139,.14) 1px,transparent 1.4px),linear-gradient(180deg,var(--surface2),var(--bg));background-size:22px 22px,100% 100%}
-.chat-body .bubble{max-width:76%;padding:.55rem .8rem .4rem;border-radius:18px 18px 18px 6px;background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 8px -4px rgba(15,23,42,.18);align-self:flex-start;word-break:break-word;white-space:pre-wrap;line-height:1.45}
+.chat-body .bubble{max-width:76%;padding:.55rem .8rem .4rem;border-radius:18px 18px 18px 6px;background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 8px -4px rgba(15,23,42,.18);align-self:flex-start;word-break:break-word;white-space:pre-wrap;line-height:1.45;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .chat-body .bubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff;border:0;border-radius:18px 18px 6px 18px}
 .chat-body .bubble .meta{font-size:.68rem;opacity:.85;margin-top:.2rem;text-align:right}
 .chat-body .ticks{color:#bae6fd;font-weight:900;letter-spacing:-.12em}
+.chat-body [data-msg-id]{cursor:context-menu}
+.chat-body [data-msg-id]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chat-body .bubble.deleted{font-style:italic;color:var(--dim);background:var(--surface);border:1px dashed var(--border)}
+.chat-body .bubble.me.deleted{color:#dbeafe;border:0}
+.chat-body .bubble.deleted .meta{font-style:normal}
+.msg-opt-list{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem}
+.msg-opt{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:.9rem 1rem;font-weight:800;font-size:.98rem;min-height:52px}
+.msg-opt:active{transform:scale(.98)}
+.msg-opt .mo-ic{font-size:1.25rem;line-height:1;flex:none}
+.msg-opt .mo-sub{display:block;font-weight:600;font-size:.8rem;color:var(--dim);margin-top:.15rem}
+.msg-opt.danger{color:var(--red);border-color:rgba(220,38,38,.45)}
+.msg-opt.danger .mo-sub{color:var(--dim)}
 .date-sep,.call-log{align-self:center;background:var(--surface);border:1px solid var(--border);color:var(--dim);padding:.28rem .75rem;border-radius:999px;font-size:.75rem;font-weight:800;box-shadow:0 2px 8px -4px rgba(15,23,42,.2);margin:.35rem 0}
 .call-log{color:var(--text)}
-.chat-inputbar{display:flex;gap:.5rem;align-items:center;padding:.6rem .7rem;background:var(--glass-solid);border-top:1px solid var(--border)}
-.chat-input{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:999px;padding:.72rem 1.05rem;background:var(--surface);color:var(--text);font-size:max(16px,1rem)}
+.chat-inputbar{display:flex;gap:.5rem;align-items:flex-end;padding:.6rem .7rem;background:var(--glass-solid);border-top:1px solid var(--border)}
+.chat-input{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:22px;padding:.72rem 1.05rem;background:var(--surface);color:var(--text);font-size:max(16px,1rem);font-family:inherit;line-height:1.35;min-height:48px;max-height:136px;resize:none;overflow-y:hidden;box-sizing:border-box;white-space:pre-wrap;word-break:break-word}
 .chat-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .send-btn{width:48px;height:48px;min-height:48px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff;font-size:1.1rem;flex:none;box-shadow:0 8px 18px -8px var(--accent-glow);padding:0}
+.chat-inputbar .plus-btn{margin-bottom:2px}
+.mic-btn{font-size:1.15rem}
+.composer-hidden{display:none!important}
+/* Typing indicator (header + bubble + chat-list preview) */
+.typing-text{color:var(--green);font-weight:800}
+.tdots i{font-style:normal;display:inline-block;animation:tdotBounce 1.2s ease-in-out infinite}
+.tdots i:nth-child(2){animation-delay:.15s}
+.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes tdotBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-2px);opacity:1}}
+#typing-slot{display:flex}
+.chat-body .typing-bubble{display:flex;gap:5px;align-items:center;padding:.75rem .95rem}
+.typing-bubble span{width:8px;height:8px;border-radius:999px;background:var(--dim);animation:tdotBounce 1.2s ease-in-out infinite}
+.typing-bubble span:nth-child(2){animation-delay:.15s}
+.typing-bubble span:nth-child(3){animation-delay:.3s}
+.cr-preview.typing{color:var(--green);font-weight:800}
+/* Voice notes: recording bar, preview bar, playable bubble */
+.voice-bar{align-items:center}
+.voice-hint{flex:1;min-width:0;color:var(--dim);font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-dot{width:12px;height:12px;border-radius:999px;background:#dc2626;flex:none;animation:recPulse 1s ease-in-out infinite}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.voice-timer{font-weight:900;font-variant-numeric:tabular-nums;min-width:3rem;text-align:center}
+.voice-cancel{color:#dc2626}
+.voice-stop{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.voice-note{display:flex;align-items:center;gap:.55rem;min-width:min(230px,58vw)}
+.voice-play{width:42px;height:42px;min-height:42px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);font-size:.95rem;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.chat-body .bubble.me .voice-play{background:rgba(255,255,255,.22);color:#fff}
+.voice-play.preview{background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff;width:48px;height:48px;min-height:48px}
+.voice-wave{flex:1;min-width:0;display:flex;align-items:center}
+.voice-bars{display:flex;align-items:center;gap:2px;width:100%;height:30px}
+.voice-bars i{flex:1;min-width:2px;border-radius:2px;background:currentColor;opacity:.32}
+.voice-bars i.on{opacity:1;background:var(--accent)}
+.chat-body .bubble.me .voice-bars i.on{background:#fff}
+.voice-dur{font-size:.78rem;font-weight:800;opacity:.85;min-width:2.7rem;text-align:right;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.tdots i,.typing-bubble span,.rec-dot{animation:none}}
 /* Attachment (+) sheet, preview and media bubbles */
 .plus-btn{font-size:1.55rem;font-weight:500;line-height:1;transition:transform .18s ease,background-color .18s ease,color .18s ease}
 .plus-btn.open{transform:rotate(45deg);background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff}
@@ -326,7 +372,7 @@ html,body{overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;touch-acti
 </style>
 </head>
 <body>
-<div id="splash" class="splash" aria-hidden="true"><svg class="splash-logo" role="img" aria-label="Skill Swap logo" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='splashGrad' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#3b82f6'/><stop offset='1' stop-color='#1d4ed8'/></linearGradient></defs><rect width='512' height='512' rx='112' fill='url(#splashGrad)'/><g fill='none' stroke='#ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'><path d='M148 198 H332'/><path d='M288 152 L336 198 L288 244'/><path d='M364 314 H180'/><path d='M224 268 L176 314 L224 360'/></g></svg><p class="splash-name">Skill Swap</p><p class="splash-tag">Students teaching students — seekho, sikhao, swap karo.</p><div class="splash-bar"><span></span></div></div>
+<div id="splash" class="splash" aria-hidden="true"><svg class="splash-logo" role="img" aria-label="Skill Swap logo" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='splashGrad' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#3b82f6'/><stop offset='1' stop-color='#1d4ed8'/></linearGradient></defs><rect width='512' height='512' rx='112' fill='url(#splashGrad)'/><g fill='none' stroke='#ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'><path d='M148 198 H332'/><path d='M288 152 L336 198 L288 244'/><path d='M364 314 H180'/><path d='M224 268 L176 314 L224 360'/></g></svg><p class="splash-name">Skill Swap</p><p class="splash-tag">Students teaching students — learn, teach, swap.</p><div class="splash-bar"><span></span></div></div>
 <script>/* Splash must never trap the page: hide+remove it on its own timer,
    independent of the CDN/main script loading. It is pointer-events:none too. */
 (function(){var sp=document.getElementById("splash");if(!sp)return;
@@ -355,7 +401,7 @@ var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settin
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
   pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
   askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"",
-  attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"" };
+  attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"", voice:null };
 var COLLECTIONS = ["users","skills","wanted","connections","messages","calls","sessions","posts","schools","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"];
 var sb = null;
 var authUser = null;
@@ -454,7 +500,7 @@ function connBetween(a,b){return db.connections.find(function(c){return (c.fromI
 function isConnected(a,b){var c=connBetween(a,b);return !!(c&&c.status==="accepted");}
 function isFollowing(a,b){return db.follows.some(function(f){return f.followerId===a&&f.followingId===b;});}
 function isSaved(a,b){return db.saved.some(function(s){return s.userId===a&&s.targetId===b;});}
-function unreadCount(id){return db.messages.filter(function(m){return m.toId===id&&!m.read;}).length;}
+function unreadCount(id){return db.messages.filter(function(m){return m.toId===id&&!m.read&&!m.deletedForAll&&!msgHiddenForMe(m,id);}).length;}
 function unreadNotifs(id){return db.notifs.filter(function(n){return n.userId===id&&!n.read;}).length;}
 function notify(userId,text,meta){if(!userId)return;var n={id:uid("notif"),userId:userId,text:text,read:false,createdAt:now()};if(meta){n.kind=meta.kind||"";n.refId=meta.refId||"";}db.notifs.push(n);}
 function addXP(u,amt){if(!u)return;u.xp=(u.xp||0)+amt;var today=new Date().toDateString();if(u.lastActiveDay!==today){var y=new Date(now()-86400000).toDateString();u.streak=(u.lastActiveDay===y)?(u.streak||0)+1:1;u.lastActiveDay=today;}}
@@ -560,6 +606,11 @@ function normalizeRecord(collection,rec){
   }
   if(collection==="posts"){r.likes=Array.isArray(r.likes)?r.likes:[];r.comments=Array.isArray(r.comments)?r.comments:[];}
   if(collection==="sessions"){r.notes=Array.isArray(r.notes)?r.notes:[];r.resources=Array.isArray(r.resources)?r.resources:[];}
+  if(collection==="messages"){
+    if(!Array.isArray(r.deletedFor)||!r.deletedFor.length)delete r.deletedFor;
+    if(!r.deletedForAll)delete r.deletedForAll;
+    if(r.deletedForAll){r.text="";r.caption="";r.attachment=null;}
+  }
   return r;
 }
 function serializeDb(){
@@ -721,6 +772,7 @@ function applyRecordToDb(collection,data){
   if(COLLECTIONS.indexOf(collection)===-1)return;
   var rec=normalizeRecord(collection,data||{});
   var idx=db[collection].findIndex(function(x){return String(x.id)===String(rec.id);});
+  if(collection==="messages"&&idx!==-1)mergeMessageDeletionState(rec,db[collection][idx]);
   if(idx===-1)db[collection].push(rec);else db[collection][idx]=rec;
 }
 function removeRecordFromDb(collection,recordId){
@@ -749,6 +801,8 @@ function renderPreservingInput(){
     if(el){el.value=saved.value;el.focus();
       if(saved.start!==null&&el.setSelectionRange){try{el.setSelectionRange(saved.start,saved.end);}catch(e){}}}
   }
+  var composer=document.getElementById("msg-input");
+  if(composer)updateComposer(composer);
 }
 async function loadRemoteData(){
   remoteLoading=true;
@@ -782,6 +836,15 @@ async function refreshRemoteData(reason){
     Object.keys(pendingUpserts).forEach(function(rowId){
       var row=pendingUpserts[rowId];applyRecordToDb(row.collection,row.data);
     });
+    /* A stale write from the other phone (read tick / delete-for-me) must
+       never resurrect an unsent message or un-hide a delete-for-me. */
+    var deletionHeal=false;
+    oldDb.messages.forEach(function(old){
+      if(!old.deletedForAll&&!(old.deletedFor&&old.deletedFor.length))return;
+      var cur=db.messages.find(function(x){return String(x.id)===String(old.id);});
+      if(cur){var before=stableStringify(cur);mergeMessageDeletionState(cur,old);
+        if(stableStringify(cur)!==before)deletionHeal=true;}
+    });
     /* Keep this device's unsynced private/UI prefs on my profile. */
     var oldMe=oldDb.users.find(function(u){return authUser&&u.id===authUser.id;});
     var newMe=myProfile();
@@ -798,7 +861,7 @@ async function refreshRemoteData(reason){
     if(syncStatus==="error")setSyncStatus("syncing","Connection back — retrying sync…");
     renderPreservingInput();
     checkIncomingCallsFromDb();
-    if(Object.keys(pendingUpserts).length||Object.keys(pendingDeletes).length)scheduleSync();
+    if(Object.keys(pendingUpserts).length||Object.keys(pendingDeletes).length||deletionHeal)scheduleSync();
     else if(syncStatus!=="syncing")setSyncStatus("saved","Shared data is up to date.");
   }catch(err){
     setSyncStatus(navigator.onLine?"error":"offline","Could not refresh shared data: "+((err&&err.message)||err)+". Showing the last loaded data.");
@@ -823,7 +886,17 @@ function handleRemoteRow(payload){
   var incomingStable=stableStringify(incoming);
   remoteSnapshot[row.id]=incomingStable;
   lastRemoteRefreshAt=now();
-  if(localPending&&localStable!==incomingStable){scheduleSync();return;}
+  if(row.collection==="messages"&&row.data){
+    var localMsg=db.messages.find(function(x){return String(x.id)===String(row.data.id);});
+    if(localMsg){
+      mergeMessageDeletionState(localMsg,row.data);
+      if(localMsg.deletedForAll&&voicePlayer.id===localMsg.id)stopVoicePlayer();
+      var mergedRow=serializeDb()[row.id];
+      localStable=mergedRow?stableStringify(mergedRow):null;
+      localPending=(localStable||null)!==(remoteSnapshot[row.id]||null);
+    }
+  }
+  if(localPending&&localStable!==incomingStable){renderPreservingInput();scheduleSync();return;}
   applyRecordToDb(row.collection,row.data||{});
   mergeLocalPrefsIntoProfile();
   renderPreservingInput();
@@ -853,6 +926,9 @@ function startRealtimeAndPolling(){
   },15000);
 }
 function stopRealtimeAndPolling(){
+  try{cancelVoiceNote(true);}catch(e){}
+  try{closeTypingChannels();}catch(e){}
+  typingState={};
   stopPersonalChannel();
   if(realtimeChannel&&sb){try{sb.removeChannel(realtimeChannel);}catch(e){}}
   realtimeChannel=null;realtimeConnected=false;
@@ -915,7 +991,8 @@ async function ensureProfile(){
   ui.profileSetup=values;
   return null;
 }
-function authRedirectUrl(){return window.location.href.split("#")[0];}
+/* Email-confirmation links must land back on this app's own page. */
+function authRedirectUrl(){return window.location.origin+window.location.pathname;}
 function updatePrivateMetadata(profile){
   if(!sb||!profile)return;
   sb.auth.updateUser({data:{username:profile.username,full_name:profile.fullName,name:profile.fullName,
@@ -1063,7 +1140,7 @@ function viewLanding(){
   +(s.announcement?'<p class="noticebox" style="margin-bottom:1rem">'+esc(s.announcement)+'</p>':"")
   +'<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:center;gap:2rem;padding:2rem 0">'
   +'<div>'+chip("🎓 Students teaching students","amber")
-  +'<h1 class="hero-h" style="margin-top:1rem">Tum Guitar sikhao,<br>woh tumhe Maths sikhayega.</h1>'
+  +'<h1 class="hero-h" style="margin-top:1rem">You teach Guitar,<br>they will teach you Maths.</h1>'
   +'<p class="dim" style="font-size:1.1rem;margin-top:1rem;max-width:34rem">Skill Swap connects students who teach what they know and learn what they want — free through skill exchange, or through safe paid sessions with guardian-approved payments. Your account now syncs across all your phones.</p>'
   +'<div class="row" style="margin-top:1.4rem"><button class="btn btn-p" data-act="go" data-view="register">Create free account</button>'+installBtnHtml()+'<button class="btn btn-g" data-act="go" data-view="login">I already have an account</button></div>'
   +'<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.8rem;max-width:32rem">'
@@ -1084,8 +1161,8 @@ function viewLanding(){
   +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" style="background:var(--green)" aria-hidden="true">🤝</span><h3 class="black" style="font-size:1.25rem">A. Free Skill Exchange</h3><p class="dim small">Swap what you already know for a new skill — teach Guitar while learning Mathematics at ₹0 cost, with automatic mutual match detection.</p><button class="btn btn-g" data-act="go" data-view="register">Start swapping free</button></div>'
   +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" aria-hidden="true">₹</span><h3 class="black" style="font-size:1.25rem">B. First Class FREE + Paid Mentoring</h3><p class="dim small">Get 1 FREE introductory class with any new teacher per skill'+(s.freeClassEnabled?"":" (offer currently off)")+', then continue with transparent pricing ('+s.commissionPct+'% platform fee) and guardian-approved safety. Payments run in test mode.</p><button class="btn btn-g" data-act="go" data-view="register">Try a free first class</button></div></div>'
   +'<div class="card" style="margin-top:1rem"><div class="row"><span style="font-size:1.8rem" aria-hidden="true">🛡️</span><div><h3 class="black">Safe for Students</h3><p class="dim small">Guardian consent for under-18s, in-app messaging only after connection, no public phone numbers or emails, reporting &amp; blocking, and admin moderation.</p></div></div></div></section>'
-  +'<section id="all-features" style="padding:1.5rem 0"><h2 class="black" style="text-align:center;font-size:1.8rem">Sab kuch ek hi app mein 🚀</h2>'
-  +'<p class="dim" style="text-align:center;margin:.5rem auto 1.4rem;max-width:36rem">Dock se har feature ek tap par — Home, Explore, Matches, Messages, Requests, Sessions, Profile aur Settings. Login ke baad ye sab milta hai:</p>'
+  +'<section id="all-features" style="padding:1.5rem 0"><h2 class="black" style="text-align:center;font-size:1.8rem">Everything in one app 🚀</h2>'
+  +'<p class="dim" style="text-align:center;margin:.5rem auto 1.4rem;max-width:36rem">Every feature is one tap away in the dock — Home, Explore, Matches, Messages, Requests, Sessions, Profile and Settings. You get all of this after logging in:</p>'
   +'<div class="feat-grid">'
   +[["✨","Smart Matches"],["🎁","First Class FREE"],["💬","Messages"],["📞","Voice & Video Calls"],["📥","Requests Panel"],["📅","Sessions"],["📚","Learning Room"],["🌍","Community Feed"],["🏆","XP, Badges & Leaderboard"],["🎓","Certificates"],["🤖","AI Assistant"],["🏫","School Directory"],["🎖️","Achievements"],["📈","Skill Progress"],["⭐","Favourites & Wishlist"],["🔖","Saved Profiles"],["💳","Paid Learning"],["⚙️","8-Section Settings"],["🔔","Alerts"],["🛡️","Safety & Admin"]]
     .map(function(f){return '<button class="feat-tile" data-act="go" data-view="register"><span class="fic" aria-hidden="true">'+f[0]+'</span>'+f[1]+'</button>';}).join("")
@@ -1279,7 +1356,7 @@ function viewDashboard(){
   var quick=[["explore","🔍","Explore Students"],["matches","✨","Smart Matches"],["messages","💬","Messages"],["requests","📥","Requests"],["sessions","📅","Sessions"],["connections","🤝","Connections"],["paid","💳","Paid Learning"],["feed","🌍","Community Feed"],["profile","👤","My Profile"],["achievements","🎖️","Achievements"],["progress","📈","Skill Progress"],["favourites","⭐","Favourites & Wishlist"],["saved","🔖","Saved Profiles"],["schools","🏫","School Directory"],["leaderboard","🏆","Leaderboard & Badges"],["certificates","🎓","Certificates"],["ai","🤖","AI Assistant"],["notifications","🔔","Alerts"],["settings","⚙️","Settings"]];
   if(m.isAdmin)quick.push(["admin","🛡️","Admin Panel"]);
   return '<div class="view stack">'+oldLocalNoticeHtml()+installBannerHtml()
-  +'<div class="card solid"><div class="row">'+avatar(m,60)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.45rem">Namaste, '+esc(m.fullName.split(" ")[0])+'! 👋</h2>'
+  +'<div class="card solid"><div class="row">'+avatar(m,60)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.45rem">Hello, '+esc(m.fullName.split(" ")[0])+'! 👋</h2>'
   +'<p class="dim small">'+esc(m.studentCode)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · '+onlineText(m)+'</p>'
   +'<p class="small" style="margin-top:.3rem">'+skillChips(m)+' '+wantChips(m)+'</p></div>'
   +'<button class="btn btn-p" data-act="go" data-view="matches">Find my match ✨</button></div></div>'
@@ -1288,7 +1365,7 @@ function viewDashboard(){
      ["📅 Upcoming sessions",upcoming.length],["💬 Unread messages",unreadCount(m.id)],["🔔 New alerts",unreadNotifs(m.id)]]
     .map(function(x){return '<div class="card" style="padding:1rem"><p class="stat-num">'+x[1]+'</p><p class="dim small">'+x[0]+'</p></div>';}).join("")+'</div>'
   +(pendingReq?'<p class="noticebox">📥 You have <b>'+pendingReq+' request(s)</b> waiting for your reply. <button class="btn btn-g btn-sm" data-act="go" data-view="requests">Open Requests panel</button></p>':"")
-  +'<div><h3 class="black" style="margin-bottom:.7rem">🚀 Sab features — All features</h3><div class="feat-grid">'
+  +'<div><h3 class="black" style="margin-bottom:.7rem">🚀 All features</h3><div class="feat-grid">'
   +quick.map(function(q){return '<button class="feat-tile" data-act="go" data-view="'+q[0]+'"><span class="fic" aria-hidden="true">'+q[1]+'</span>'+q[2]+navBadge(q[0],m)+'</button>';}).join("")+'</div></div>'
   +'<div><div class="spread" style="margin-bottom:.7rem"><h3 class="black">📅 Upcoming sessions</h3><button class="btn btn-g btn-sm" data-act="go" data-view="sessions">All sessions</button></div>'
   +(upcoming.length?'<div class="stack" style="gap:.8rem">'+upcoming.map(function(s){return sessionCard(s,m);}).join("")+'</div>'
@@ -1451,6 +1528,7 @@ function dayLabel(ts){
 var ATTACH_IMAGE_MAX_BYTES=500*1024;
 var ATTACH_FILE_MAX_BYTES=5*1024*1024;
 var ATTACH_OK_MIMES={"image/jpeg":1,"image/png":1,"image/gif":1,"image/webp":1,
+  "audio/webm":1,"audio/mp4":1,"audio/ogg":1,"audio/mpeg":1,"audio/aac":1,"audio/x-m4a":1,
   "application/pdf":1,"text/plain":1,"text/csv":1,"text/markdown":1,
   "application/msword":1,"application/vnd.openxmlformats-officedocument.wordprocessingml.document":1,
   "application/vnd.ms-powerpoint":1,"application/vnd.openxmlformats-officedocument.presentationml.presentation":1,
@@ -1488,8 +1566,11 @@ function attachBubbleHtml(x){
   var url=safeAttachUrl(att);
   var caption=x.caption?'<div class="msg-caption">'+esc(x.caption)+'</div>':"";
   if(x.type==="image"&&url){
-    return '<button type="button" class="msg-img-btn" data-act="view-image" data-id="'+esc(x.id)+'" aria-label="Photo badi karke dekho">'
+    return '<button type="button" class="msg-img-btn" data-act="view-image" data-id="'+esc(x.id)+'" aria-label="View photo larger">'
       +'<img class="msg-img" src="'+url+'" alt="'+esc(x.caption||att.name||"Photo")+'" loading="lazy"></button>'+caption;
+  }
+  if(x.type==="voice"){
+    return voiceNoteHtml(x)+caption;
   }
   if(x.type==="file"){
     var inner='<span class="file-ic" aria-hidden="true">'+attachFileIcon(att.name,att.mime)+'</span>'
@@ -1529,7 +1610,7 @@ async function prepareImageAttachment(file){
   var decoded=await decodeImageFile(file);
   try{
     var maxDim=Math.max(decoded.w,decoded.h);
-    /* Small photos go as-is (GIF animation bhi bachi rehti hai). */
+    /* Small photos go as-is (GIF animation is preserved too). */
     if(file.size<=450*1024&&maxDim<=1280&&/image\/(jpeg|png|gif|webp)/.test(file.type)){
       return {dataUrl:await readFileDataUrl(file),mime:file.type,size:file.size,
         width:decoded.w,height:decoded.h,name:file.name||"photo.jpg"};
@@ -1566,20 +1647,20 @@ async function handleAttachPick(kind,input){
   var typed=typedEl?typedEl.value.trim():"";
   var isImage=/^image\//.test(file.type||"");
   if((kind==="camera"||kind==="photos")&&!isImage){
-    toast("Ye photo nahi hai bhai — Camera/Photos se sirf photo bhejo.",true);return;
+    toast("This is not a photo — please send only photos from Camera/Photos.",true);return;
   }
   if(kind==="files"&&!isImage){
     var ext=String(file.name||"").split(".").pop().toLowerCase();
     var okExt=["pdf","doc","docx","txt","md","zip","ppt","pptx","xls","xlsx","csv","rtf","odt"].indexOf(ext)!==-1;
     if(!okExt&&!ATTACH_OK_MIMES[String(file.type||"").toLowerCase()]){
-      toast("Ye file type nahi chalega. PDF, Word, Excel, PowerPoint, TXT ya ZIP bhejo.",true);return;
+      toast("This file type is not supported. Please send a PDF, Word, Excel, PowerPoint, TXT or ZIP file.",true);return;
     }
     if(file.size>ATTACH_FILE_MAX_BYTES){
-      toast("File bahut badi hai ("+fmtBytes(file.size)+"). 5 MB se chhoti file bhejo.",true);return;
+      toast("File is too large ("+fmtBytes(file.size)+"). Please send a file smaller than 5 MB.",true);return;
     }
   }
   if(isImage&&file.size>25*1024*1024){
-    toast("Photo bahut badi hai ("+fmtBytes(file.size)+"). Chhoti photo chuno.",true);return;
+    toast("Photo is too large ("+fmtBytes(file.size)+"). Please choose a smaller photo.",true);return;
   }
   ui.attachBusy=true;ui.attachOpen=false;render();
   try{
@@ -1600,7 +1681,7 @@ async function handleAttachPick(kind,input){
     if(cap)cap.focus();
   }catch(err){
     ui.attachBusy=false;render();
-    toast(isImage?"Photo taiyaar nahi ho payi — dusri photo try karo.":"File padh nahi payi — dobara try karo.",true);
+    toast(isImage?"The photo could not be prepared — please try another photo.":"The file could not be read — please try again.",true);
   }
 }
 function trackAttachSync(msgId){
@@ -1619,7 +1700,7 @@ function trackAttachSync(msgId){
       clearInterval(timer);
       if(ui.sendingAttachId===msgId){
         ui.sendingAttachId="";renderPreservingInput();
-        toast("Network slow hai — photo/file sync hote hi pahunch jayega. Cloud button se retry bhi kar sakte ho.",true);
+        toast("Network is slow — your photo/file will be delivered as soon as it syncs. You can also retry with the cloud button.",true);
       }
     }
   },600);
@@ -1639,8 +1720,8 @@ function sendPendingAttach(caption){
     read:false,createdAt:now()};
   db.messages.push(msg);
   notify(att.toId,att.kind==="image"
-    ?"📷 "+m.fullName+" ne photo bheja."
-    :"📁 "+m.fullName+" ne file bheji: "+att.name,{kind:"message",refId:m.id});
+    ?"📷 "+m.fullName+" sent a photo."
+    :"📁 "+m.fullName+" sent a file: "+att.name,{kind:"message",refId:m.id});
   ui.pendingAttach=null;ui.attachCaption="";ui.sendingAttachId=msg.id;
   save();render();
   trackAttachSync(msg.id);
@@ -1653,14 +1734,557 @@ function attachPreviewHtml(){
     :'<div class="file-card" style="margin:0 auto;max-width:340px"><span class="file-ic" aria-hidden="true">'+attachFileIcon(att.name,att.mime)+'</span>'
       +'<span class="file-main"><span class="file-name">'+esc(att.name||"File")+'</span>'
       +'<span class="file-sub" style="display:block">'+fmtBytes(att.size)+'</span></span></div>';
-  return '<form data-form="send-attach" class="attach-preview" aria-label="Bhejne se pehle preview">'
+  return '<form data-form="send-attach" class="attach-preview" aria-label="Preview before sending">'
     +head
     +'<div class="ap-row">'
     +'<button type="button" class="btn btn-o btn-sm" data-act="attach-cancel">✕ Cancel</button>'
-    +'<input class="ap-caption" id="attach-caption" name="caption" placeholder="Caption likho (optional)…" autocomplete="off" value="'+esc(ui.attachCaption||"")+'" aria-label="Caption">'
-    +'<button class="btn btn-p btn-sm" type="submit">➤ Bhejo</button>'
+    +'<input class="ap-caption" id="attach-caption" name="caption" placeholder="Write a caption (optional)…" autocomplete="off" value="'+esc(ui.attachCaption||"")+'" aria-label="Caption">'
+    +'<button class="btn btn-p btn-sm" type="submit">➤ Send</button>'
     +'</div></form>';
 }
+/* ---------- auto-growing composer, typing indicator, voice notes ----------
+   Composer: textarea grows upward (1 -> ~5 lines, then scrolls inside)
+   like Instagram/WhatsApp; mic shows when empty, send when typing.
+   Typing: Supabase Realtime broadcast on a per-conversation channel
+   (skillswap-typing-<id>-<id>) plus the peer's personal channel so the
+   chat-list preview can show "typing…" too. Throttled, expires in ~3.5s.
+   Voice notes: MediaRecorder (opus/webm or mp4 by browser, 32kbps),
+   max 2 min / 2 MB, stored as a data URL inside the message record in
+   app_records — same sync path as photo/file attachments. */
+function updateComposer(el){
+  el=el||document.getElementById("msg-input");if(!el)return;
+  var log=document.getElementById("chatlog");
+  var nearBottom=!log||(log.scrollHeight-log.scrollTop-log.clientHeight<140);
+  el.style.height="auto";
+  var max=136;
+  el.style.height=Math.min(el.scrollHeight,max)+"px";
+  el.style.overflowY=el.scrollHeight>max?"auto":"hidden";
+  var hasText=!!el.value.trim();
+  var mic=document.getElementById("voice-mic-btn");
+  var send=document.getElementById("msg-send-btn");
+  if(mic)mic.classList.toggle("composer-hidden",hasText);
+  if(send)send.classList.toggle("composer-hidden",!hasText);
+  if(log&&nearBottom)log.scrollTop=log.scrollHeight;
+}
+var typingChannel=null,typingChannelPeer="",typingChannelReady=false;
+var typingOutChannel=null,typingOutPeer="",typingOutReady=false;
+var typingState={}; /* peerId -> {until,kind} */
+var typingExpiryTimer=null;
+var lastTypingSentAt=0,lastTypingKind="";
+var pendingTypingPayload=null;
+function isTypingPeer(id){var t=typingState[id];return !!(t&&t.until>now());}
+function typingKindOf(id){return isTypingPeer(id)?(typingState[id].kind||"typing"):"";}
+function typingLabel(kind){return kind==="recording"?"recording audio":"typing";}
+function typingDotsHtml(){return '<span class="tdots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>';}
+function typingBubbleHtml(){return '<div class="bubble typing-bubble" role="status" aria-label="The other person is typing"><span></span><span></span><span></span></div>';}
+function updateTypingUI(){
+  var peer=ui.chatWith;
+  var head=document.getElementById("chat-presence");
+  if(head&&peer){
+    var u=userById(peer);
+    head.innerHTML=isTypingPeer(peer)
+      ?'<span class="typing-text">'+typingLabel(typingKindOf(peer))+typingDotsHtml()+'</span>'
+      :(u?onlineText(u):"");
+  }
+  var slot=document.getElementById("typing-slot");
+  if(slot&&peer){
+    var show=isTypingPeer(peer),has=!!slot.firstChild;
+    if(show&&!has){slot.innerHTML=typingBubbleHtml();
+      var log=document.getElementById("chatlog");if(log)log.scrollTop=log.scrollHeight;}
+    else if(!show&&has)slot.innerHTML="";
+  }
+  var previews=document.querySelectorAll("[data-chat-preview]");
+  for(var i=0;i<previews.length;i++){
+    var el=previews[i],id=el.getAttribute("data-chat-preview");
+    if(isTypingPeer(id)){el.textContent=typingLabel(typingKindOf(id))+"…";el.classList.add("typing");}
+    else{el.textContent=el.getAttribute("data-orig")||"";el.classList.remove("typing");}
+  }
+}
+function scheduleTypingExpiry(){
+  if(typingExpiryTimer)clearTimeout(typingExpiryTimer);
+  var next=0;
+  Object.keys(typingState).forEach(function(id){
+    if(typingState[id].until>now())next=next?Math.min(next,typingState[id].until):typingState[id].until;
+  });
+  if(!next)return;
+  typingExpiryTimer=setTimeout(function(){
+    Object.keys(typingState).forEach(function(id){if(typingState[id].until<=now())delete typingState[id];});
+    updateTypingUI();scheduleTypingExpiry();
+  },Math.max(50,next-now()+60));
+}
+function onTypingSignal(payload){
+  if(!authUser||!payload||payload.toId!==authUser.id)return;
+  var fromId=payload.fromId;
+  if(!fromId||fromId===authUser.id)return;
+  if(ui.chatWith!==fromId&&!isConnected(authUser.id,fromId))return;
+  if(payload.typing)typingState[fromId]={until:now()+3500,kind:payload.kind==="recording"?"recording":"typing"};
+  else delete typingState[fromId];
+  updateTypingUI();scheduleTypingExpiry();
+}
+function broadcastTyping(payload){
+  var sent=false;
+  try{if(typingChannel&&typingChannelReady&&typingChannelPeer===payload.toId){
+    typingChannel.send({type:"broadcast",event:"typing",payload:payload});sent=true;}}catch(e){}
+  try{if(typingOutChannel&&typingOutReady&&typingOutPeer===payload.toId){
+    typingOutChannel.send({type:"broadcast",event:"typing",payload:payload});sent=true;}}catch(e){}
+  if(!sent)pendingTypingPayload=payload;
+}
+function flushPendingTyping(){
+  if(!pendingTypingPayload)return;
+  var p=pendingTypingPayload;pendingTypingPayload=null;
+  if(now()-(p.ts||0)>4000)return;
+  broadcastTyping(p);
+}
+function ensureTypingOutChannel(peerId){
+  if(!sb||!authUser||!peerId)return;
+  if(typingOutChannel&&typingOutPeer===peerId)return;
+  if(typingOutChannel){try{sb.removeChannel(typingOutChannel);}catch(e){}}
+  typingOutPeer=peerId;typingOutReady=false;
+  try{
+    typingOutChannel=sb.channel("skillswap-user-"+peerId,{config:{broadcast:{self:false}}});
+    typingOutChannel.subscribe(function(status){
+      typingOutReady=(status==="SUBSCRIBED");
+      if(typingOutReady)flushPendingTyping();
+    });
+  }catch(e){typingOutChannel=null;}
+}
+function ensureTypingChannel(peerId){
+  if(!sb||!authUser||!peerId)return;
+  ensureTypingOutChannel(peerId);
+  if(typingChannel&&typingChannelPeer===peerId)return;
+  if(typingChannel){try{sb.removeChannel(typingChannel);}catch(e){}}
+  typingChannelPeer=peerId;typingChannelReady=false;
+  var name="skillswap-typing-"+[authUser.id,peerId].sort().join("-");
+  try{
+    typingChannel=sb.channel(name,{config:{broadcast:{self:false}}})
+      .on("broadcast",{event:"typing"},function(msg){onTypingSignal(msg.payload||{});})
+      .subscribe(function(status){
+        typingChannelReady=(status==="SUBSCRIBED");
+        if(typingChannelReady)flushPendingTyping();
+      });
+  }catch(e){typingChannel=null;}
+}
+function closeTypingChannels(){
+  if(typingChannel&&sb){try{sb.removeChannel(typingChannel);}catch(e){}}
+  if(typingOutChannel&&sb){try{sb.removeChannel(typingOutChannel);}catch(e){}}
+  typingChannel=null;typingOutChannel=null;
+  typingChannelPeer="";typingOutPeer="";
+  typingChannelReady=false;typingOutReady=false;
+  pendingTypingPayload=null;lastTypingKind="";lastTypingSentAt=0;
+}
+function sendTyping(kind,force){
+  /* kind: "typing" | "recording" | false (stop) */
+  var peer=ui.chatWith;
+  if(!peer||!authUser)return;
+  if(!kind){
+    if(!lastTypingKind)return;
+    lastTypingKind="";lastTypingSentAt=0;
+    broadcastTyping({fromId:authUser.id,toId:peer,typing:false,kind:"",ts:now()});
+    return;
+  }
+  var t=now();
+  if(!force&&kind===lastTypingKind&&t-lastTypingSentAt<1800)return;
+  lastTypingKind=kind;lastTypingSentAt=t;
+  ensureTypingChannel(peer);
+  broadcastTyping({fromId:authUser.id,toId:peer,typing:true,kind:kind,ts:t});
+}
+/* ----- voice notes ----- */
+var VOICE_MAX_SEC=120,VOICE_MAX_BYTES=2*1024*1024;
+var voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceTimerInt=null,voiceDiscard=false;
+var voicePlayer={audio:null,id:"",duration:0};
+function voiceDurationLabel(sec){sec=Math.max(0,Math.round(sec||0));
+  var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
+function voiceBarsHtml(seed,progress){
+  var bars="",h=7;seed=String(seed||"voice");
+  for(var i=0;i<26;i++){
+    h=(h*31+seed.charCodeAt(i%seed.length)+i*17)%97;
+    bars+='<i class="'+(progress>0&&i/26<progress?"on":"")+'" style="height:'+(6+(h%22))+'px"></i>';
+  }
+  return '<span class="voice-bars" aria-hidden="true">'+bars+'</span>';
+}
+function voiceNoteHtml(x){
+  var att=x.attachment||{};
+  var url=safeAttachUrl(att);
+  var dur=Number(att.durationSec)||0;
+  if(!url)return '<div class="voice-note"><span aria-hidden="true">🎤</span><span>Voice note</span>'
+    +'<span class="voice-dur">'+voiceDurationLabel(dur)+'</span></div>';
+  var isCurrent=voicePlayer.id===x.id&&voicePlayer.audio;
+  var playing=isCurrent&&!voicePlayer.audio.paused;
+  var cur=isCurrent?voicePlayer.audio.currentTime:0;
+  var prog=dur>0?Math.min(1,cur/dur):0;
+  return '<div class="voice-note">'
+    +'<button type="button" class="voice-play" data-act="voice-play" data-id="'+esc(x.id)+'" aria-label="'+(playing?"Pause voice note":"Play voice note")+'">'+(playing?"⏸":"▶")+'</button>'
+    +'<span class="voice-wave" id="vp-wave-'+esc(x.id)+'">'+voiceBarsHtml(x.id,prog)+'</span>'
+    +'<span class="voice-dur" id="vp-time-'+esc(x.id)+'">'+voiceDurationLabel(cur>0?cur:dur)+'</span></div>';
+}
+function updateVoicePlayerUI(){
+  if(!voicePlayer.id)return;
+  var id=voicePlayer.id,a=voicePlayer.audio;
+  var playing=!!(a&&!a.paused&&!a.ended);
+  var btn=document.querySelector('[data-act="voice-play"][data-id="'+id+'"]');
+  if(btn){btn.textContent=playing?"⏸":"▶";
+    btn.setAttribute("aria-label",playing?"Pause voice note":"Play voice note");}
+  var dur=voicePlayer.duration||(a&&isFinite(a.duration)?a.duration:0);
+  var cur=a?a.currentTime:0;
+  var wave=document.getElementById("vp-wave-"+id);
+  if(wave){
+    var bars=wave.querySelectorAll("i"),prog=dur>0?cur/dur:0;
+    for(var i=0;i<bars.length;i++)bars[i].classList.toggle("on",prog>0&&i/bars.length<prog);
+  }
+  var time=document.getElementById("vp-time-"+id);
+  if(time)time.textContent=voiceDurationLabel(cur>0?cur:dur);
+}
+function stopVoicePlayer(){
+  var oldId=voicePlayer.id,oldDur=voicePlayer.duration;
+  if(voicePlayer.audio){try{voicePlayer.audio.pause();}catch(e){}}
+  voicePlayer={audio:null,id:"",duration:0};
+  if(oldId){
+    var btn=document.querySelector('[data-act="voice-play"][data-id="'+oldId+'"]');
+    if(btn)btn.textContent="▶";
+    var wave=document.getElementById("vp-wave-"+oldId);
+    if(wave){var bars=wave.querySelectorAll("i");
+      for(var i=0;i<bars.length;i++)bars[i].classList.remove("on");}
+    var time=document.getElementById("vp-time-"+oldId);
+    if(time&&oldDur)time.textContent=voiceDurationLabel(oldDur);
+  }
+}
+function toggleVoicePlay(id,url,dur){
+  if(voicePlayer.id===id&&voicePlayer.audio){
+    if(voicePlayer.audio.paused)
+      voicePlayer.audio.play().catch(function(){toast("Could not play the voice note.",true);});
+    else voicePlayer.audio.pause();
+    setTimeout(updateVoicePlayerUI,30);
+    return;
+  }
+  stopVoicePlayer();
+  if(!url){toast("Could not play the voice note.",true);return;}
+  var a=new Audio(url);a.preload="auto";
+  voicePlayer={audio:a,id:id,duration:Number(dur)||0};
+  a.addEventListener("timeupdate",updateVoicePlayerUI);
+  a.addEventListener("play",updateVoicePlayerUI);
+  a.addEventListener("pause",updateVoicePlayerUI);
+  a.addEventListener("ended",function(){try{a.currentTime=0;}catch(e){}updateVoicePlayerUI();});
+  a.addEventListener("loadedmetadata",function(){
+    if(isFinite(a.duration)&&a.duration>0)voicePlayer.duration=a.duration;
+    updateVoicePlayerUI();
+  });
+  a.play().catch(function(){
+    toast("Could not play the voice note — please tap again.",true);
+    updateVoicePlayerUI();
+  });
+  updateVoicePlayerUI();
+}
+function voiceElapsedSec(){
+  return ui.voice&&ui.voice.state==="recording"
+    ?Math.max(0,(now()-ui.voice.startedAt)/1000):0;
+}
+function stopVoiceTracks(){
+  if(voiceStream){voiceStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});voiceStream=null;}
+}
+function clearVoiceTimer(){if(voiceTimerInt)clearInterval(voiceTimerInt);voiceTimerInt=null;}
+async function startVoiceNote(){
+  var m=me();
+  if(!m||!ui.chatWith||ui.voice)return;
+  if(ui.pendingAttach){
+    toast("Please send or cancel the photo/file first, then record a voice note.",true);return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia
+      ||typeof MediaRecorder==="undefined"){
+    toast("Voice notes cannot be recorded in this browser — please try Chrome or the app.",true);
+    return;
+  }
+  var stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia(
+      {audio:{echoCancellation:true,noiseSuppression:true}});
+  }catch(err){
+    var name=(err&&err.name)||"";
+    if(name==="NotAllowedError"||name==="SecurityError")
+      toast("🎤 Microphone permission was not granted — allow Microphone in your browser/app settings, then you can send voice notes.",true);
+    else if(name==="NotFoundError"||name==="OverconstrainedError")
+      toast("🎤 No microphone was found on this phone — please check your mic and try again.",true);
+    else if(name==="NotReadableError")
+      toast("🎤 The microphone is busy in another app — close that app and try again.",true);
+    else toast("🎤 Could not start the voice note: "+((err&&err.message)||err),true);
+    return;
+  }
+  var candidates=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus","audio/aac"];
+  var mime="";
+  for(var i=0;i<candidates.length;i++){
+    try{if(MediaRecorder.isTypeSupported(candidates[i])){mime=candidates[i];break;}}catch(e){}
+  }
+  try{
+    voiceStream=stream;voiceChunks=[];voiceDiscard=false;
+    voiceRecorder=new MediaRecorder(stream,
+      mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+  }catch(err){
+    stopVoiceTracks();
+    toast("🎤 Could not start the voice note — please try again.",true);
+    return;
+  }
+  var toId=ui.chatWith;
+  voiceRecorder.ondataavailable=function(e){if(e.data&&e.data.size)voiceChunks.push(e.data);};
+  voiceRecorder.onstop=function(){finishVoiceRecording(toId);};
+  ui.voice={state:"recording",toId:toId,startedAt:now()};
+  ui.attachOpen=false;
+  try{voiceRecorder.start(250);}
+  catch(err){
+    ui.voice=null;voiceRecorder=null;stopVoiceTracks();
+    toast("🎤 Could not start the voice note — please try again.",true);
+    return;
+  }
+  stopVoicePlayer();
+  sendTyping("recording",true);
+  render();
+  clearVoiceTimer();
+  voiceTimerInt=setInterval(function(){
+    var sec=voiceElapsedSec();
+    var el=document.getElementById("voice-timer");
+    if(el)el.textContent=voiceDurationLabel(sec);
+    sendTyping("recording");
+    if(sec>=VOICE_MAX_SEC){
+      toast("🎤 2 minutes are up — recording has stopped, you can send it now.");
+      stopVoiceNote();
+    }
+  },250);
+}
+function stopVoiceNote(){
+  if(voiceRecorder&&voiceRecorder.state!=="inactive"){
+    try{voiceRecorder.stop();return;}catch(e){}
+  }
+  clearVoiceTimer();stopVoiceTracks();voiceRecorder=null;
+  ui.voice=null;sendTyping(false);render();
+}
+async function finishVoiceRecording(toId){
+  clearVoiceTimer();stopVoiceTracks();
+  var rec=voiceRecorder;voiceRecorder=null;
+  var started=ui.voice?ui.voice.startedAt:now();
+  var dur=Math.max(0,Math.round((now()-started)/1000));
+  var chunks=voiceChunks;voiceChunks=[];
+  sendTyping(false);
+  if(voiceDiscard){
+    voiceDiscard=false;ui.voice=null;render();
+    if(ui.view==="messages"&&ui.chatWith){
+      var mi=document.getElementById("msg-input");if(mi)mi.focus();
+    }
+    return;
+  }
+  var rawMime=(rec&&rec.mimeType)||(chunks[0]&&chunks[0].type)||"audio/webm";
+  var baseMime=rawMime.split(";")[0].toLowerCase();
+  var blob=new Blob(chunks,{type:baseMime});
+  if(dur<1||blob.size<800){
+    ui.voice=null;render();
+    toast("🎤 That voice note was too short — tap the mic, speak for a bit, then stop.",true);
+    return;
+  }
+  if(blob.size>VOICE_MAX_BYTES){
+    ui.voice=null;render();
+    toast("🎤 That voice note is too large ("+fmtBytes(blob.size)+") — please send a note shorter than 2 minutes.",true);
+    return;
+  }
+  try{
+    var dataUrl=await readFileDataUrl(blob);
+    var comma=dataUrl.indexOf(",");
+    if(comma!==-1)dataUrl="data:"+baseMime+";base64,"+dataUrl.slice(comma+1);
+    var ext=baseMime==="audio/mp4"||baseMime==="audio/x-m4a"?"m4a"
+      :baseMime==="audio/ogg"?"ogg":baseMime==="audio/aac"?"aac":"webm";
+    ui.voice={state:"preview",toId:toId,dataUrl:dataUrl,mime:baseMime,
+      size:blob.size,durationSec:dur,name:"voice-note."+ext};
+  }catch(e){
+    ui.voice=null;
+    toast("🎤 The voice note could not be prepared — please try again.",true);
+  }
+  render();
+}
+function cancelVoiceNote(silent){
+  if(voicePlayer.id==="__preview")stopVoicePlayer();
+  if(ui.voice&&ui.voice.state==="recording"){
+    voiceDiscard=true;clearVoiceTimer();sendTyping(false);
+    if(voiceRecorder&&voiceRecorder.state!=="inactive"){
+      try{voiceRecorder.stop();return;}catch(e){}
+    }
+    stopVoiceTracks();voiceRecorder=null;ui.voice=null;voiceDiscard=false;
+    if(!silent)render();
+    return;
+  }
+  ui.voice=null;sendTyping(false);
+  if(!silent)render();
+}
+function sendVoiceNote(){
+  var m=me(),v=ui.voice;
+  if(!m||!v||v.state!=="preview")return;
+  if(v.toId!==ui.chatWith||!isConnected(m.id,v.toId)){
+    toast("Connect first — messaging opens after acceptance.",true);return;
+  }
+  if(voicePlayer.id==="__preview")stopVoicePlayer();
+  var msg={id:uid("msg"),fromId:m.id,toId:v.toId,
+    text:"🎤 Voice note · "+voiceDurationLabel(v.durationSec),caption:"",type:"voice",
+    attachment:{kind:"voice",name:v.name,size:v.size,mime:v.mime,
+      dataUrl:v.dataUrl,durationSec:v.durationSec},
+    read:false,createdAt:now()};
+  db.messages.push(msg);
+  notify(v.toId,"🎤 "+m.fullName+" sent a voice note.",{kind:"message",refId:m.id});
+  ui.voice=null;ui.sendingAttachId=msg.id;
+  save();render();
+  var mi=document.getElementById("msg-input");if(mi)mi.focus();
+  trackAttachSync(msg.id);
+}
+function voiceBarHtml(){
+  if(!ui.voice)return "";
+  if(ui.voice.state==="recording"){
+    return '<div class="chat-inputbar voice-bar" role="status" aria-label="Recording a voice note">'
+      +'<button type="button" class="round-icon voice-cancel" data-act="voice-cancel" aria-label="Cancel recording">🗑️</button>'
+      +'<span class="rec-dot" aria-hidden="true"></span>'
+      +'<span class="voice-timer" id="voice-timer">'+voiceDurationLabel(voiceElapsedSec())+'</span>'
+      +'<span class="voice-hint">Recording… tap ⏹ when you are done</span>'
+      +'<button type="button" class="send-btn voice-stop" data-act="voice-stop" aria-label="Stop recording">⏹</button></div>';
+  }
+  var v=ui.voice;
+  var isCurrent=voicePlayer.id==="__preview"&&voicePlayer.audio;
+  var playing=isCurrent&&!voicePlayer.audio.paused;
+  var cur=isCurrent?voicePlayer.audio.currentTime:0;
+  var prog=v.durationSec>0?Math.min(1,cur/v.durationSec):0;
+  return '<div class="chat-inputbar voice-bar" aria-label="Voice note preview">'
+    +'<button type="button" class="round-icon voice-cancel" data-act="voice-cancel" aria-label="Delete voice note">🗑️</button>'
+    +'<button type="button" class="voice-play preview" data-act="voice-play" data-id="__preview" aria-label="'+(playing?"Pause voice note":"Play voice note")+'">'+(playing?"⏸":"▶")+'</button>'
+    +'<span class="voice-wave" id="vp-wave-__preview">'+voiceBarsHtml("preview"+v.durationSec,prog)+'</span>'
+    +'<span class="voice-dur" id="vp-time-__preview">'+voiceDurationLabel(cur>0?cur:v.durationSec)+'</span>'
+    +'<button type="button" class="send-btn" data-act="voice-send" aria-label="Send voice note">➤</button></div>';
+}
+
+/* ---------- message delete / unsend (WhatsApp/Instagram style) ----------
+   Long-press (phone) or right-click (laptop) on a bubble opens options.
+   Unsend (own messages): content is stripped from the synced record and
+   both sides see "🚫 This message was deleted"; a broadcast makes
+   it vanish on the other phone instantly, poll/realtime confirms it.
+   Delete-for-me: my id joins message.deletedFor — hidden only for me,
+   persists through sync/reload, other side unaffected. Deletion state
+   only ever grows (mergeMessageDeletionState), so a stale write from
+   the other phone can never resurrect deleted content. */
+function msgHiddenForMe(x,myId){return !!(x&&Array.isArray(x.deletedFor)&&x.deletedFor.indexOf(myId)!==-1);}
+function stripMessageContent(x){x.text="";x.caption="";x.attachment=null;}
+function mergeMessageDeletionState(target,source){
+  if(!target||!source)return target;
+  var set={};
+  (Array.isArray(target.deletedFor)?target.deletedFor:[])
+    .concat(Array.isArray(source.deletedFor)?source.deletedFor:[])
+    .forEach(function(id){if(id)set[id]=true;});
+  var list=Object.keys(set);
+  if(list.length)target.deletedFor=list;else delete target.deletedFor;
+  if(source.deletedForAll&&!target.deletedForAll){
+    target.deletedForAll=true;target.deletedAt=source.deletedAt||now();
+  }
+  if(target.deletedForAll)stripMessageContent(target);
+  return target;
+}
+function messageById(id){return db.messages.find(function(x){return String(x.id)===String(id);})||null;}
+function msgSnippet(x){
+  if(x.deletedForAll)return "🚫 This message was deleted";
+  if(x.type==="image")return "📷 Photo"+(x.caption?" · "+x.caption:"");
+  if(x.type==="file")return "📁 "+((x.attachment&&x.attachment.name)||"File");
+  if(x.type==="voice")return "🎤 Voice note"+(x.attachment&&x.attachment.durationSec?" · "+voiceDurationLabel(x.attachment.durationSec):"");
+  return String(x.text||"");
+}
+function msgCopyText(x){
+  if(!x||x.deletedForAll||x.type==="call")return "";
+  if(x.type==="image"||x.type==="file"||x.type==="voice")return String(x.caption||"");
+  return String(x.text||"");
+}
+var lastMsgSheetId="",lastMsgSheetAt=0;
+function openMsgOptions(id){
+  var m=me();if(!m)return;
+  var x=messageById(id);if(!x)return;
+  if(x.fromId!==m.id&&x.toId!==m.id)return;
+  var t=now();
+  if(lastMsgSheetId===String(id)&&t-lastMsgSheetAt<800&&document.querySelector("#overlay .modal-bg"))return;
+  lastMsgSheetId=String(id);lastMsgSheetAt=t;
+  var mine=x.fromId===m.id;
+  var snippet=msgSnippet(x);
+  if(snippet.length>90)snippet=snippet.slice(0,90)+"…";
+  var opts="";
+  if(msgCopyText(x))
+    opts+='<button type="button" class="msg-opt" data-act="msg-copy" data-id="'+esc(x.id)+'"><span class="mo-ic" aria-hidden="true">📋</span><span>Copy</span></button>';
+  if(mine&&!x.deletedForAll&&x.type!=="call")
+    opts+='<button type="button" class="msg-opt danger" data-act="msg-unsend" data-id="'+esc(x.id)+'"><span class="mo-ic" aria-hidden="true">🚫</span><span>Delete for everyone (Unsend)<span class="mo-sub">It will be removed for both of you</span></span></button>';
+  opts+='<button type="button" class="msg-opt" data-act="msg-delete-me" data-id="'+esc(x.id)+'"><span class="mo-ic" aria-hidden="true">🗑️</span><span>Delete for me<span class="mo-sub">The other person will still see it</span></span></button>';
+  openModal('<h3 class="black" style="font-size:1.2rem">Message options</h3>'
+    +'<p class="dim small" style="margin-top:.4rem">'+esc(snippet)+' · '+fmtTime(x.createdAt)+'</p>'
+    +'<div class="msg-opt-list">'+opts
+    +'<button type="button" class="msg-opt" data-act="close-modal"><span class="mo-ic" aria-hidden="true">✕</span><span>Close</span></button>'
+    +'</div>');
+}
+function copyMessageText(id){
+  var x=messageById(id);var text=msgCopyText(x);
+  closeModal();
+  if(!text)return;
+  function done(){toast("📋 Copied.");}
+  /* Synchronous copy inside the tap handler — works in the app webview
+     and browsers alike, no permission prompt. */
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.setAttribute("readonly","");
+  ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{ta.setSelectionRange(0,text.length);}catch(e){}
+  try{
+    if(document.execCommand("copy"))done();
+    else toast("Could not copy.",true);
+  }catch(e){toast("Could not copy.",true);}
+  ta.remove();
+}
+function deleteMessageForMe(id){
+  var m=me();var x=messageById(id);
+  if(!m||!x)return;
+  if(x.fromId!==m.id&&x.toId!==m.id)return;
+  if(!Array.isArray(x.deletedFor))x.deletedFor=[];
+  if(x.deletedFor.indexOf(m.id)===-1)x.deletedFor.push(m.id);
+  if(voicePlayer.id===x.id)stopVoicePlayer();
+  closeModal();save();render();
+  toast("🗑️ Message deleted for you.");
+}
+function broadcastMsgDelete(peerId,msgId){
+  if(!sb||!authUser||!peerId)return;
+  var payload={fromId:authUser.id,toId:peerId,msgId:msgId,ts:now()};
+  try{
+    if(typingOutChannel&&typingOutReady&&typingOutPeer===peerId){
+      typingOutChannel.send({type:"broadcast",event:"msg-delete",payload:payload});
+      return;
+    }
+  }catch(e){}
+  var ch=null;
+  try{
+    ch=sb.channel("skillswap-user-"+peerId,{config:{broadcast:{self:false}}});
+    ch.subscribe(function(status){
+      if(status==="SUBSCRIBED"){
+        ch.send({type:"broadcast",event:"msg-delete",payload:payload}).catch(function(){});
+        setTimeout(function(){try{sb.removeChannel(ch);}catch(e){}},1200);
+      }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+        try{sb.removeChannel(ch);}catch(e){}
+      }
+    });
+  }catch(e){}
+}
+function onMsgDeleteSignal(payload){
+  if(!authUser||!payload||payload.toId!==authUser.id)return;
+  var x=messageById(payload.msgId);
+  if(!x||x.fromId!==payload.fromId||x.toId!==authUser.id)return;
+  if(x.deletedForAll)return;
+  x.deletedForAll=true;x.deletedAt=payload.ts||now();
+  stripMessageContent(x);
+  if(voicePlayer.id===x.id)stopVoicePlayer();
+  renderPreservingInput();
+}
+function unsendMessage(id){
+  var m=me();var x=messageById(id);
+  if(!m||!x||x.fromId!==m.id||x.deletedForAll)return;
+  x.deletedForAll=true;x.deletedAt=now();
+  stripMessageContent(x);
+  if(voicePlayer.id===x.id)stopVoicePlayer();
+  if(ui.sendingAttachId===x.id)ui.sendingAttachId="";
+  save();render();
+  broadcastMsgDelete(x.toId,x.id);
+  toast("🚫 Message deleted for everyone.");
+}
+
 function viewMessages(){
   var m=me();
   var partners={};
@@ -1673,18 +2297,20 @@ function viewMessages(){
   var chat=ui.chatWith?userById(ui.chatWith):null;
   if(chat&&isBlocked(m.id,chat.id))chat=null;
   var rowsHtml=ids.length?ids.map(function(id){var u=userById(id);
-    var thread=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id);});
+    var thread=db.messages.filter(function(x){return ((x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id))&&!msgHiddenForMe(x,m.id);});
     var last=thread.slice().sort(function(a,b){return a.createdAt-b.createdAt;}).slice(-1)[0];
-    var unread=db.messages.filter(function(x){return x.fromId===id&&x.toId===m.id&&!x.read;}).length;
-    var lastText=last?(last.type==="image"?"📷 "+(last.caption||"Photo")
+    var unread=thread.filter(function(x){return x.fromId===id&&x.toId===m.id&&!x.read&&!x.deletedForAll;}).length;
+    var lastText=last?(last.deletedForAll?"🚫 This message was deleted"
+      :last.type==="voice"?"🎤 Voice note"+(last.attachment&&last.attachment.durationSec?" · "+voiceDurationLabel(last.attachment.durationSec):"")
+      :last.type==="image"?"📷 "+(last.caption||"Photo")
       :last.type==="file"?"📁 "+((last.attachment&&last.attachment.name)||"File")+(last.caption?" · "+last.caption:"")
       :last.text):"";
-    var preview=last?((last.fromId===m.id&&last.type!=="call"?(last.read?"✓✓ ":"✓ "):"")+lastText):"Tap to start chatting 👋";
+    var preview=last?((last.fromId===m.id&&last.type!=="call"&&!last.deletedForAll?(last.read?"✓✓ ":"✓ "):"")+lastText):"Tap to start chatting 👋";
     return '<button class="chat-row'+(chat&&chat.id===id?" active":"")+'" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+'">'
     +avatar(u,52)
     +'<span class="cr-main"><span class="cr-top"><span class="cr-name">'+esc(u.fullName)+'</span>'
     +'<span class="cr-time'+(unread?" unread":"")+'">'+(last?chatTimeLabel(last.createdAt):"")+'</span></span>'
-    +'<span class="cr-last"><span class="cr-preview'+(unread?" unread":"")+'">'+esc(preview)+'</span>'
+    +'<span class="cr-last"><span class="cr-preview'+(unread?" unread":"")+(isTypingPeer(id)?" typing":"")+'" data-chat-preview="'+id+'" data-orig="'+esc(preview)+'">'+esc(isTypingPeer(id)?typingLabel(typingKindOf(id))+"…":preview)+'</span>'
     +(unread?'<span class="badge">'+unread+'</span>':"")+'</span></span></button>';}).join("")
     :(q?'<p class="empty">No chats match “'+esc(ui.chatSearch)+'”.</p>'
       :emptyState("💬","No conversations yet","Connect with a student from Explore or Smart Matches, then message, voice call or video call them here."));
@@ -1693,41 +2319,49 @@ function viewMessages(){
     +'<div class="chat-rows">'+rowsHtml+'</div></div>';
   var chatHtml="";
   if(chat){
-    var msgs=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===chat.id)||(x.fromId===chat.id&&x.toId===m.id);})
+    var msgs=db.messages.filter(function(x){return ((x.fromId===m.id&&x.toId===chat.id)||(x.fromId===chat.id&&x.toId===m.id))&&!msgHiddenForMe(x,m.id);})
       .slice().sort(function(a,b){return a.createdAt-b.createdAt;});
     var bodyHtml="",lastDay="";
     if(!msgs.length)bodyHtml='<p class="dim small" style="text-align:center;margin:auto">No messages yet. Say hello! 👋<br>You can also tap 📞 or 🎥 above to call '+esc(chat.fullName.split(" ")[0])+'.</p>';
     msgs.forEach(function(x){
       var day=dayLabel(x.createdAt);
       if(day!==lastDay){bodyHtml+='<div class="date-sep">'+esc(day)+'</div>';lastDay=day;}
-      if(x.type==="call"){bodyHtml+='<div class="call-log">'+esc(x.text)+' · '+fmtTime(x.createdAt)+'</div>';return;}
       var mine=x.fromId===m.id;
+      if(x.deletedForAll){
+        bodyHtml+='<div class="bubble deleted'+(mine?" me":"")+'" data-msg-id="'+esc(x.id)+'" tabindex="0" aria-label="Deleted message. Long-press for options">🚫 This message was deleted'
+          +'<div class="meta">'+fmtTime(x.createdAt)+'</div></div>';
+        return;
+      }
+      if(x.type==="call"){bodyHtml+='<div class="call-log" data-msg-id="'+esc(x.id)+'" tabindex="0" aria-label="Call log. Long-press for options">'+esc(x.text)+' · '+fmtTime(x.createdAt)+'</div>';return;}
       var mediaHtml=attachBubbleHtml(x);
       var sending=ui.sendingAttachId&&ui.sendingAttachId===x.id;
-      bodyHtml+='<div class="bubble'+(mine?" me":"")+(mediaHtml?" has-media":"")+'">'
+      bodyHtml+='<div class="bubble'+(mine?" me":"")+(mediaHtml?" has-media":"")+'" data-msg-id="'+esc(x.id)+'" tabindex="0" aria-label="Message. Long-press to copy, delete or unsend">'
         +(mediaHtml||esc(x.text))
-        +'<div class="meta">'+(sending?'<span class="sending-note">⏳ Bhej raha hai…</span> · ':"")
+        +'<div class="meta">'+(sending?'<span class="sending-note">⏳ Sending…</span> · ':"")
         +fmtTime(x.createdAt)+(mine&&!sending?' <span class="ticks">'+(x.read?"✓✓":"✓")+'</span>':"")+'</div></div>';
     });
+    bodyHtml+='<div id="typing-slot">'+(isTypingPeer(chat.id)?typingBubbleHtml():"")+'</div>';
     chatHtml='<section class="chat-pane" aria-label="Chat with '+esc(chat.fullName)+'">'
     +'<div class="chat-head"><button class="round-icon chat-back" data-act="chat-back" aria-label="Back to chat list">←</button>'
     +avatar(chat,44)
-    +'<button class="ch-main" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile"><span class="ch-name">'+esc(chat.fullName)+'</span><br><span class="ch-sub">'+onlineText(chat)+'</span></button>'
+    +'<button class="ch-main" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile"><span class="ch-name">'+esc(chat.fullName)+'</span><br><span class="ch-sub" id="chat-presence">'+(isTypingPeer(chat.id)?'<span class="typing-text">'+typingLabel(typingKindOf(chat.id))+typingDotsHtml()+'</span>':onlineText(chat))+'</span></button>'
     +'<button class="round-icon" data-act="call-voice" data-id="'+chat.id+'" aria-label="Voice call '+esc(chat.fullName)+'">📞</button>'
     +'<button class="round-icon" data-act="call-video" data-id="'+chat.id+'" aria-label="Video call '+esc(chat.fullName)+'">🎥</button></div>'
     +'<div class="chatlog chat-body" id="chatlog">'+bodyHtml+'</div>'
-    +(ui.attachOpen&&!ui.pendingAttach&&!ui.attachBusy
-      ?'<div class="attach-sheet" role="menu" aria-label="Photo ya file bhejo">'
+    +(ui.attachOpen&&!ui.pendingAttach&&!ui.attachBusy&&!ui.voice
+      ?'<div class="attach-sheet" role="menu" aria-label="Send a photo or file">'
       +'<button type="button" class="attach-opt" data-act="attach-camera"><span class="ao-ic ao-cam" aria-hidden="true">📷</span>Camera</button>'
       +'<button type="button" class="attach-opt" data-act="attach-photos"><span class="ao-ic ao-photos" aria-hidden="true">🖼️</span>Photos</button>'
       +'<button type="button" class="attach-opt" data-act="attach-files"><span class="ao-ic ao-files" aria-hidden="true">📁</span>Files</button>'
       +'</div>':"")
-    +(ui.attachBusy?'<div class="attach-preview attach-busy" role="status">⏳ Taiyaar ho raha hai…</div>':"")
+    +(ui.attachBusy?'<div class="attach-preview attach-busy" role="status">⏳ Preparing…</div>':"")
     +(ui.pendingAttach?attachPreviewHtml():"")
-    +'<form data-form="send-msg" class="chat-inputbar"><input type="hidden" name="toId" value="'+chat.id+'">'
-    +'<button type="button" class="round-icon plus-btn'+(ui.attachOpen?" open":"")+'" data-act="attach-toggle" aria-label="Photo ya file bhejo" aria-expanded="'+(ui.attachOpen?"true":"false")+'">+</button>'
-    +'<input class="chat-input" id="msg-input" name="text" placeholder="Message…" autocomplete="off" required aria-label="Type a message">'
-    +'<button class="send-btn" type="submit" aria-label="Send message">➤</button></form>'
+    +(ui.voice?voiceBarHtml()
+      :'<form data-form="send-msg" class="chat-inputbar"><input type="hidden" name="toId" value="'+chat.id+'">'
+      +'<button type="button" class="round-icon plus-btn'+(ui.attachOpen?" open":"")+'" data-act="attach-toggle" aria-label="Send a photo or file" aria-expanded="'+(ui.attachOpen?"true":"false")+'">+</button>'
+      +'<textarea class="chat-input" id="msg-input" name="text" rows="1" placeholder="Message…" autocomplete="off" aria-label="Type a message"></textarea>'
+      +'<button type="button" class="send-btn mic-btn" id="voice-mic-btn" data-act="voice-start" aria-label="Record a voice note">🎤</button>'
+      +'<button class="send-btn composer-hidden" id="msg-send-btn" type="submit" aria-label="Send message">➤</button></form>')
     +'<input class="hidden-file" id="attach-camera-input" type="file" accept="image/*" capture="environment" aria-hidden="true" tabindex="-1">'
     +'<input class="hidden-file" id="attach-photos-input" type="file" accept="image/*" aria-hidden="true" tabindex="-1">'
     +'<input class="hidden-file" id="attach-files-input" type="file" accept=".pdf,.doc,.docx,.txt,.md,.zip,.ppt,.pptx,.xls,.xlsx,.csv,.rtf,.odt,image/*" aria-hidden="true" tabindex="-1">'
@@ -1738,7 +2372,7 @@ function viewMessages(){
     +'<p class="small">Pick a chat on the left to message, voice call 📞 or video call 🎥 your learning partner.</p></section>';
   }
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">💬 Messages</h2>'
-  +'<p class="dim small">Chat, voice call and video call open after a connection is accepted. Keep conversations inside Skill Swap for safety.</p></div>'
+  +'<p class="dim small">Chat, voice call and video call open after a connection is accepted. Long-press any message to copy, delete or unsend it. Keep conversations inside Skill Swap for safety.</p></div>'
   +'<div class="msgwrap'+(chat?" has-chat":"")+'">'+listHtml+chatHtml+'</div></div>';
 }
 
@@ -1765,7 +2399,7 @@ function incomingRequestCards(m){
     .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(c){
       cards.push(reqCardHtml(c.kind==="video"?"🎥":"📞",userById(c.fromId),
         c.kind==="video"?"Video call request":"Voice call request",
-        "Request aayi "+fmtTime(c.createdAt)+" — approve karoge tabhi call connect hogi.",
+        "Request received "+fmtTime(c.createdAt)+" — the call will connect only after you approve it.",
         '<button class="btn btn-green btn-sm" data-act="call-accept" data-id="'+c.id+'">✅ Approve call</button>'
         +'<button class="btn btn-red btn-sm" data-act="call-reject" data-id="'+c.id+'">✕ Reject</button>'));
     });
@@ -1794,8 +2428,8 @@ function viewRequests(){
   var outgoing=[];
   (db.calls||[]).filter(function(c){return c.fromId===m.id&&isFreshRinging(c);}).forEach(function(c){
     outgoing.push(reqCardHtml(c.kind==="video"?"🎥":"📞",userById(c.toId),
-      c.kind==="video"?"Video call request bheji":"Voice call request bheji",
-      "Approval ka wait ho raha hai · "+fmtTime(c.createdAt),
+      c.kind==="video"?"Video call request sent":"Voice call request sent",
+      "Waiting for approval · "+fmtTime(c.createdAt),
       '<button class="btn btn-red btn-sm" data-act="call-cancel-req" data-id="'+c.id+'">✕ Cancel request</button>'));
   });
   db.connections.filter(function(c){return c.fromId===m.id&&c.status==="pending";})
@@ -1845,10 +2479,10 @@ function viewRequests(){
   });
   history.sort(function(a,b){return b.ts-a.ts;});
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">📥 Requests</h2>'
-  +'<p class="dim small">Connection, session aur call requests — sab ek hi panel mein. Accept ya Reject yahin se karo.</p></div>'
+  +'<p class="dim small">Connection, session and call requests — all in one panel. Accept or reject them right here.</p></div>'
   +'<div><h3 class="black" style="margin-bottom:.7rem">📥 Requests for you ('+incoming.length+')</h3>'
   +(incoming.length?'<div class="stack" style="gap:.8rem">'+incoming.join("")+'</div>'
-    :emptyState("📥","No pending requests","Jab koi student connection, session ya call request bhejega, woh yahan dikhegi — Accept/Reject ke saath."))+'</div>'
+    :emptyState("📥","No pending requests","When a student sends you a connection, session or call request, it will appear here with Accept/Reject options."))+'</div>'
   +'<div><h3 class="black" style="margin-bottom:.7rem">📤 Requests you sent ('+outgoing.length+')</h3>'
   +(outgoing.length?'<div class="stack" style="gap:.8rem">'+outgoing.join("")+'</div>'
     :'<p class="card dim">You have not sent any pending requests.</p>')+'</div>'
@@ -2065,8 +2699,8 @@ function viewEdit(){
   +field("School name",textInput("school",m.school,"Your school"))
   +field("School board",selectInput("board",[["","Select board"],["CBSE","CBSE"],["ICSE","ICSE"],["State Board","State Board"],["Other","Other"]],m.board))
   +field("Avatar colour",selectInput("avatarColor",COLORS.map(function(c){return [c,c];}),m.avatarColor))+'</div>'
-  +'<p class="noticebox small">🏫 School Directory se apna school chuno to naam + board auto-add hoga aur admin verification ke liye jayega. <button type="button" class="btn btn-g btn-sm" data-act="go" data-view="schools">Open School Directory →</button> '
-  +(m.schoolVerification==="verified"?"✅ Tumhara school verified hai.":m.schoolVerification==="pending"?"⏳ School verification pending hai.":"School abhi unverified hai — verified badge sirf admin approval ke baad milega.")+'</p>'
+  +'<p class="noticebox small">🏫 Pick your school from the School Directory and its name + board will be added automatically and sent for admin verification. <button type="button" class="btn btn-g btn-sm" data-act="go" data-view="schools">Open School Directory →</button> '
+  +(m.schoolVerification==="verified"?"✅ Your school is verified.":m.schoolVerification==="pending"?"⏳ School verification is pending.":"Your school is not verified yet — the verified badge appears only after admin approval.")+'</p>'
   +field("Bio",'<textarea class="input" name="bio" rows="3" placeholder="Tell students about yourself…">'+esc(m.bio||"")+'</textarea>')
   +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'
   +field("Available days",textInput("availableDays",m.availableDays,"e.g. Sat,Sun"))
@@ -2514,7 +3148,12 @@ async function doLogout(allDevices){
   ui.view="landing";ui.drawer=false;ui.chatWith=null;render();
   toast(allDevices?"Logged out from all devices. Please log in again.":"Logged out. See you soon! 👋");
 }
-function go(view){ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
+function go(view){
+  if(view!=="messages"){
+    try{sendTyping(false);}catch(e){}
+    if(ui.voice&&ui.voice.state==="recording")cancelVoiceNote(true);
+  }
+  ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
 
 /* ---------- render router ---------- */
 var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","requests","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
@@ -2563,6 +3202,13 @@ function render(){
   }
   $("#app").innerHTML=html;
   syncBodyScroll();
+  try{
+    if(ui.view==="messages"&&ui.chatWith&&authUser)ensureTypingChannel(ui.chatWith);
+    else if(typingChannelPeer&&ui.view!=="messages")closeTypingChannels();
+  }catch(e){}
+  var composerEl=document.getElementById("msg-input");
+  if(composerEl)updateComposer(composerEl);
+  try{updateVoicePlayerUI();}catch(e){}
   var log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;
   updateOffline();
 }
@@ -2741,6 +3387,8 @@ function startPersonalChannel(){
   try{
     personalChannel=sb.channel("skillswap-user-"+authUser.id,{config:{broadcast:{self:false}}})
       .on("broadcast",{event:"call-signal"},function(msg){onPersonalSignal(msg.payload||{});})
+      .on("broadcast",{event:"typing"},function(msg){onTypingSignal(msg.payload||{});})
+      .on("broadcast",{event:"msg-delete"},function(msg){onMsgDeleteSignal(msg.payload||{});})
       .subscribe();
   }catch(e){personalChannel=null;}
 }
@@ -2797,7 +3445,7 @@ async function onPersonalSignal(payload){
     logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" rejected");
     finishCall({status:"rejected",toastMsg:payload.reason==="busy"
       ?"📞 "+peerName+" is busy on another call."
-      :"📞 "+peerName+" ne call request reject kar di."});
+      :"📞 "+peerName+" rejected the call request."});
   }else if(payload.type==="cancelled"||payload.type==="missed"){
     finishCall({toastMsg:"📞 "+peerName+" cancelled the "+callKindLabel(callState.kind)+"."});
   }else if(payload.type==="failed"){
@@ -2841,7 +3489,7 @@ function syncCallStateFromDb(){
     beginCallerConnect();
   }else if(callState.phase==="ringing-out"&&rec.status==="rejected"){
     logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" rejected");
-    finishCall({toastMsg:"📞 Call request reject kar di gayi."});
+    finishCall({toastMsg:"📞 The call request was rejected."});
   }else if(callState.phase==="ringing-in"&&(rec.status==="cancelled"||rec.status==="missed")){
     finishCall({toastMsg:"📞 The caller cancelled the "+callKindLabel(callState.kind)+"."});
   }else if(callState.phase==="active"&&rec.status==="ended"){
@@ -2968,11 +3616,11 @@ async function startCall(peerId,kind){
     phase:"ringing-out",pc:null,localStream:null,remoteStream:null,channel:null,muted:false,
     camOff:false,speakerOn:false,connectedAt:0,timerInt:null,pendingIce:[],remoteDesc:false,
     logged:false,finished:false,recordSaved:false,ringTimeout:null,mediaStarted:false};
-  showCallUI();setCallStatus("Call request bhej rahe hain…");
+  showCallUI();setCallStatus("Sending call request…");
   var rec={id:callState.callId,fromId:m.id,toId:peerId,kind:kind,status:"ringing",
     createdAt:now(),startedAt:null,endedAt:null,durationSec:0};
   db.calls.push(rec);callState.recordSaved=true;
-  notify(peerId,(kind==="video"?"🎥 ":"📞 ")+m.fullName+" ne "+callKindLabel(kind)+" request bheji hai — approve karoge tabhi call connect hogi.",{kind:"call",refId:rec.id});
+  notify(peerId,(kind==="video"?"🎥 ":"📞 ")+m.fullName+" sent you a "+callKindLabel(kind)+" request — the call will connect only after you approve it.",{kind:"call",refId:rec.id});
   save();
   var synced=await waitForRowSync("calls:"+rec.id,8000);
   if(!callState||callState.finished)return;
@@ -2995,7 +3643,7 @@ async function startCall(peerId,kind){
       notify(callState.peerId,"📞 Missed "+callKindLabel(callState.kind)+" from "+m.fullName+".",{kind:"call",refId:callState.callId});
       sendPersonalSignal(callState.peerId,{type:"missed",callId:callState.callId});
       logCallMessage((callState.kind==="video"?"🎥":"📞")+" Missed "+callKindLabel(callState.kind)+" (no approval)");
-      finishCall({status:"missed",toastMsg:"📞 "+(p?p.fullName.split(" ")[0]:"Your partner")+" ne 60 second mein approve nahi kiya. Unhe missed-call alert mil jayega."});
+      finishCall({status:"missed",toastMsg:"📞 "+(p?p.fullName.split(" ")[0]:"Your partner")+" did not approve within 60 seconds. They will get a missed-call alert."});
     }
   },60000);
 }
@@ -3009,7 +3657,7 @@ async function beginCallerConnect(){
   stopRingtone();
   if(callState.ringTimeout){clearTimeout(callState.ringTimeout);callState.ringTimeout=null;}
   callState.phase="connecting";showCallUI();
-  setCallStatus("✅ Approve ho gaya! Connecting… "+(callState.kind==="video"?"camera & mic":"mic")+" allow karo");
+  setCallStatus("✅ Approved! Connecting… please allow "+(callState.kind==="video"?"camera & mic":"mic"));
   try{
     callState.localStream=await getCallMedia(callState.kind);
   }catch(err){
@@ -3242,8 +3890,8 @@ function showCallUI(){
   if(!callState)return;
   var cs=callState;var peer=userById(cs.peerId);
   var statusText={
-    "ringing-in":"📞 "+callKindLabel(cs.kind)+" request aayi hai",
-    "ringing-out":"Request bheji gayi — "+cs.peerName.split(" ")[0]+" ke approval ka wait karo…",
+    "ringing-in":"📞 Incoming "+callKindLabel(cs.kind)+" request",
+    "ringing-out":"Request sent — waiting for "+cs.peerName.split(" ")[0]+" to approve…",
     "connecting":"Connecting…",
     "active":""
   }[cs.phase]||"";
@@ -3258,8 +3906,8 @@ function showCallUI(){
       ?'<p class="call-status"><span id="call-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.kind==="video"?"🎥 Video call":"📞 Voice call")+'</p>'
       :'<p class="call-status" id="call-status">'+esc(statusText)+'</p>')
   +'<p class="call-status" id="call-peer-state" style="display:none"></p>'
-  +(cs.phase==="ringing-in"?'<p class="call-status" style="font-size:.85rem">Approve karoge tabhi call connect hogi. Approve karne par '+(cs.kind==="video"?"camera + mic":"mic")+' permission manga jayega.</p>':"")
-  +(cs.phase==="ringing-out"?'<p class="call-status" style="font-size:.85rem">Approval milte hi call connect hogi — tab tak tumhara '+(cs.kind==="video"?"camera/mic":"mic")+' band hai.</p>':"")
+  +(cs.phase==="ringing-in"?'<p class="call-status" style="font-size:.85rem">The call will connect only after you approve it. When you approve, '+(cs.kind==="video"?"camera + mic":"mic")+' permission will be requested.</p>':"")
+  +(cs.phase==="ringing-out"?'<p class="call-status" style="font-size:.85rem">The call will connect as soon as it is approved — until then your '+(cs.kind==="video"?"camera/mic":"mic")+' stays off.</p>':"")
   +'</div>'
   +'<div class="call-controls" id="call-controls">'+callControlsHtml()+'</div>'
   +'</div>';
@@ -3312,10 +3960,11 @@ document.addEventListener("click",function(e){
     case "connect":sendConnection(m,id);break;
     case "open-chat":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
+      if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);}
       ui.chatWith=id;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
       db.messages.forEach(function(x){if(x.fromId===id&&x.toId===m.id)x.read=true;});
       save();go("messages");break;}
-    case "chat-back":ui.chatWith=null;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";render();break;
+    case "chat-back":sendTyping(false);cancelVoiceNote(true);ui.chatWith=null;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";render();break;
     case "attach-toggle":
       ui.attachOpen=!ui.attachOpen;
       render();break;
@@ -3326,18 +3975,44 @@ document.addEventListener("click",function(e){
       break;}
     case "attach-cancel":
       ui.pendingAttach=null;ui.attachCaption="";render();
-      {var mi3=$("#msg-input");if(mi3)mi3.focus();}
+      {var mi3=$("#msg-input");if(mi3){mi3.focus();updateComposer(mi3);}}
       break;
+    case "msg-copy":copyMessageText(id);break;
+    case "msg-delete-me":deleteMessageForMe(id);break;
+    case "msg-unsend":{
+      var um=messageById(id);
+      if(um&&um.fromId===m.id&&!um.deletedForAll)
+        askBox("Delete for everyone?",
+          "This message will be removed for both of you and replaced with \u201cThis message was deleted\u201d. This cannot be undone.",
+          "🚫 Unsend",function(){unsendMessage(id);});
+      break;}
+    case "voice-start":startVoiceNote();break;
+    case "voice-stop":stopVoiceNote();break;
+    case "voice-cancel":
+      cancelVoiceNote(false);
+      {var mi4=$("#msg-input");if(mi4)mi4.focus();}
+      break;
+    case "voice-send":sendVoiceNote();break;
+    case "voice-play":{
+      if(id==="__preview"){
+        if(ui.voice&&ui.voice.state==="preview")
+          toggleVoicePlay(id,ui.voice.dataUrl,ui.voice.durationSec);
+      }else{
+        var vm=db.messages.find(function(x){return x.id===id;});
+        if(vm&&!vm.deletedForAll)toggleVoicePlay(id,safeAttachUrl(vm.attachment),
+          vm.attachment?vm.attachment.durationSec:0);
+      }
+      break;}
     case "view-image":{
       var imgMsg=db.messages.find(function(x){return x.id===id;});
-      var imgUrl=imgMsg?safeAttachUrl(imgMsg.attachment):"";
+      var imgUrl=(imgMsg&&!imgMsg.deletedForAll)?safeAttachUrl(imgMsg.attachment):"";
       if(imgMsg&&imgUrl){
         openModal('<img class="viewer-img" src="'+imgUrl+'" alt="'+esc(imgMsg.caption||"Photo")+'">'
           +(imgMsg.caption?'<p style="margin-top:.8rem">'+esc(imgMsg.caption)+'</p>':"")
           +'<p class="dim small" style="margin-top:.4rem">'+fmtTime(imgMsg.createdAt)+' · '+fmtBytes(imgMsg.attachment.size)+'</p>'
           +'<div class="row" style="justify-content:flex-end;margin-top:1rem">'
           +'<a class="btn btn-o" href="'+imgUrl+'" download="'+esc(imgMsg.attachment.name||"photo.jpg")+'">⬇️ Download</a>'
-          +'<button class="btn btn-p" data-act="close-modal">Band karo</button></div>');
+          +'<button class="btn btn-p" data-act="close-modal">Close</button></div>');
       }
       break;}
     case "call-voice":startCall(id,"voice");break;
@@ -3614,11 +4289,14 @@ document.addEventListener("submit",async function(e){
       if(err)toast(err,true);break;}
     case "send-msg":{
       var toId=f.toId;var target=userById(toId);
+      var text=String(f.text||"").trim();
+      if(!text)break;
       if(!isConnected(m.id,toId)){toast("Connect first — messaging opens after acceptance.",true);break;}
-      db.messages.push({id:uid("msg"),fromId:m.id,toId:toId,text:f.text,read:false,createdAt:now()});
+      sendTyping(false);
+      db.messages.push({id:uid("msg"),fromId:m.id,toId:toId,text:text,read:false,createdAt:now()});
       if(target)notify(toId,"💬 New message from "+m.fullName+".",{kind:"message",refId:m.id});
       save();render();
-      {var mi2=$("#msg-input");if(mi2)mi2.focus();}
+      {var mi2=$("#msg-input");if(mi2){mi2.focus();updateComposer(mi2);}}
       break;}
     case "send-attach":
       sendPendingAttach(f.caption||"");
@@ -3743,6 +4421,58 @@ function closeAttachSheet(){
   var plus=document.querySelector(".plus-btn");
   if(plus){plus.classList.remove("open");plus.setAttribute("aria-expanded","false");}
 }
+/* Long-press (phone) / right-click (laptop) on a message bubble opens
+   copy / delete / unsend options. A short tap still plays voice notes,
+   opens photos and downloads files exactly as before. */
+var msgPressTimer=null,msgPressStart=null,suppressMsgClickUntil=0;
+function msgBubbleFromEvent(e){
+  return (e.target&&e.target.closest)?e.target.closest(".chat-body [data-msg-id]"):null;
+}
+function cancelMsgPress(){
+  if(msgPressTimer){clearTimeout(msgPressTimer);msgPressTimer=null;}
+  msgPressStart=null;
+}
+document.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  var b=msgBubbleFromEvent(e);if(!b)return;
+  cancelMsgPress();
+  var mid=b.getAttribute("data-msg-id");
+  msgPressStart={x:e.clientX,y:e.clientY};
+  msgPressTimer=setTimeout(function(){
+    msgPressTimer=null;msgPressStart=null;
+    suppressMsgClickUntil=now()+800;
+    if(navigator.vibrate){try{navigator.vibrate(15);}catch(err){}}
+    openMsgOptions(mid);
+  },520);
+});
+document.addEventListener("pointermove",function(e){
+  if(!msgPressStart)return;
+  var dx=e.clientX-msgPressStart.x,dy=e.clientY-msgPressStart.y;
+  if(dx*dx+dy*dy>144)cancelMsgPress();
+});
+document.addEventListener("pointerup",cancelMsgPress);
+document.addEventListener("pointercancel",cancelMsgPress);
+document.addEventListener("contextmenu",function(e){
+  var b=msgBubbleFromEvent(e);if(!b)return;
+  e.preventDefault();
+  cancelMsgPress();
+  suppressMsgClickUntil=now()+800;
+  openMsgOptions(b.getAttribute("data-msg-id"));
+});
+document.addEventListener("click",function(e){
+  /* Swallow the click that follows a long-press so the photo viewer /
+     voice player / file download does not also fire. */
+  if(now()<suppressMsgClickUntil&&msgBubbleFromEvent(e)){
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
+document.addEventListener("keydown",function(e){
+  var b=msgBubbleFromEvent(e);if(!b)return;
+  if(e.key==="ContextMenu"||((e.key==="Enter"||e.key===" ")&&e.target===b)){
+    e.preventDefault();
+    openMsgOptions(b.getAttribute("data-msg-id"));
+  }
+});
 document.addEventListener("change",function(e){
   if(!e.target)return;
   if(e.target.id==="attach-camera-input")handleAttachPick("camera",e.target);
@@ -3755,12 +4485,39 @@ document.addEventListener("input",function(e){
     renderPreservingInput();
   }
   if(e.target&&e.target.id==="attach-caption")ui.attachCaption=e.target.value;
-  /* Typing closes the attachment panel so it never covers the text. */
-  if(e.target&&e.target.id==="msg-input"){closeAttachSheet();}
+  /* Typing closes the attachment panel so it never covers the text.
+     The box grows upward as text wraps; the peer sees "typing…". */
+  if(e.target&&e.target.id==="msg-input"){
+    closeAttachSheet();
+    updateComposer(e.target);
+    if(e.target.value.trim())sendTyping("typing");
+    else sendTyping(false);
+  }
+});
+document.addEventListener("focusout",function(e){
+  if(e.target&&e.target.id==="msg-input")sendTyping(false);
+});
+document.addEventListener("keydown",function(e){
+  /* Desktop: Enter = send, Shift+Enter = new line. On phones Enter
+     keeps a new line; sending happens with the send button. */
+  if(e.target&&e.target.id==="msg-input"&&e.key==="Enter"&&!e.shiftKey
+      &&window.innerWidth>860){
+    e.preventDefault();
+    var form=e.target.closest?e.target.closest("[data-form]"):null;
+    if(form&&e.target.value.trim()){
+      if(form.requestSubmit)form.requestSubmit();
+      else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+    }
+  }
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&!(ui.voice&&ui.voice.state==="recording"))sendTyping(false);
 });
 document.addEventListener("focusin",function(e){
   if(e.target&&e.target.id==="msg-input"){
     closeAttachSheet();
+    updateComposer(e.target);
+    if(e.target.value.trim())sendTyping("typing",true);
     setTimeout(syncVisualViewport,60);
     setTimeout(syncVisualViewport,350);
   }
@@ -3815,8 +4572,8 @@ function installTopBtnHtml(){
 function installBannerHtml(){
   if(!canShowInstall())return "";
   return '<div class="install-banner"><span class="logo-mark" aria-hidden="true">📱</span>'
-    +'<div class="ib-text"><p class="black" style="font-size:1.05rem">Skill Swap app install karo</p>'
-    +'<p class="dim small">Home screen par icon aa jayega aur app full-screen khulega — ek tap mein, bina browser bar ke.</p></div>'
+    +'<div class="ib-text"><p class="black" style="font-size:1.05rem">Install the Skill Swap app</p>'
+    +'<p class="dim small">An icon will appear on your home screen and the app will open full-screen — in one tap, without the browser bar.</p></div>'
     +installBtnHtml("install-big")+'</div>';
 }
 function installNavHtml(){
@@ -3826,45 +4583,45 @@ function installNavHtml(){
 function installSettingsCardHtml(){
   return '<div class="card"><div class="row" style="align-items:center"><span style="font-size:1.4rem" aria-hidden="true">📱</span><div style="flex:1;min-width:200px">'
     +'<h3 class="black" style="font-size:1rem">Android App</h3>'
-    +'<p class="dim small">Skill Swap ka asli Android app (APK) download karke install karo.</p></div>'
-    +'<a class="btn btn-o btn-sm" href="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk" download>📱 Android App download karo</a></div></div>';
+    +'<p class="dim small">Download and install the official Skill Swap Android app (APK).</p></div>'
+    +'<a class="btn btn-o btn-sm" href="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk" download>📱 Download Android App</a></div></div>';
   /* legacy install card below is unreachable */
   if(isStandaloneApp()||appJustInstalled){
     return '<div class="card"><div class="row"><span style="font-size:1.8rem" aria-hidden="true">✅</span><div style="flex:1;min-width:220px">'
-      +'<h3 class="black">Skill Swap app installed hai</h3>'
-      +'<p class="dim small">Tum Skill Swap ko app se khol rahe ho — full-screen mode on hai, browser bar nahi dikhega. Website update hote hi app bhi apne aap update ho jayega.</p></div></div></div>';
+      +'<h3 class="black">Skill Swap app is installed</h3>'
+      +'<p class="dim small">You are opening Skill Swap from the app — full-screen mode is on and the browser bar is hidden. When the website updates, the app updates automatically too.</p></div></div></div>';
   }
   return '<div class="card solid"><div class="row"><span class="logo-mark" aria-hidden="true">📱</span><div style="flex:1;min-width:220px">'
-    +'<h3 class="black">Skill Swap ko app banao</h3>'
-    +'<p class="dim small">Phone ki home screen par Skill Swap ka icon aa jayega aur app full-screen khulega — login, chat aur video call sab waisa hi chalega. Doston ko link bhejo, wo bhi ek tap mein install kar lenge.</p></div>'
+    +'<h3 class="black">Turn Skill Swap into an app</h3>'
+    +'<p class="dim small">A Skill Swap icon will appear on your home screen and the app will open full-screen — login, chat and video calls all work the same. Send the link to friends and they can install it in one tap too.</p></div>'
     +installBtnHtml()+'</div></div>';
 }
 function showInstallHelp(){
-  openModal('<h3 class="black" style="font-size:1.3rem">📱 Skill Swap app install karo</h3>'
-  +'<p class="dim small" style="margin-top:.5rem">Install karne se home screen par Skill Swap ka icon aa jayega aur app full-screen khulega, bina browser bar ke.</p>'
+  openModal('<h3 class="black" style="font-size:1.3rem">📱 Install the Skill Swap app</h3>'
+  +'<p class="dim small" style="margin-top:.5rem">Installing adds a Skill Swap icon to your home screen and opens the app full-screen, without the browser bar.</p>'
   +'<h4 class="black" style="margin-top:1.1rem">🤖 Android (Chrome)</h4>'
-  +'<ol class="install-steps small"><li>Upar right corner mein <b>⋮</b> (teen dot) menu dabao.</li>'
-  +'<li><b>“Install app”</b> ya <b>“Add to Home screen”</b> chuno.</li>'
-  +'<li><b>Install</b> dabao — ho gaya! 🎉</li></ol>'
+  +'<ol class="install-steps small"><li>Tap the <b>⋮</b> (three-dot) menu in the top-right corner.</li>'
+  +'<li>Choose <b>“Install app”</b> or <b>“Add to Home screen”</b>.</li>'
+  +'<li>Tap <b>Install</b> — done! 🎉</li></ol>'
   +'<h4 class="black" style="margin-top:1.1rem">🍎 iPhone (Safari)</h4>'
-  +'<ol class="install-steps small"><li>Neeche <b>Share</b> button (⬆️ wala) dabao.</li>'
-  +'<li>Neeche scroll karke <b>“Add to Home Screen”</b> chuno.</li>'
-  +'<li>Upar right mein <b>Add</b> dabao — ho gaya! 🎉</li></ol>'
-  +'<p class="dim small" style="margin-top:1rem">Agar “Install app” option na dikhe, to pehle page ko ek baar refresh karke phir try karo. App install karne ke liye internet chahiye, uske baad login aur chat pehle jaise hi chalenge.</p>'
-  +'<div class="row" style="justify-content:flex-end;margin-top:1.2rem"><button class="btn btn-p" data-act="close-modal">Samajh gaya 👍</button></div>');
+  +'<ol class="install-steps small"><li>Tap the <b>Share</b> button (⬆️) at the bottom.</li>'
+  +'<li>Scroll down and choose <b>“Add to Home Screen”</b>.</li>'
+  +'<li>Tap <b>Add</b> at the top-right — done! 🎉</li></ol>'
+  +'<p class="dim small" style="margin-top:1rem">If you do not see the “Install app” option, refresh the page once and try again. You need internet to install the app; after that, login and chat work just as before.</p>'
+  +'<div class="row" style="justify-content:flex-end;margin-top:1.2rem"><button class="btn btn-p" data-act="close-modal">Got it 👍</button></div>');
 }
 async function promptInstallApp(){
-  if(isStandaloneApp()){toast("✅ Skill Swap app pehle se installed hai.");return;}
+  if(isStandaloneApp()){toast("✅ The Skill Swap app is already installed.");return;}
   if(deferredInstallPrompt){
     var promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
     try{
       var showNativeInstall=promptEvent.prompt.bind(promptEvent);showNativeInstall();
       var choice=await promptEvent.userChoice;
       if(choice&&choice.outcome==="accepted"){
-        appJustInstalled=true;toast("🎉 Skill Swap app install ho raha hai — home screen par icon dekho!");
+        appJustInstalled=true;toast("🎉 The Skill Swap app is installing — look for the icon on your home screen!");
         try{renderPreservingInput();}catch(e){render();}
       }else{
-        toast("Koi baat nahi — jab man kare, 📱 Install App phir daba lena.");
+        toast("No problem — tap 📱 Install App again whenever you like.");
       }
     }catch(e){showInstallHelp();}
     return;
@@ -3878,7 +4635,7 @@ try{
   });
   window.addEventListener("appinstalled",function(){
     appJustInstalled=true;deferredInstallPrompt=null;
-    toast("🎉 Skill Swap app install ho gaya!");
+    toast("🎉 The Skill Swap app is installed!");
     try{renderPreservingInput();}catch(err){}
   });
 }catch(e){}
