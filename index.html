@@ -605,8 +605,9 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .cam-shutter:disabled{opacity:.5}
 .cam-labels{position:relative;z-index:2;display:flex;justify-content:center;gap:2.3rem;padding-bottom:calc(.95rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));margin-top:-.6rem;font-size:.72rem;font-weight:700;color:#e2e8f0;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 
-/* AI Assistant on the side: floating round button (right, above the dock)
-   + slide-in right panel. Hidden inside an open chat so it can never
+/* AI Assistant: floating round button (right, above the dock) opens a
+   proper full chat screen (viewAiChat), like the Messages chat — no
+   side panel. The button hides inside an open chat so it can never
    cover the typing box, plus sheet or voice controls. */
 .ai-fab{
   position:fixed;right:.9rem;
@@ -621,24 +622,23 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .ai-fab:active{transform:scale(.92)}
 @media(min-width:1024px){.ai-fab{right:1.5rem;bottom:1.5rem}}
 body.chat-open .ai-fab{display:none!important}
-.ai-backdrop{position:fixed;inset:0;z-index:94;background:rgba(4,7,16,.58);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .2s ease both}
-.ai-panel{
-  position:fixed;top:0;right:0;bottom:0;z-index:95;width:min(430px,93vw);
-  background:var(--glass-solid);color:var(--text);
-  border-left:1px solid var(--glass-border);
-  box-shadow:-26px 0 56px -18px rgba(0,0,0,.65);
-  display:flex;flex-direction:column;animation:aiSlideIn .28s cubic-bezier(.2,.9,.3,1) both;
-}
-@keyframes aiSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.ai-panel{animation:none}}
-.ai-panel-head{
-  display:flex;align-items:center;gap:.6rem;
-  padding:calc(.95rem + env(safe-area-inset-top,0px)) 1.05rem .85rem;
-  border-bottom:1px solid var(--border);
-  background:linear-gradient(135deg,var(--accent-soft),transparent 70%);
-}
-.ai-panel-body{flex:1;overflow-y:auto;padding:1.05rem 1.05rem calc(1.25rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-@media print{.ai-fab,.ai-panel,.ai-backdrop,.cam-overlay{display:none!important}}
+.ai-pane{max-width:860px;margin:0 auto;width:100%}
+.ai-avatar{width:44px;height:44px;background:var(--grad);font-size:1.25rem}
+.ai-avatar.sm{width:32px;height:32px;font-size:.95rem;align-self:flex-end;margin-bottom:2px;box-shadow:none}
+.ai-head .ch-main{cursor:default}
+.ai-sub{color:var(--green);font-weight:700}
+.ai-body{gap:.55rem}
+.ai-row{display:flex;gap:.5rem;align-items:flex-end}
+.ai-row.me{justify-content:flex-end}
+.ai-row .bubble{max-width:min(82%,600px);font-size:.95rem;line-height:1.55}
+.ai-empty{margin:auto;text-align:center;max-width:27rem;display:flex;flex-direction:column;align-items:center;gap:.55rem;color:var(--dim);padding:1.5rem .5rem}
+.ai-empty .ai-avatar{width:72px;height:72px;font-size:2.1rem}
+.ai-chips{display:flex;flex-wrap:wrap;gap:.5rem;padding:.65rem .75rem .15rem;background:var(--glass-solid);flex:none}
+.ai-chip{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:.5rem .85rem;font-weight:700;font-size:.85rem;min-height:40px}
+.ai-chip:hover{border-color:var(--accent-500);color:var(--accent-500)}
+.ai-chip:active{transform:scale(.96)}
+.ai-inputbar .send-btn:disabled{opacity:.45;box-shadow:none}
+@media print{.ai-fab,.cam-overlay{display:none!important}}
 
 /* Open chat on phone = truly full-screen (WhatsApp-style): the floating
    dock and the main topbar hide, so nothing can cover the chat header
@@ -649,11 +649,14 @@ body.chat-open .ai-fab{display:none!important}
   .msg-list{max-height:none;min-height:0}
   .msgwrap.has-chat .msg-list{display:none}
   .chat-placeholder{display:none}
-  body.chat-open .bottomnav,body.chat-open .topbar{display:none!important}
-  .chat-pane{position:fixed;left:0;right:0;top:var(--vv-top,0px);bottom:auto;z-index:90;height:var(--vvh,100dvh);min-height:0;border-radius:0;border:0}
+  body.chat-open .bottomnav,body.chat-open .topbar,
+  body.ai-open .bottomnav,body.ai-open .topbar{display:none!important}
+  .chat-pane,.ai-pane{position:fixed;left:0;right:0;top:var(--vv-top,0px);bottom:auto;z-index:90;height:var(--vvh,100dvh);min-height:0;border-radius:0;border:0;max-width:none;margin:0}
   .chat-head{flex:none;padding-top:calc(.6rem + env(safe-area-inset-top,0px))}
   .chat-back{display:inline-flex}
   .chat-body{flex:1;min-height:0}
+  .ai-chips{padding:.55rem .65rem .1rem;gap:.42rem}
+  .ai-chip{font-size:.8rem;padding:.44rem .72rem;min-height:38px}
   .attach-sheet,.attach-preview{flex:none}
   .attach-preview .ap-img{max-height:30dvh}
   .chat-inputbar{flex:none;padding-bottom:calc(.65rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -811,7 +814,8 @@ var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settin
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
   pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
   askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"",
-  attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"", voice:null, aiOpen:false };
+  attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"", voice:null, aiReturn:"dashboard",
+  aiChat:[], aiPending:0, aiDraft:"" };
 var COLLECTIONS = ["users","skills","wanted","connections","messages","calls","sessions","posts","schools","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"];
 var sb = null;
 var authUser = null;
@@ -869,8 +873,8 @@ function syncBodyScroll(){
   var lock=false;
   try{
     lock=(ui.view==="messages"&&!!ui.chatWith&&window.innerWidth<=860)
+      ||(ui.view==="ai"&&window.innerWidth<=860)
       ||(!!ui.drawer&&window.innerWidth<1024)
-      ||!!ui.aiOpen
       ||!!document.querySelector("#overlay .modal-bg")
       ||!!document.querySelector("#camera-host .cam-overlay")
       ||!!document.querySelector("#call-host .call-overlay");
@@ -880,7 +884,9 @@ function syncBodyScroll(){
   /* Phone chat open: hide dock + topbar (CSS body.chat-open) so the chat
      header and typing box are never covered. */
   try{document.body.classList.toggle("chat-open",
-    ui.view==="messages"&&!!ui.chatWith&&window.innerWidth<=860);}catch(e){}
+    ui.view==="messages"&&!!ui.chatWith&&window.innerWidth<=860);
+    document.body.classList.toggle("ai-open",
+    ui.view==="ai"&&window.innerWidth<=860);}catch(e){}
 }
 function openModal(html){$("#overlay").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';syncBodyScroll();}
 function closeModal(){$("#overlay").innerHTML="";ui.askFn=null;syncBodyScroll();}
@@ -1215,6 +1221,8 @@ function renderPreservingInput(){
   }
   var composer=document.getElementById("msg-input");
   if(composer)updateComposer(composer);
+  var aiComposer=document.getElementById("ai-q");
+  if(aiComposer)updateAiComposer(aiComposer);
 }
 async function loadRemoteData(){
   remoteLoading=true;
@@ -1699,7 +1707,7 @@ function viewProfileSetup(){
 }
 
 /* ---------- app shell ---------- */
-var NAV=[["dashboard","Dashboard","🏠"],["explore","Explore Students","🔍"],["matches","Smart Matches","✨"],["messages","Messages","💬"],["requests","Requests","📥"],
+var NAV=[["dashboard","Dashboard","🏠"],["explore","Explore Students","🔍"],["matches","Smart Matches","✨"],["messages","Messages","💬"],["ai","AI Assistant","🤖"],["requests","Requests","📥"],
 ["sessions","Sessions","📅"],["paid","Paid Learning","💳"],["feed","Community Feed","🌍"],["profile","My Profile","👤"],
 ["notifications","Alerts","🔔"],["schools","School Directory","🏫"],["saved","Saved Profiles","🔖"],["leaderboard","Leaderboard","🏆"],
 ["certificates","Certificates","🎓"],["achievements","Achievements","🎖️"],["progress","Skill Progress","📈"],
@@ -1716,7 +1724,7 @@ function navItems(m){
   var items=NAV.slice();if(m.isAdmin)items.push(["admin","Admin Panel","🛡️"]);
   return items.map(function(n){return '<button class="navitem'+(ui.view===n[0]?" active":"")+'" data-act="go" data-view="'+n[0]+'"><span class="nic" aria-hidden="true">'+n[2]+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("");
 }
-var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",requests:"Requests",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",achievements:"Student Achievements",progress:"Skill Progress Tracker",favourites:"Favourites & Wishlist",ai:"AI Learning Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
+var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",requests:"Requests",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",achievements:"Student Achievements",progress:"Skill Progress Tracker",favourites:"Favourites & Wishlist",ai:"AI Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
 function shell(inner){
   var m=me();var s=db.settings;
   var bottom=[["dashboard","Home","🏠"],["explore","Explore","🔍"],["matches","Matches","✨"],["messages","Messages","💬"],["requests","Requests","📥"],["sessions","Sessions","📅"],["profile","Profile","👤"],["settings","Settings","⚙️"]];
@@ -1738,7 +1746,7 @@ function shell(inner){
   +'<nav class="bottomnav dock" aria-label="Main navigation dock">'
   +bottom.map(function(n){return '<button class="'+(dockActive===n[0]?"active":"")+'" data-act="go" data-view="'+n[0]+'" aria-label="'+n[1]+'"'+(dockActive===n[0]?' aria-current="page"':"")+'><span class="ic" aria-hidden="true">'+n[2]+'</span><span class="lb">'+n[1]+'</span>'+navBadge(n[0],m)+'</button>';}).join("")
   +'</nav>'
-  +aiSideHtml()
+  +aiFabHtml()
   +(ui.drawer?'<div class="drawer" data-act="drawer-bg"><div class="drawer-panel"><div class="spread" style="padding-bottom:.8rem"><span class="row"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><b>'+esc(s.platformName)+'</b></span><button class="iconbtn" data-act="drawer" aria-label="Close menu">✕</button></div>'
     +navItems(m)+installNavHtml()+'<button class="navitem" data-act="logout"><span aria-hidden="true">🚪</span>Log out</button></div></div>':"");
 }
@@ -2360,7 +2368,7 @@ function captureChatPhoto(){
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
   if(camState){closeChatCamera(false);return;}
-  if(ui.aiOpen){ui.aiOpen=false;render();}
+  if(ui.view==="ai"){closeAiChat();}
 });
 window.addEventListener("pagehide",function(){try{closeChatCamera(true);}catch(e){}});
 window.addEventListener("beforeunload",function(){try{stopChatCameraTracks();}catch(e){}});
@@ -3474,49 +3482,136 @@ function viewCertificates(){
   +'<button class="btn btn-p" type="submit">Verify</button></div>'
   +(ui.certResult?'<p class="noticebox small">'+ui.certResult+'</p>':"")+'</form></div>';
 }
-/* AI Assistant lives on the side now: a floating round AI button at the
-   right edge opens this slide-in panel. Same buttons, form and
-   aiGenerate() logic as the old full-page view — nothing removed. */
-function aiSideHtml(){
-  var m=me();if(!m)return "";
-  var html="";
-  if(!ui.aiOpen&&!ui.drawer&&!(ui.view==="messages"&&ui.chatWith))
-    html+='<button type="button" class="ai-fab" data-act="ai-open" aria-label="Open AI Assistant"><span class="ai-fab-ic" aria-hidden="true">✨</span><span class="ai-fab-lb">AI</span></button>';
-  if(ui.aiOpen){
-    html+='<div class="ai-backdrop" data-act="ai-backdrop"></div>'
-    +'<aside class="ai-panel" role="dialog" aria-modal="true" aria-label="AI Learning Assistant">'
-    +'<div class="ai-panel-head"><span style="font-size:1.5rem" aria-hidden="true">🤖</span>'
-    +'<div style="flex:1;min-width:0"><h2 class="black" style="font-size:1.15rem">AI Learning Assistant</h2>'
-    +'<p class="dim tiny">From your real profile &amp; app teachers — nothing made up.</p></div>'
-    +'<button type="button" class="iconbtn" data-act="ai-close" aria-label="Close AI Assistant">✕</button></div>'
-    +'<div class="ai-panel-body"><div class="stack" style="gap:.9rem">'
-    +'<h3 class="black">What would you like help with?</h3>'
-    +'<div class="row"><button class="btn btn-p btn-sm" data-act="ai-run" data-kind="recommend">🎯 Recommend teachers</button>'
-    +'<button class="btn btn-g btn-sm" data-act="ai-run" data-kind="roadmap">🗺️ My learning roadmap</button>'
-    +'<button class="btn btn-g btn-sm" data-act="ai-run" data-kind="gaps">🧩 Find my skill gaps</button>'
-    +'<button class="btn btn-g btn-sm" data-act="ai-run" data-kind="practice">📝 Practice questions</button></div>'
-    +'<form data-form="ai-ask" class="row"><input class="input" id="ai-q" name="q" placeholder="Ask e.g. “Who can teach me Guitar?” or “How do I learn Coding?”" style="flex:1;min-width:180px" required>'
-    +'<button class="btn btn-p" type="submit">Ask</button></form>'
-    +(ui.aiOut?'<div class="noticebox" style="white-space:pre-wrap;line-height:1.55">'+esc(ui.aiOut)+'</div>'
-      :'<p class="dim small">Your profile: teaches <b>'+esc(skillsOf(m.id).map(function(x){return x.skillName;}).join(", ")||"—")+'</b> · wants to learn <b>'+esc(wantedOf(m.id).map(function(x){return x.skillName;}).join(", ")||"—")+'</b>. Tap a button above to begin.</p>')
-    +'</div></div></aside>';
-  }
-  return html;
+/* AI Assistant: the floating AI button (and every other AI entry
+   point) opens a proper full chat screen — viewAiChat() below — just
+   like the Messages chat. On phone it is truly full-screen (dock and
+   topbar hide, input rides above the keyboard); on laptop it is a
+   chat pane inside the layout. No side panel anymore. */
+var aiChatGen=0; /* bumped by Clear chat / logout to drop pending answers */
+function aiFabHtml(){
+  if(!me())return "";
+  if(ui.drawer||ui.view==="ai"||(ui.view==="messages"&&ui.chatWith))return "";
+  return '<button type="button" class="ai-fab" data-act="ai-open" aria-label="Open AI Assistant chat"><span class="ai-fab-ic" aria-hidden="true">✨</span><span class="ai-fab-lb">AI</span></button>';
 }
-function openAiPanel(kind){
+function aiAvatarHtml(cls){
+  return '<span class="avatar ai-avatar '+(cls||"")+'" aria-hidden="true">🤖'+(cls?"":'<span class="dot on"></span>')+'</span>';
+}
+function viewAiChat(){
+  var m=me();
+  var bodyHtml="";
+  if(!ui.aiChat.length&&!ui.aiPending){
+    bodyHtml='<div class="ai-empty">'+aiAvatarHtml("")
+    +'<h3 class="black" style="color:var(--text);font-size:1.25rem">Hi '+esc((m.fullName||"").split(" ")[0]||"there")+'! I am your AI Assistant</h3>'
+    +'<p class="small">I answer from your real profile and the app\'s real teachers — nothing made up. You teach <b style="color:var(--text)">'+esc(skillsOf(m.id).map(function(x){return x.skillName;}).join(", ")||"—")+'</b> and want to learn <b style="color:var(--text)">'+esc(wantedOf(m.id).map(function(x){return x.skillName;}).join(", ")||"—")+'</b>.</p>'
+    +'<p class="small">Ask anything in English, Hindi or Hinglish — e.g. “Who can teach me Guitar?”, “Mujhe Coding sikhna hai” or “Mera XP kitna hai?” — or tap a quick action below.</p></div>';
+  }else{
+    bodyHtml=ui.aiChat.map(function(msg){
+      if(msg.role==="user")return '<div class="ai-row me"><div class="bubble me">'+esc(msg.text)+'</div></div>';
+      return '<div class="ai-row">'+aiAvatarHtml("sm")+'<div class="bubble">'+esc(msg.text)+'</div></div>';
+    }).join("")
+    +(ui.aiPending?'<div class="ai-row">'+aiAvatarHtml("sm")+'<div class="bubble typing-bubble" role="status" aria-label="AI Assistant is typing"><span></span><span></span><span></span></div></div>':"");
+  }
+  return '<div class="view"><section class="chat-pane ai-pane" aria-label="Chat with AI Assistant">'
+  +'<div class="chat-head ai-head"><button class="round-icon" data-act="ai-back" aria-label="Back to previous screen">←</button>'
+  +aiAvatarHtml("")
+  +'<div class="ch-main"><span class="ch-name">AI Assistant</span><br>'
+  +(ui.aiPending
+    ?'<span class="ch-sub typing-text">typing'+typingDotsHtml()+'</span>'
+    :'<span class="ch-sub ai-sub">● Online · answers from your real profile</span>')
+  +'</div>'
+  +(ui.aiChat.length?'<button class="round-icon" data-act="ai-clear" aria-label="Clear chat" title="Clear chat">🧹</button>':"")
+  +'</div>'
+  +'<div class="chatlog chat-body ai-body" id="ai-chatlog" aria-live="polite">'+bodyHtml+'</div>'
+  +'<div class="ai-chips" role="group" aria-label="Quick actions">'
+  +'<button type="button" class="ai-chip" data-act="ai-run" data-kind="recommend">🎯 Recommend teachers</button>'
+  +'<button type="button" class="ai-chip" data-act="ai-run" data-kind="roadmap">🗺️ My learning roadmap</button>'
+  +'<button type="button" class="ai-chip" data-act="ai-run" data-kind="gaps">🧩 Find my skill gaps</button>'
+  +'<button type="button" class="ai-chip" data-act="ai-run" data-kind="practice">📝 Practice questions</button>'
+  +'</div>'
+  +'<form data-form="ai-ask" class="chat-inputbar ai-inputbar">'
+  +'<textarea class="chat-input" id="ai-q" name="q" rows="1" placeholder="Message AI Assistant…" autocomplete="off" enterkeyhint="send" aria-label="Message AI Assistant">'+esc(ui.aiDraft||"")+'</textarea>'
+  +'<button class="send-btn" id="ai-send-btn" type="submit" aria-label="Send message">➤</button></form>'
+  +'</section></div>';
+}
+function openAiChat(kind){
   if(!me())return;
-  if(kind)ui.aiOut=aiGenerate(kind);
-  ui.aiOpen=true;render();
+  if(ui.view!=="ai"&&PROTECTED.indexOf(ui.view)!==-1)ui.aiReturn=ui.view;
+  ui.drawer=false;
+  /* Leaving an open Messages chat behind: same cleanup as go(). */
+  try{sendTyping(false);}catch(e){}
+  if(ui.voice&&ui.voice.state==="recording")cancelVoiceNote(true);
+  try{closeChatCamera(true);}catch(e){}
+  ui.view="ai";
+  if(kind){runAi(kind);return;}
+  render();
   var q=document.getElementById("ai-q");if(q&&window.innerWidth>860)q.focus();
+}
+function closeAiChat(){
+  var back=(ui.aiReturn&&ui.aiReturn!=="ai"&&PROTECTED.indexOf(ui.aiReturn)!==-1)?ui.aiReturn:"dashboard";
+  ui.view=back;ui.drawer=false;render();window.scrollTo(0,0);
+}
+/* Auto-growing AI composer, same feel as the Messages composer:
+   grows upward to ~5 lines, send button lights up when there is text. */
+function updateAiComposer(el){
+  el=el||document.getElementById("ai-q");if(!el)return;
+  var log=document.getElementById("ai-chatlog");
+  var nearBottom=!log||(log.scrollHeight-log.scrollTop-log.clientHeight<160);
+  el.style.height="auto";
+  var max=136;
+  el.style.height=Math.min(el.scrollHeight,max)+"px";
+  el.style.overflowY=el.scrollHeight>max?"auto":"hidden";
+  var send=document.getElementById("ai-send-btn");
+  if(send)send.disabled=!el.value.trim();
+  if(log&&nearBottom)log.scrollTop=log.scrollHeight;
+}
+/* Every question gets a visible reply: the question bubble and a typing
+   indicator appear immediately, then the answer bubble is scrolled into
+   view inside the chat screen. */
+function runAi(kind,question){
+  if(!me())return;
+  var labels={recommend:"🎯 Recommend teachers",roadmap:"🗺️ My learning roadmap",gaps:"🧩 Find my skill gaps",practice:"📝 Practice questions"};
+  var asked=kind==="ask"?String(question||"").trim():(labels[kind]||kind);
+  if(!asked)return;
+  if(ui.view!=="ai"){openAiChat();if(ui.view!=="ai")return;}
+  ui.aiDraft="";
+  ui.aiChat.push({role:"user",text:asked});
+  ui.aiChat=ui.aiChat.slice(-30);
+  ui.aiPending++;
+  var gen=aiChatGen;
+  render();scrollAiToEnd(false);
+  var q=document.getElementById("ai-q");if(q&&(window.innerWidth>860||kind==="ask"))q.focus();
+  setTimeout(function(){
+    if(gen!==aiChatGen)return; /* chat was cleared meanwhile */
+    var ans;
+    try{ans=aiGenerate(kind,question);}
+    catch(e){ans="Sorry, something went wrong while preparing that answer 🙏 Please tap Ask once more — or try the Recommend teachers / Roadmap buttons above.";}
+    ui.aiPending=Math.max(0,ui.aiPending-1);
+    ui.aiOut=ans||"";
+    ui.aiChat.push({role:"ai",text:ans||"I could not find an answer for that — please ask a little more clearly, like “Who can teach me Guitar?”."});
+    ui.aiChat=ui.aiChat.slice(-30);
+    render();scrollAiToEnd(true);
+  },380);
+}
+function scrollAiToEnd(toAnswer){
+  requestAnimationFrame(function(){
+    var log=document.getElementById("ai-chatlog");if(!log)return;
+    var rows=log.querySelectorAll(".ai-row");
+    var last=rows[rows.length-1];
+    /* Long answer: bring its top into view so it can be read from the
+       start. Short answer: stick to the very bottom, like a chat. */
+    if(toAnswer&&last&&last.offsetHeight>log.clientHeight*0.75)
+      log.scrollTop+=last.getBoundingClientRect().top-log.getBoundingClientRect().top-10;
+    else log.scrollTop=log.scrollHeight;
+  });
 }
 function aiGenerate(kind,question){
   var m=me();var wants=wantedOf(m.id);var mine=skillsOf(m.id);
-  var teachersFor=function(skill){return publicUsers(m.id).filter(function(u){return skillsOf(u.id).some(function(s){return s.skillName.toLowerCase()===skill.toLowerCase();});});};
+  var teachersFor=function(skill){return publicUsers(m.id).filter(function(u){return skillsOf(u.id).some(function(s){return String(s.skillName||"").toLowerCase()===String(skill||"").toLowerCase();});});};
   if(kind==="recommend"){
     if(!wants.length)return "Add skills you want to learn in Edit Profile first — then I can recommend real teachers for them from the app.";
     var lines=["🎯 Teacher recommendations for you:",""];
     wants.forEach(function(w){var t=teachersFor(w.skillName);
-      lines.push("• "+w.skillName+": "+(t.length?t.map(function(u){var s=skillsOf(u.id).find(function(x){return x.skillName.toLowerCase()===w.skillName.toLowerCase();});
+      lines.push("• "+w.skillName+": "+(t.length?t.map(function(u){var s=skillsOf(u.id).find(function(x){return String(x.skillName||"").toLowerCase()===String(w.skillName||"").toLowerCase();});
         return u.fullName+" ("+u.studentCode+""+", "+s.level+(s.offersPaid?", ₹"+s.price+"/hr, first class FREE":", free exchange")+")";}).join("; "):"no teacher in the app yet — add it to your wishlist and check Smart Matches later."));});
     lines.push("","Tip: open Smart Matches to see perfect mutual exchanges first — they cost ₹0.");
     return lines.join("\n");
@@ -3559,16 +3654,123 @@ function aiGenerate(kind,question){
       "5. Teach one small "+focus+" concept to a friend or in a Skill Swap session — teaching is the fastest way to learn.",
       "","Bring your answers to your next session and discuss them with your teacher."].join("\n");
   }
-  var q=(question||"").toLowerCase();
-  var allSkills=[...new Set(db.skills.map(function(s){return s.skillName;}))];
+  /* Free-text questions: English, Hinglish and Hindi all work. Replies
+     stay grounded in this app's real teachers, skills and features. */
+  var q=String(question||"").toLowerCase().trim();
+  var hinglish=/[\u0900-\u097F]/.test(q)||/\b(kaise|kya|mujhe|mera|meri|mere|sikhna|seekhna|sikha|chahiye|hai|hain|karna|karo|batao|bata|bhai|nahi|nhi|kyu|kyun|kab|kahan|kaun|wala|wali|bhi|aur|mein|par|se|ko|ka|ki|ke|do|de|hoga|milega|chahata|chahta|kuch|gaya|gayi|bhool|karun|karu|bataiye|poochh|dikhao|samjhao)\b/.test(q);
+  var L=function(hi,en){return hinglish?hi:en;};
+  var has=function(){for(var i=0;i<arguments.length;i++)if(q.indexOf(arguments[i])!==-1)return true;return false;};
+  var allSkills=[...new Set(db.skills.map(function(s){return String(s.skillName||"").trim();}).filter(Boolean))];
+  var firstName=String(m.fullName||"").split(" ")[0];
+  if(/^(hi|hii+|hello|hey|heyy+|namaste|namaskar|yo|hola)\b/.test(q)||has("kaise ho","kaisa hai","kya haal","good morning","good evening"))
+    return L("Namaste "+firstName+"! 👋 Main tumhara AI Learning Assistant hoon. Poochho kuch bhi — jaise “Mujhe Guitar sikhna hai”, “Free mein kaise seekhun?” ya upar wala 🎯 Recommend teachers button dabao.",
+             "Hi "+firstName+"! 👋 I'm your AI Learning Assistant. Ask me anything — like “Who can teach me Guitar?” or “How do I learn for free?” — or tap 🎯 Recommend teachers above.");
+  if(has("thank","shukriya","dhanyavad","धन्यवाद","शुक्रिया"))
+    return L("Koi baat nahi "+firstName+"! 😊 Aur kuch chahiye to bas poochh lo — teacher dhundhna ho, roadmap banana ho ya practice questions.",
+             "You're welcome, "+firstName+"! 😊 Ask me anytime — finding a teacher, building a roadmap, or practice questions.");
+  if(has("who are you","tum kaun","aap kaun","your name","tumhara naam","kya kar sakte","what can you do","help me","madad"))
+    return L("Main Skill Swap ka AI Learning Assistant hoon 🤖 Main tumhare real profile aur app ke real teachers se jawab deta hoon — kuch bana-banaaya nahi.\n\nMain ye kar sakta hoon:\n• 🎯 Tumhare liye teacher recommend karna\n• 🗺️ Learning roadmap banana\n• 🧩 Skill gaps dhundhna\n• 📝 Practice questions dena\n• Kisi skill ke teacher batana — bas bolo “Mujhe Coding sikhna hai”",
+             "I'm Skill Swap's AI Learning Assistant 🤖 I answer from your real profile and the app's real teachers — nothing made up.\n\nI can:\n• 🎯 Recommend teachers for you\n• 🗺️ Build your learning roadmap\n• 🧩 Find your skill gaps\n• 📝 Give practice questions\n• Find teachers for any skill — just ask “Who can teach me Coding?”");
+  if(has("my skill","meri skill","mere skill","my profile","mera profile","main kya sikha","what do i teach","what can i teach","mere points","my xp","mera xp"))
+    return L("Tumhara profile, "+firstName+":\n• Student ID: "+m.studentCode+"\n• Sikha sakte ho: "+(mine.map(function(s){return s.skillName;}).join(", ")||"abhi kuch nahi — Edit Profile mein skill add karo")+"\n• Sikhna chahte ho: "+(wants.map(function(w){return w.skillName;}).join(", ")||"abhi kuch nahi — Edit Profile mein add karo")+"\n• XP: "+(m.xp||0)+" ⭐",
+             "Your profile, "+firstName+":\n• Student ID: "+m.studentCode+"\n• You can teach: "+(mine.map(function(s){return s.skillName;}).join(", ")||"nothing yet — add a skill in Edit Profile")+"\n• You want to learn: "+(wants.map(function(w){return w.skillName;}).join(", ")||"nothing yet — add one in Edit Profile")+"\n• XP: "+(m.xp||0)+" ⭐");
+  if(has("recommend","teacher batao","teacher dhundh","best teacher","acha teacher","achha teacher"))
+    return aiGenerate("recommend");
+  if(has("roadmap","plan bana","learning plan","kaise shuru","kaise start","shuruaat","start kar"))
+    return aiGenerate("roadmap");
+  if(has("skill gap","kami","kya missing","weak","kamzor"))
+    return aiGenerate("gaps");
+  if(has("practice","question do","sawal do","sawaal","quiz","test lo","abhyas"))
+    return aiGenerate("practice");
+  /* Skill mentioned by name, partial name, or a common synonym. */
   var found=allSkills.find(function(s){return q.indexOf(s.toLowerCase())!==-1;});
-  if(found){var t2=teachersFor(found);
-    return "For "+found+", "+(t2.length?"these students can teach you: "+t2.map(function(u){return u.fullName+" ("+u.studentCode+""+")";}).join(", ")+". Open Explore and search “"+found+"” to book a free first class."
-      :"no teacher is listed in the app yet. Add "+found+" to your wishlist in Smart Matches.");}
-  if(q.indexOf("free")!==-1)return "Two ways to learn free: (1) Skill Exchange — teach what you know, learn what you want, ₹0. (2) First Class FREE — your first paid class with every new teacher per skill is free. Check Smart Matches for perfect mutual exchanges.";
-  if(q.indexOf("certificate")!==-1)return "Complete 3 sessions of the same skill and a certificate with a unique ID (SS-CERT-…) is issued automatically in My Certificates, where anyone can verify it.";
-  if(q.indexOf("match")!==-1)return "Smart Matches compares your Skills I Know with other students' wanted skills, and their teachable skills with your wanted list. When both directions line up, you get a Perfect Skill Match — a completely free exchange.";
-  return "I can help with teacher recommendations, a learning roadmap, skill gaps and practice questions — use the buttons above, or ask “Who can teach me <skill>?” using a skill from the app (e.g. "+(allSkills.slice(0,4).join(", ")||"Guitar")+")";
+  if(!found)found=allSkills.find(function(s){
+    return s.toLowerCase().split(/[^a-z0-9]+/).some(function(w){return w.length>=4&&q.indexOf(w)!==-1;});});
+  var synonyms=[["coding",["coding","programming","computer","python","java","javascript","code","कोडिंग"]],
+    ["maths",["maths","math","ganit","गणित","algebra"]],
+    ["english",["english","angrezi","अंग्रेज़ी","spoken english"]],
+    ["guitar",["guitar","गिटार"]],
+    ["dance",["dance","naach","नाच","dancing"]],
+    ["singing",["singing","gaana","gana","गाना","music","sangeet","संगीत"]],
+    ["drawing",["drawing","painting","art","sketch","चित्र"]],
+    ["science",["science","vigyan","विज्ञान","physics","chemistry","biology"]],
+    ["hindi",["hindi","हिंदी","हिन्दी"]],
+    ["cooking",["cooking","khana banana","recipe","खाना"]],
+    ["yoga",["yoga","योग"]],
+    ["chess",["chess","shatranj","शतरंज"]],
+    ["photography",["photography","photo khinchna","camera"]],
+    ["video editing",["video editing","editing","reel banana","video banana"]]];
+  var wantedSkill=found||null;
+  if(!wantedSkill){
+    for(var si=0;si<synonyms.length&&!wantedSkill;si++){
+      if(synonyms[si][1].some(function(w){return q.indexOf(w)!==-1;})){
+        var canon=synonyms[si][0];
+        wantedSkill=allSkills.find(function(s){return s.toLowerCase().indexOf(canon)!==-1;})
+          ||canon.replace(/\b\w/g,function(c){return c.toUpperCase();});
+      }
+    }
+  }
+  if(wantedSkill){
+    var t2=teachersFor(wantedSkill);
+    if(t2.length)
+      return L(wantedSkill+" ke liye ye students sikha sakte hain:\n"+t2.map(function(u){return "• "+u.fullName+" ("+u.studentCode+")";}).join("\n")+"\n\nExplore mein “"+wantedSkill+"” search karke pehli class FREE book karo 🎁",
+               "For "+wantedSkill+", these students can teach you:\n"+t2.map(function(u){return "• "+u.fullName+" ("+u.studentCode+")";}).join("\n")+"\n\nOpen Explore, search “"+wantedSkill+"” and book your FREE first class 🎁");
+    return L(wantedSkill+" ka teacher abhi app mein nahi hai 🙏 Do kaam karo: (1) Edit Profile mein “Skills I Want to Learn” mein "+wantedSkill+" add karo, taaki teacher aate hi Smart Matches mein dikhe. (2) Smart Matches mein wishlist mein daal do.\n\nAbhi app mein ye skills available hain: "+(allSkills.slice(0,8).join(", ")||"abhi koi skill listed nahi hai"),
+             "No "+wantedSkill+" teacher is in the app yet 🙏 Do two things: (1) Add "+wantedSkill+" under “Skills I Want to Learn” in Edit Profile, so Smart Matches finds a teacher the moment one joins. (2) Add it to your wishlist in Smart Matches.\n\nSkills available in the app right now: "+(allSkills.slice(0,8).join(", ")||"none listed yet"));
+  }
+  if(has("free","muft","मुफ़्त","bina paise","bina paisa"))
+    return L("Free seekhne ke 2 tareeke hain:\n1. 🤝 Skill Exchange — jo tumhe aata hai wo sikhao, jo sikhna hai wo seekho, ₹0.\n2. 🎁 First Class FREE — har naye teacher ke saath, har skill ki pehli paid class free hai.\n\nSmart Matches mein Perfect Skill Match dekho — wo bilkul free exchange hota hai.",
+             "Two ways to learn free:\n1. 🤝 Skill Exchange — teach what you know, learn what you want, ₹0.\n2. 🎁 First Class FREE — your first paid class with every new teacher, per skill, is free.\n\nCheck Smart Matches for Perfect Skill Matches — completely free exchanges.");
+  if(has("paid","price","fees","fee","paisa","paise","kitna lagega","cost","charge","payment","upi"))
+    return L("Paid Learning mein teacher apni hourly price khud set karta hai. Book karne se pehle tumhe poora breakup dikhta hai — price, platform fee aur teacher ko kitna milega. Aur yaad rakho: har naye teacher ke saath pehli class FREE hai 🎁\n\nAbhi payments test mode mein hain — asli paisa nahi kat-ta.",
+             "In Paid Learning, each teacher sets their own hourly price. Before you book you see the full breakup — price, platform fee and what the teacher earns. And your first class with every new teacher is FREE 🎁\n\nPayments are in test mode right now — no real money moves.");
+  if(has("book","session kaise","class kaise","class book","join kaise","class leni","class lena"))
+    return L("Class book karna easy hai:\n1. 🔍 Explore mein skill ya teacher search karo\n2. Teacher ki profile kholo\n3. Paid Learning (pehli class FREE 🎁) ya Skill Exchange (₹0) chuno\n4. Date aur time select karke book karo\n\nBooked classes Sessions mein dikhengi.",
+             "Booking a class is easy:\n1. 🔍 Search a skill or teacher in Explore\n2. Open the teacher's profile\n3. Choose Paid Learning (first class FREE 🎁) or Skill Exchange (₹0)\n4. Pick a date and time, then book\n\nYour booked classes appear in Sessions.");
+  if(has("certificate","प्रमाण","certif"))
+    return L("Ek hi skill ke 3 sessions complete karo, certificate apne aap ban jayega 🎓 Usme unique ID (SS-CERT-…) hogi jo My Certificates mein koi bhi verify kar sakta hai.",
+             "Complete 3 sessions of the same skill and a certificate is issued automatically 🎓 It carries a unique ID (SS-CERT-…) that anyone can verify in My Certificates.");
+  if(has("match","matching"))
+    return L("Smart Matches tumhari “Skills I Know” ko dusre students ki wanted skills se, aur unki teachable skills ko tumhari wanted list se milata hai. Jab dono taraf se match ho jaye to Perfect Skill Match banta hai — bilkul free exchange 🤝",
+             "Smart Matches compares your Skills I Know with other students' wanted skills, and their teachable skills with your wanted list. When both directions line up you get a Perfect Skill Match — a completely free exchange 🤝");
+  if(has("xp","points","badge","level up","streak"))
+    return L("XP kamane ke tareeke ⭐\n• Skill add karo: +10 XP\n• Community post: +10 XP\n• Session complete karo: +50 XP (student aur teacher dono ko)\n• Certificate kamao: +100 XP\n\nTumhare abhi "+(m.xp||0)+" XP hain. Badges My Profile → Achievements mein dikhte hain.",
+             "Ways to earn XP ⭐\n• Add a skill: +10 XP\n• Community post: +10 XP\n• Complete a session: +50 XP (student and teacher both)\n• Earn a certificate: +100 XP\n\nYou have "+(m.xp||0)+" XP right now. Badges live in My Profile → Achievements.");
+  if(has("leaderboard","rank","top student","sabse upar"))
+    return L("Leaderboard mein XP ke hisaab se top students dikhte hain 🏆 Session complete karke aur skill add karke XP badhao, rank apne aap upar jayegi. Tumhare abhi "+(m.xp||0)+" XP hain.",
+             "The Leaderboard ranks students by XP 🏆 Complete sessions and add skills to climb it. You have "+(m.xp||0)+" XP right now.");
+  if(has("request","connect kaise","connect kar","dost bana","friend"))
+    return L("Kisi student se connect karne ke liye uski profile par Connect dabao 🤝 Request accept hote hi Messages mein chat khul jayegi. Tumhe aayi hui requests Requests panel mein dikhti hain — wahan se Approve ya Decline karo.",
+             "Tap Connect on a student's profile to send a learning request 🤝 Once it's accepted, chat opens in Messages. Requests sent to you appear in the Requests panel, where you can Approve or Decline.");
+  if(has("message","chat kaise","baat kaise","msg"))
+    return L("Chat sirf connected students ke beech hoti hai 💬 Pehle Connect request bhejo, accept hone par Messages mein chat khulegi — wahan photo, file, voice note aur call sab hai.",
+             "Chat works between connected students 💬 Send a Connect request first; once accepted, the chat opens in Messages — with photos, files, voice notes and calls.");
+  if(has("call","video call","voice call"))
+    return L("Connected student ke saath chat kholo aur upar 📞 voice ya 🎥 video call button dabao. Call tabhi connect hogi jab dusra student Approve karega — usse pehle camera/mic band rehta hai.",
+             "Open the chat with a connected student and tap 📞 for a voice call or 🎥 for video. The call connects only after the other student approves it — camera/mic stay off until then.");
+  if(has("password","login nahi","log in nahi","forgot","bhool gaya","bhool gayi"))
+    return L("Password bhool gaye? Login page par “Forgot password” se reset link email par aayega 📩 Password badalna hai to Settings → Security → Change password. Login hamesha email se hota hai, username se nahi.",
+             "Forgot your password? Use “Forgot password” on the login page and a reset link is emailed to you 📩 To change it, go to Settings → Security → Change password. Login always uses your email, not your username.");
+  if(has("school","विद्यालय","स्कूल"))
+    return L("School Directory mein apna school state, district, city aur board se search karo 🏫 “This is my school” dabane par school profile mein jud jayega aur admin verification ke liye jayega — verified badge approval ke baad hi dikhta hai.",
+             "Search the School Directory by state, district, city and board 🏫 Tap “This is my school” and it joins your profile and goes for admin verification — the verified badge appears only after approval.");
+  if(has("theme","dark mode","light mode","colour","color","rang","settings"))
+    return L("Settings mein 8 sections hain ⚙️ Appearance se theme (dark/light), accent colour aur glass effect badlo. Account, Privacy, Notifications, Learning, Payments, Security aur Help bhi wahi milenge.",
+             "Settings has 8 sections ⚙️ Appearance changes theme (dark/light), accent colour and the glass effect. Account, Privacy, Notifications, Learning, Payments, Security and Help are all there too.");
+  if(has("block","report","safety","pareshan","spam"))
+    return L("Koi pareshan kare to uski profile se Block karo 🚫 — wo tumhe Explore aur Matches mein nahi dekh payega. Report karne par admin ko khabar jati hai. Blocked accounts Saved mein manage hote hain.",
+             "If someone bothers you, Block them from their profile 🚫 — they won't see you in Explore or Matches. Reporting alerts the admin. Manage blocked accounts in Saved.");
+  if(has("wishlist","favourite","favorite","saved","pasand"))
+    return L("Jo skill sikhna hai lekin teacher nahi mila, use Smart Matches mein wishlist mein daal do 💭 Pasandeeda teachers ko Favourites mein aur profiles ko Saved mein rakho — dono My Profile se khulte hain.",
+             "Add skills with no teacher yet to your wishlist in Smart Matches 💭 Keep favourite teachers in Favourites and profiles in Saved — both open from My Profile.");
+  if(has("add skill","skill add","profile edit","edit profile","skill jod","nayi skill"))
+    return L("Profile → Edit Profile mein jao ✏️ Wahan “Skills I Know” (jo sikha sakte ho) aur “Skills I Want to Learn” (jo sikhna hai) dono add hote hain. Skill add karne par +10 XP bhi milta hai ⭐",
+             "Go to Profile → Edit Profile ✏️ Add “Skills I Know” (what you can teach) and “Skills I Want to Learn” there. Adding a skill also earns +10 XP ⭐");
+  if(has("sikhna","seekhna","learn","sikha do","padhna","padhai"))
+    return L("Bilkul seekh sakte ho! Bas skill ka naam batao — jaise “Mujhe Guitar sikhna hai” — main app ke real teachers dhundh dunga. Abhi ye skills available hain: "+(allSkills.slice(0,8).join(", ")||"abhi koi skill listed nahi hai")+".\n\nYa 🎯 Recommend teachers button dabao, main tumhari wanted list se teacher bata dunga.",
+             "Of course you can learn! Just name the skill — like “I want to learn Guitar” — and I'll find real teachers from the app. Skills available right now: "+(allSkills.slice(0,8).join(", ")||"none listed yet")+".\n\nOr tap 🎯 Recommend teachers and I'll use your wanted list.");
+  return L("Ye sawaal mujhe theek se samajh nahi aaya 🙏 Main in cheezon mein madad kar sakta hoon — aise poochh kar dekho:\n• “Mujhe Coding sikhna hai”\n• “Free mein kaise seekhun?”\n• “Class kaise book karun?”\n• “Certificate kaise milega?”\n\nYa upar ke buttons dabao: 🎯 Recommend teachers, 🗺️ Roadmap, 🧩 Skill gaps, 📝 Practice questions.",
+           "I didn't quite catch that 🙏 I can help with things like:\n• “Who can teach me Coding?”\n• “How do I learn for free?”\n• “How do I book a class?”\n• “How do I get a certificate?”\n\nOr tap the buttons above: 🎯 Recommend teachers, 🗺️ Roadmap, 🧩 Skill gaps, 📝 Practice questions.");
 }
 
 /* ---------- India School Directory ---------- */
@@ -3788,17 +3990,17 @@ async function doLogout(allDevices){
   }catch(e){}
   authUser=null;authLoadedFor="";db=emptyDb();remoteSnapshot={};ui.profileSetup=null;recoveryMode=false;
   stopRealtimeAndPolling();setSyncStatus("idle","");
-  ui.view="landing";ui.drawer=false;ui.chatWith=null;render();
+  ui.view="landing";ui.drawer=false;ui.chatWith=null;ui.aiChat=[];ui.aiDraft="";ui.aiOut="";ui.aiPending=0;aiChatGen++;render();
   toast(allDevices?"Logged out from all devices. Please log in again.":"Logged out. See you soon! 👋");
 }
 function go(view){
-  if(view==="ai"){openAiPanel();return;}
+  if(view==="ai"){openAiChat();return;}
   if(view!=="messages"){
     try{sendTyping(false);}catch(e){}
     if(ui.voice&&ui.voice.state==="recording")cancelVoiceNote(true);
     try{closeChatCamera(true);}catch(e){}
   }
-  ui.view=view;ui.drawer=false;ui.aiOpen=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
+  ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
 
 /* ---------- render router ---------- */
 var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","requests","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
@@ -3841,13 +4043,22 @@ function render(){
     case "achievements":html=shell(viewAchievements());break;
     case "progress":html=shell(viewProgress());break;
     case "favourites":html=shell(viewFavourites());break;
-    case "ai":ui.view="dashboard";html=shell(viewDashboard());break;
+    case "ai":html=shell(viewAiChat());break;
     case "connections":html=shell(viewConnections());break;
     case "learning":html=shell(viewLearning());break;
     default:html=viewLanding();
   }
+  /* AI chat: keep the reader's place across re-renders; stick to the
+     bottom only if they were already near it. */
+  var aiLogOld=document.getElementById("ai-chatlog");
+  var aiStick=!aiLogOld||(aiLogOld.scrollHeight-aiLogOld.scrollTop-aiLogOld.clientHeight<160);
+  var aiScrollTop=aiLogOld?aiLogOld.scrollTop:null;
   $("#app").innerHTML=html;
   syncBodyScroll();
+  var aiLogNew=document.getElementById("ai-chatlog");
+  if(aiLogNew)aiLogNew.scrollTop=aiStick?aiLogNew.scrollHeight:(aiScrollTop||0);
+  var aiComposerEl=document.getElementById("ai-q");
+  if(aiComposerEl)updateAiComposer(aiComposerEl);
   try{
     if(ui.view==="messages"&&ui.chatWith&&authUser)ensureTypingChannel(ui.chatWith);
     else if(typingChannelPeer&&ui.view!=="messages")closeTypingChannels();
@@ -4602,7 +4813,6 @@ document.addEventListener("click",function(e){
   var act=el.getAttribute("data-act");var id=el.getAttribute("data-id")||"";var m=me();
   if(act==="modal-bg"){if(e.target===el)closeModal();return;}
   if(act==="drawer-bg"){if(e.target===el){ui.drawer=false;render();}return;}
-  if(act==="ai-backdrop"){if(e.target===el){ui.aiOpen=false;render();}return;}
   if(act==="go"){go(el.getAttribute("data-view"));return;}
   if(act==="scroll-to"){var t=el.getAttribute("data-target");if(t==="top")window.scrollTo({top:0,behavior:"smooth"});else{var sec=document.getElementById(t);if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});}return;}
   if(act==="drawer"){ui.drawer=!ui.drawer;render();return;}
@@ -4655,8 +4865,9 @@ document.addEventListener("click",function(e){
     case "cam-close":closeChatCamera(false);break;
     case "cam-flip":flipChatCamera();break;
     case "cam-capture":captureChatPhoto();break;
-    case "ai-open":openAiPanel(el.getAttribute("data-kind")||"");break;
-    case "ai-close":ui.aiOpen=false;render();break;
+    case "ai-open":openAiChat(el.getAttribute("data-kind")||"");break;
+    case "ai-back":closeAiChat();break;
+    case "ai-clear":ui.aiChat=[];ui.aiOut="";ui.aiPending=0;aiChatGen++;render();{var aq=document.getElementById("ai-q");if(aq&&window.innerWidth>860)aq.focus();}break;
     case "attach-cancel":
       ui.pendingAttach=null;ui.attachCaption="";render();
       {var mi3=$("#msg-input");if(mi3){mi3.focus();updateComposer(mi3);}}
@@ -4813,7 +5024,7 @@ document.addEventListener("click",function(e){
       if(pr.percent===100)toast("🎉 100% complete — amazing work!");break;}
     case "prog-delete":db.progress=db.progress.filter(function(x){return x.id!==id;});save();render();toast("Progress tracker removed.");break;
     case "wishlist-remove":db.wishlist=db.wishlist.filter(function(x){return x.id!==id;});save();render();toast("Removed from wishlist.");break;
-    case "ai-run":ui.aiOut=aiGenerate(el.getAttribute("data-kind"));render();break;
+    case "ai-run":runAi(el.getAttribute("data-kind"));break;
     case "cert-download":{var cert=db.certs.find(function(x){return x.id===id;});if(!cert)break;
       var cu=userById(cert.userId);
       var text="SKILL SWAP — CERTIFICATE OF ACHIEVEMENT\n\nThis certifies that "+(cu?cu.fullName:"Student")+" ("+(cu?cu.studentCode:"")+")\nhas completed "+cert.sessions+" sessions of "+cert.skillName+" on Skill Swap.\n\nCertificate ID: "+cert.certCode+"\nIssued: "+fmtDate(cert.createdAt)+"\nVerify this ID in Skill Swap → My Certificates → Verify a certificate.";
@@ -5046,7 +5257,7 @@ document.addEventListener("submit",async function(e){
         ui.certResult="✅ <b>Valid certificate.</b> "+esc(cu?cu.fullName:"Student")+" ("+esc(cu?cu.studentCode:"")+") completed "+cert.sessions+" sessions of "+esc(cert.skillName)+". Issued "+fmtDate(cert.createdAt)+".";}
       else ui.certResult="❌ <b>No certificate found</b> with ID "+esc(f.certCode)+". Check the ID and try again.";
       render();break;}
-    case "ai-ask":ui.aiOut=aiGenerate("ask",f.q);render();break;
+    case "ai-ask":runAi("ask",f.q);break;
     case "settings-save":{
       var p=m.prefs;
       if(ui.settingsTab==="appearance"){p.theme=f.theme;p.glass=!!f.glass;p.glassBlur=f.glassBlur;p.density=f.density;p.fontSize=f.fontSize;p.reduceMotion=!!f.reduceMotion;}
@@ -5169,6 +5380,7 @@ document.addEventListener("input",function(e){
     renderPreservingInput();
   }
   if(e.target&&e.target.id==="attach-caption")ui.attachCaption=e.target.value;
+  if(e.target&&e.target.id==="ai-q"){ui.aiDraft=e.target.value;updateAiComposer(e.target);}
   /* Typing closes the attachment panel so it never covers the text.
      The box grows upward as text wraps; the peer sees "typing…". */
   if(e.target&&e.target.id==="msg-input"){
@@ -5184,7 +5396,7 @@ document.addEventListener("focusout",function(e){
 document.addEventListener("keydown",function(e){
   /* Desktop: Enter = send, Shift+Enter = new line. On phones Enter
      keeps a new line; sending happens with the send button. */
-  if(e.target&&e.target.id==="msg-input"&&e.key==="Enter"&&!e.shiftKey
+  if(e.target&&(e.target.id==="msg-input"||e.target.id==="ai-q")&&e.key==="Enter"&&!e.shiftKey
       &&window.innerWidth>860){
     e.preventDefault();
     var form=e.target.closest?e.target.closest("[data-form]"):null;
@@ -5212,6 +5424,11 @@ document.addEventListener("focusin",function(e){
     setTimeout(syncVisualViewport,60);
     setTimeout(syncVisualViewport,350);
   }
+  if(e.target&&e.target.id==="ai-q"){
+    updateAiComposer(e.target);
+    setTimeout(syncVisualViewport,60);
+    setTimeout(syncVisualViewport,350);
+  }
 });
 /* Keep the full-screen chat exactly as tall as the visible area: when the
    on-screen keyboard opens, the visual viewport shrinks and the typing box
@@ -5225,10 +5442,11 @@ function syncVisualViewport(){
     document.documentElement.style.setProperty("--vv-top",Math.round(top)+"px");
     var kb=window.innerHeight-h>120;
     document.body.classList.toggle("kb-open",kb);
-    if(kb&&document.body.classList.contains("chat-open")){
-      var log=document.getElementById("chatlog");
+    if(kb&&(document.body.classList.contains("chat-open")||document.body.classList.contains("ai-open"))){
+      var log=document.getElementById("chatlog")||document.getElementById("ai-chatlog");
       if(log)log.scrollTop=log.scrollHeight;
     }
+    syncBodyScroll();
   }catch(e){}
 }
 try{
