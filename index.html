@@ -30,10 +30,10 @@
 :root[data-density="compact"]{--radius:12px;--pad:1rem}:root[data-density="comfortable"]{--radius:20px;--pad:1.75rem}
 :root[data-glassblur="low"]{--glass-blur:8px}:root[data-glassblur="high"]{--glass-blur:24px}
 *{box-sizing:border-box}
-html,body{overflow-x:hidden;max-width:100%}html{min-height:100%;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 45%,#f3e8ff 100%)}:root[data-theme="dark"]{background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%)}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%)}}
-body{margin:0;font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(--text);background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 45%,#f3e8ff 100%);background-attachment:fixed;-webkit-tap-highlight-color:transparent;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-:root[data-theme="dark"] body{background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%);background-attachment:fixed}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]) body{background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%);background-attachment:fixed}}
+html,body{overflow-x:clip;max-width:100%}html{min-height:100%;overflow-y:auto;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 45%,#f3e8ff 100%)}body{overflow-y:auto}:root[data-theme="dark"]{background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%)}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%)}}
+body{margin:0;font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(--text);background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 45%,#f3e8ff 100%);-webkit-tap-highlight-color:transparent;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+:root[data-theme="dark"] body{background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]) body{background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#17112b 100%)}}
 a{color:var(--accent)}
 button,input,select,textarea{font:inherit;color:inherit}
 button,[role="button"],select,summary,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){min-height:2.75rem}
@@ -253,8 +253,12 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 @media print{.sidebar,.bottomnav,.topbar,.ambient,.toast{display:none!important}.main{padding:0}}
 
 /* ---------- Installable app (PWA) touches ---------- */
-html,body{overscroll-behavior-y:none}
-.chat-body,.msg-list,.drawer-panel,.modal,.sidebar{overscroll-behavior:contain}
+/* Page scroll must always work on phones: no overscroll lock on html/body,
+   momentum scrolling inside panels, lighter blur so Android stays smooth. */
+html,body{overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;touch-action:auto}
+.chat-body,.chat-rows,.chatlog,.msg-list,.drawer-panel,.modal,.sidebar{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ambient{transform:translateZ(0)}
+@media(max-width:640px){.orb{filter:blur(45px)}:root{--glass-blur:10px}}
 .bottomnav,.topbar,.sidebar,.drawer-panel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .topbar{padding-top:calc(.7rem + env(safe-area-inset-top,0px))}
 .drawer-panel{padding-top:calc(1.25rem + env(safe-area-inset-top,0px));padding-bottom:calc(1.25rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -263,9 +267,14 @@ html,body{overscroll-behavior-y:none}
 .landing-head{padding-top:calc(1rem + env(safe-area-inset-top,0px))}
 @media(max-width:640px){.input,textarea.input,select.input{font-size:16px}}
 .install-app-btn{white-space:nowrap}
-@media(display-mode:standalone){.install-app-btn{display:none!important}}
+@media(display-mode:standalone){.install-app-btn,.install-banner{display:none!important}}
+/* Big, above-the-fold install banner (landing + dashboard) */
+.install-banner{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;padding:1rem;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent-soft),transparent);border:1.5px solid var(--accent-500)}
+.install-banner .ib-text{flex:1;min-width:min(200px,100%)}
+.install-big{min-height:3.5rem;font-size:1.05rem;font-weight:800;padding:.9rem 1.5rem;border-radius:16px}
+@media(max-width:640px){.install-banner .install-big{width:100%}.install-top-btn{font-size:.8rem;padding:.45rem .6rem}}
 .install-steps{margin:.8rem 0 0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.45rem}
-.splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;text-align:center;padding:2rem calc(1.5rem + env(safe-area-inset-right,0px)) calc(2rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(1.5rem + env(safe-area-inset-left,0px));color:#fff;background:linear-gradient(150deg,#3b82f6 0%,#2563eb 45%,#1e3a8a 100%);transition:opacity .45s ease,visibility .45s ease;animation:splashAuto .5s ease 4s forwards}
+.splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;text-align:center;padding:2rem calc(1.5rem + env(safe-area-inset-right,0px)) calc(2rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(1.5rem + env(safe-area-inset-left,0px));color:#fff;background:linear-gradient(150deg,#3b82f6 0%,#2563eb 45%,#1e3a8a 100%);pointer-events:none;transition:opacity .35s ease,visibility .35s ease;animation:splashAuto .4s ease 1.8s forwards}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes splashAuto{to{opacity:0;visibility:hidden;pointer-events:none}}
 .splash-logo{width:104px;height:104px;border-radius:28px;box-shadow:0 24px 50px -14px rgba(2,6,23,.55);animation:splashPop .55s cubic-bezier(.2,1.4,.4,1) both}
@@ -280,6 +289,11 @@ html,body{overscroll-behavior-y:none}
 </head>
 <body>
 <div id="splash" class="splash" aria-hidden="true"><svg class="splash-logo" role="img" aria-label="Skill Swap logo" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='splashGrad' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#3b82f6'/><stop offset='1' stop-color='#1d4ed8'/></linearGradient></defs><rect width='512' height='512' rx='112' fill='url(#splashGrad)'/><g fill='none' stroke='#ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'><path d='M148 198 H332'/><path d='M288 152 L336 198 L288 244'/><path d='M364 314 H180'/><path d='M224 268 L176 314 L224 360'/></g></svg><p class="splash-name">Skill Swap</p><p class="splash-tag">Students teaching students — seekho, sikhao, swap karo.</p><div class="splash-bar"><span></span></div></div>
+<script>/* Splash must never trap the page: hide+remove it on its own timer,
+   independent of the CDN/main script loading. It is pointer-events:none too. */
+(function(){var sp=document.getElementById("splash");if(!sp)return;
+setTimeout(function(){sp.classList.add("hide");
+setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},450);},900);})();</script>
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="app" class="content"></div>
 <div id="overlay"></div>
@@ -353,8 +367,22 @@ function initials(name){return String(name||"?").trim().split(/\s+/).slice(0,2).
 function avatar(u,size){size=size||48;var dot=u.isOnline?'<span class="dot on"></span>':'<span class="dot off"></span>';return '<span class="avatar" style="width:'+size+'px;height:'+size+'px;background:'+esc(u.avatarColor||"#2563eb")+';font-size:'+Math.round(size*0.38)+'px" aria-hidden="true">'+esc(initials(u.fullName))+dot+'</span>';}
 function chip(t,tone){return '<span class="chip '+(tone||"")+'">'+esc(t)+'</span>';}
 function toast(msg,isErr){var o=$("#overlay");var t=document.createElement("div");t.className="toast"+(isErr?" err":"");t.setAttribute("role","status");t.textContent=msg;o.appendChild(t);setTimeout(function(){t.remove();},3600);}
-function openModal(html){$("#overlay").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';}
-function closeModal(){$("#overlay").innerHTML="";ui.askFn=null;}
+/* Single place that decides whether the page behind may scroll.
+   Locked only while a modal, call, mobile drawer or full-screen chat is
+   open; every close path calls this again so scroll always comes back. */
+function syncBodyScroll(){
+  var lock=false;
+  try{
+    lock=(ui.view==="messages"&&!!ui.chatWith&&window.innerWidth<=860)
+      ||(!!ui.drawer&&window.innerWidth<1024)
+      ||!!document.querySelector("#overlay .modal-bg")
+      ||!!document.querySelector("#call-host .call-overlay");
+  }catch(e){lock=false;}
+  document.body.style.overflow=lock?"hidden":"";
+  document.documentElement.style.overflowY=lock?"hidden":"";
+}
+function openModal(html){$("#overlay").innerHTML='<div class="modal-bg" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';syncBodyScroll();}
+function closeModal(){$("#overlay").innerHTML="";ui.askFn=null;syncBodyScroll();}
 function askBox(title,body,btnLabel,fn){ui.askFn=fn;openModal('<h3 class="black" style="font-size:1.25rem">'+esc(title)+'</h3><p class="dim" style="margin:.7rem 0 1.2rem">'+esc(body)+'</p><div class="row" style="justify-content:flex-end"><button class="btn btn-o" data-act="close-modal">Cancel</button><button class="btn btn-red" data-act="ask-yes">'+esc(btnLabel)+'</button></div>');}
 
 function defaultPrefs(){return {theme:"system",accent:"blue",glass:true,glassBlur:"medium",density:"default",fontSize:"medium",reduceMotion:false,
@@ -987,6 +1015,7 @@ function viewLanding(){
   return '<div class="wrap view">'
   +'<header class="spread landing-head" style="padding-bottom:1rem"><div class="row"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><span><span class="black" style="font-size:1.5rem;display:block;line-height:1.1">'+esc(s.platformName)+'</span><span class="dim tiny bold">Student Skill Exchange &amp; Learning Platform</span></span></div>'
   +'<div class="row">'+syncIndicatorHtml()+installBtnHtml("btn-sm")+'<button class="btn btn-g" data-act="go" data-view="login">Log in</button><button class="btn btn-p" data-act="go" data-view="register">Join free</button></div></header>'
+  +(canShowInstall()?'<div style="margin-bottom:1rem">'+installBannerHtml()+'</div>':"")
   +oldLocalNoticeHtml()
   +(s.announcement?'<p class="noticebox" style="margin-bottom:1rem">'+esc(s.announcement)+'</p>':"")
   +'<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:center;gap:2rem;padding:2rem 0">'
@@ -1043,14 +1072,14 @@ function viewLoading(){
   +'<p style="font-size:3rem" aria-hidden="true">☁️</p><h2 class="black" style="font-size:1.7rem;margin-top:.6rem">Connecting to Skill Swap…</h2>'
   +'<p class="dim" style="margin-top:.6rem">Loading your account and shared student data from Supabase.</p>'
   +'<p style="margin-top:1.2rem">'+syncIndicatorHtml()+'</p>'
-  +(canShowInstall()?'<p style="margin-top:1.4rem">'+installBtnHtml()+'</p>':'')+'</div>';
+  +(canShowInstall()?'<p style="margin-top:1.4rem">'+installBtnHtml("install-big")+'</p>':'')+'</div>';
 }
 function viewConnectionError(){
   return '<div class="wrap view" style="max-width:36rem;text-align:center;padding-top:4rem">'
   +'<p style="font-size:3rem" aria-hidden="true">📡</p><h2 class="black" style="font-size:1.7rem;margin-top:.6rem">Connection problem</h2>'
   +'<p class="errbox" style="margin:1rem 0;text-align:left" role="alert">'+esc(ui.connectionError||"Skill Swap could not reach Supabase.")+'</p>'
   +'<p class="dim small">Your account is safe. Check your internet connection, then retry.</p>'
-  +'<div class="row" style="justify-content:center;margin-top:1.4rem"><button class="btn btn-p" data-act="retry-connection">🔄 Retry connection</button>'+installBtnHtml()
+  +'<div class="row" style="justify-content:center;margin-top:1.4rem"><button class="btn btn-p install-big" data-act="retry-connection">🔄 Retry connection</button>'+installBtnHtml("install-big")
   +'<button class="btn btn-o" data-act="logout-now">Log out</button></div></div>';
 }
 function viewAccountStatus(){
@@ -1176,7 +1205,7 @@ function shell(inner){
   +bottom.map(function(n){return '<button class="'+(dockActive===n[0]?"active":"")+'" data-act="go" data-view="'+n[0]+'" aria-label="'+n[1]+'"'+(dockActive===n[0]?' aria-current="page"':"")+'><span class="ic" aria-hidden="true">'+n[2]+'</span><span class="lb">'+n[1]+'</span>'+navBadge(n[0],m)+'</button>';}).join("")
   +'</nav>'
   +(ui.drawer?'<div class="drawer" data-act="drawer-bg"><div class="drawer-panel"><div class="spread" style="padding-bottom:.8rem"><span class="row"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><b>'+esc(s.platformName)+'</b></span><button class="iconbtn" data-act="drawer" aria-label="Close menu">✕</button></div>'
-    +navItems(m)+'<button class="navitem" data-act="logout"><span aria-hidden="true">🚪</span>Log out</button></div></div>':"");
+    +navItems(m)+installNavHtml()+'<button class="navitem" data-act="logout"><span aria-hidden="true">🚪</span>Log out</button></div></div>':"");
 }
 
 /* ---------- dashboard / explore / matches ---------- */
@@ -1206,7 +1235,7 @@ function viewDashboard(){
   var pendingReq=pendingRequestsCount(m.id);
   var quick=[["explore","🔍","Explore Students"],["matches","✨","Smart Matches"],["messages","💬","Messages"],["requests","📥","Requests"],["sessions","📅","Sessions"],["connections","🤝","Connections"],["paid","💳","Paid Learning"],["feed","🌍","Community Feed"],["profile","👤","My Profile"],["achievements","🎖️","Achievements"],["progress","📈","Skill Progress"],["favourites","⭐","Favourites & Wishlist"],["saved","🔖","Saved Profiles"],["schools","🏫","School Directory"],["leaderboard","🏆","Leaderboard & Badges"],["certificates","🎓","Certificates"],["ai","🤖","AI Assistant"],["notifications","🔔","Alerts"],["settings","⚙️","Settings"]];
   if(m.isAdmin)quick.push(["admin","🛡️","Admin Panel"]);
-  return '<div class="view stack">'+oldLocalNoticeHtml()
+  return '<div class="view stack">'+oldLocalNoticeHtml()+installBannerHtml()
   +'<div class="card solid"><div class="row">'+avatar(m,60)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.45rem">Namaste, '+esc(m.fullName.split(" ")[0])+'! 👋</h2>'
   +'<p class="dim small">'+esc(m.studentCode)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · '+onlineText(m)+'</p>'
   +'<p class="small" style="margin-top:.3rem">'+skillChips(m)+' '+wantChips(m)+'</p></div>'
@@ -2254,7 +2283,7 @@ function render(){
     default:html=viewLanding();
   }
   $("#app").innerHTML=html;
-  document.body.style.overflow=(ui.view==="messages"&&ui.chatWith&&window.innerWidth<=860)?"hidden":"";
+  syncBodyScroll();
   var log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;
   updateOffline();
 }
@@ -2921,11 +2950,13 @@ function showCallUI(){
   var host=document.getElementById("call-host");
   if(!host){host=document.createElement("div");host.id="call-host";document.body.appendChild(host);}
   host.innerHTML=html;
+  syncBodyScroll();
   attachCallStreams();
 }
 function removeCallUI(){
   var host=document.getElementById("call-host");
   if(host)host.innerHTML="";
+  syncBodyScroll();
 }
 
 /* ---------- click actions ---------- */
@@ -3385,7 +3416,14 @@ function installBtnHtml(cls,label){
 }
 function installTopBtnHtml(){
   if(!canShowInstall())return "";
-  return '<button class="iconbtn install-app-btn" data-act="install-app" aria-label="Install Skill Swap app">📱 <span class="hide-sm">Install App</span></button>';
+  return '<button class="iconbtn install-app-btn install-top-btn" data-act="install-app" aria-label="Install Skill Swap app">📱 Install App</button>';
+}
+function installBannerHtml(){
+  if(!canShowInstall())return "";
+  return '<div class="install-banner"><span class="logo-mark" aria-hidden="true">📱</span>'
+    +'<div class="ib-text"><p class="black" style="font-size:1.05rem">Skill Swap app install karo</p>'
+    +'<p class="dim small">Home screen par icon aa jayega aur app full-screen khulega — ek tap mein, bina browser bar ke.</p></div>'
+    +installBtnHtml("install-big")+'</div>';
 }
 function installNavHtml(){
   if(!canShowInstall())return "";
@@ -3456,11 +3494,15 @@ function registerServiceWorker(){
 }
 registerServiceWorker();
 function hideSplash(){
-  var sp=document.getElementById("splash");if(!sp)return;
-  sp.classList.add("hide");
-  setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},650);
+  var sp=document.getElementById("splash");
+  if(sp){sp.classList.add("hide");
+  setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},450);}
+  try{syncBodyScroll();}catch(e){}
 }
-setTimeout(hideSplash,1150);
+setTimeout(hideSplash,900);
+/* Rotating / resizing must never leave the page scroll-locked. */
+window.addEventListener("resize",function(){try{syncBodyScroll();}catch(e){}});
+window.addEventListener("orientationchange",function(){try{syncBodyScroll();}catch(e){}});
 initApp();
 </script>
 </body>
