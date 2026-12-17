@@ -160,6 +160,88 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 .syncpill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--border);background:var(--surface);color:var(--dim);border-radius:999px;padding:.42rem .7rem;font-size:.78rem;font-weight:800;white-space:nowrap}
 .syncpill.ok{color:var(--green)}.syncpill.busy{color:var(--amber)}.syncpill.err{color:var(--red);border-color:rgba(220,38,38,.45)}
 @media(max-width:640px){.syncpill .sync-text{display:none}.syncpill{padding:.42rem .55rem}}
+
+/* ---------- WhatsApp/Instagram-style messages ---------- */
+.msgwrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:1rem;align-items:start}
+.msg-list{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;max-height:calc(100dvh - 175px);min-height:420px}
+:root[data-glass="on"] .msg-list{background:var(--glass-bg);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.35);backdrop-filter:blur(var(--glass-blur)) saturate(1.35)}
+.chat-searchbar{padding:.8rem;border-bottom:1px solid var(--border)}
+.chat-searchbar input{width:100%;border:1.5px solid var(--border);border-radius:999px;padding:.65rem 1rem;background:var(--surface2);color:var(--text)}
+.chat-searchbar input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.chat-rows{overflow-y:auto;flex:1}
+.chat-row{display:flex;gap:.75rem;width:100%;text-align:left;border:0;background:transparent;padding:.8rem 1rem;border-bottom:1px solid var(--border);align-items:center;color:var(--text)}
+.chat-row:hover{background:var(--accent-soft)}
+.chat-row.active{background:var(--accent-soft)}
+.chat-row .cr-main{flex:1;min-width:0}
+.chat-row .cr-top{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.chat-row .cr-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row .cr-time{font-size:.72rem;color:var(--dim);flex:none;font-weight:700}
+.chat-row .cr-time.unread{color:var(--green)}
+.chat-row .cr-last{display:flex;justify-content:space-between;gap:.5rem;align-items:center;margin-top:.15rem}
+.chat-row .cr-preview{font-size:.86rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chat-row .cr-preview.unread{color:var(--text);font-weight:700}
+.chat-pane{display:flex;flex-direction:column;height:calc(100dvh - 175px);min-height:480px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow)}
+.chat-head{display:flex;align-items:center;gap:.55rem;padding:.55rem .8rem;background:var(--glass-solid);border-bottom:1px solid var(--border);z-index:2}
+.chat-head .ch-main{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:.2rem;color:var(--text)}
+.chat-head .ch-name{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .ch-sub{font-size:.78rem}
+.round-icon{width:44px;height:44px;min-height:44px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent);font-size:1.12rem;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
+.round-icon:active{transform:scale(.93)}
+.chat-back{display:none}
+.chat-body{flex:1;overflow-y:auto;padding:1rem .9rem;display:flex;flex-direction:column;gap:.45rem;background:radial-gradient(rgba(100,116,139,.14) 1px,transparent 1.4px),linear-gradient(180deg,var(--surface2),var(--bg));background-size:22px 22px,100% 100%}
+.chat-body .bubble{max-width:76%;padding:.55rem .8rem .4rem;border-radius:18px 18px 18px 6px;background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 8px -4px rgba(15,23,42,.18);align-self:flex-start;word-break:break-word;white-space:pre-wrap;line-height:1.45}
+.chat-body .bubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff;border:0;border-radius:18px 18px 6px 18px}
+.chat-body .bubble .meta{font-size:.68rem;opacity:.85;margin-top:.2rem;text-align:right}
+.chat-body .ticks{color:#bae6fd;font-weight:900;letter-spacing:-.12em}
+.date-sep,.call-log{align-self:center;background:var(--surface);border:1px solid var(--border);color:var(--dim);padding:.28rem .75rem;border-radius:999px;font-size:.75rem;font-weight:800;box-shadow:0 2px 8px -4px rgba(15,23,42,.2);margin:.35rem 0}
+.call-log{color:var(--text)}
+.chat-emojirow{display:flex;gap:.35rem;flex-wrap:wrap;padding:.5rem .7rem 0;background:var(--glass-solid)}
+.chat-emojirow button{border:0;background:var(--surface2);border-radius:10px;font-size:1.15rem;padding:.3rem .5rem;min-height:2.5rem;min-width:2.5rem}
+.chat-inputbar{display:flex;gap:.5rem;align-items:center;padding:.6rem .7rem;background:var(--glass-solid);border-top:1px solid var(--border)}
+.chat-input{flex:1;min-width:0;border:1.5px solid var(--border);border-radius:999px;padding:.72rem 1.05rem;background:var(--surface);color:var(--text)}
+.chat-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.send-btn{width:48px;height:48px;min-height:48px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--accent-500),var(--accent-700));color:#fff;font-size:1.1rem;flex:none;box-shadow:0 8px 18px -8px var(--accent-glow);padding:0}
+.chat-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;color:var(--dim);padding:2rem}
+@media(max-width:860px){
+ .msgwrap{grid-template-columns:minmax(0,1fr)}
+ .msg-list{max-height:none;min-height:0}
+ .msgwrap.has-chat .msg-list{display:none}
+ .chat-placeholder{display:none}
+ .chat-pane{position:fixed;inset:0;z-index:70;height:100dvh;min-height:0;border-radius:0;border:0}
+ .chat-head{padding-top:calc(.55rem + env(safe-area-inset-top,0px))}
+ .chat-back{display:inline-flex}
+ .chat-inputbar{padding-bottom:calc(.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .chat-body .bubble{max-width:84%}
+}
+/* ---------- Requests panel ---------- */
+.req-card{display:flex;gap:.8rem;align-items:flex-start}
+.req-card .req-main{flex:1;min-width:0}
+.req-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+/* ---------- Voice / video call overlay ---------- */
+.call-overlay{position:fixed;inset:0;z-index:120;background:linear-gradient(160deg,#020617,#0f172a 55%,#1e3a8a);color:#f8fafc;display:flex;flex-direction:column;overflow:hidden}
+.call-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#020617}
+.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.55);z-index:4;background:#1e293b;box-shadow:0 14px 34px -12px rgba(0,0,0,.7)}
+@media(min-width:768px){.call-local{width:164px}}
+.call-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,.45),transparent 35%,transparent 55%,rgba(2,6,23,.65));z-index:1;pointer-events:none}
+.call-center{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;text-align:center;padding:2rem 1.2rem}
+.call-center.top{justify-content:flex-start;align-items:flex-start;text-align:left;padding:calc(1rem + env(safe-area-inset-top,0px)) 140px 1rem 1.2rem;gap:.2rem}
+.call-center.top .call-name{font-size:1.15rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-center .call-name{font-size:1.7rem;font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.call-center .call-status{color:#cbd5e1;font-weight:700;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.call-avatar-wrap{border-radius:9999px;padding:6px;background:rgba(255,255,255,.14);animation:ringPulseSoft 1.6s ease-in-out infinite}
+@keyframes ringPulseSoft{0%,100%{box-shadow:0 0 0 0 rgba(96,165,250,.45)}50%{box-shadow:0 0 0 20px rgba(96,165,250,0)}}
+.call-controls{position:relative;z-index:3;display:flex;justify-content:center;gap:1.15rem;flex-wrap:wrap;padding:1.1rem 1rem calc(1.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.call-ctrl{display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.call-btn{width:64px;height:64px;min-height:64px;border-radius:999px;border:0;font-size:1.45rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.17);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0}
+.call-btn:active{transform:scale(.93)}
+.call-btn.end{background:#dc2626}
+.call-btn.end .ph{display:inline-block;transform:rotate(135deg)}
+.call-btn.accept{background:#16a34a;animation:ringPulse 1.2s ease-out infinite}
+@keyframes ringPulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}100%{box-shadow:0 0 0 24px rgba(22,163,74,0)}}
+.call-btn.off{background:#f8fafc;color:#0f172a}
+.call-btn-label{font-size:.72rem;font-weight:700;color:#e2e8f0;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+@media(max-width:420px){.bottomnav button{font-size:.52rem}.bottomnav button .ic{width:2rem}}
+
 @media print{.sidebar,.bottomnav,.topbar,.ambient,.toast{display:none!important}.main{padding:0}}
 </style>
 </head>
@@ -167,13 +249,14 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 <div class="ambient" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="app" class="content"></div>
 <div id="overlay"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.0/dist/umd/supabase.js" integrity="sha384-u+WoIPDuDWBj89phSMQ7BgPtSSgBaE3SzejvImZdaCBLVIqftswF/D1qV5j+KYpD" crossorigin="anonymous"></script>
 <script>
 "use strict";
 /* Skill Swap — single-file app backed by Supabase Auth + public.app_records.
    Accounts and shared app data sync across phones through Supabase.
    localStorage is used only for the Supabase session and UI/private preferences.
-   Payments remain test mode and video calling is not configured. */
+   Payments remain test mode. Voice/video calls use WebRTC with Supabase Realtime
+   broadcast signaling; call requests/history persist in the calls collection. */
 var SUPABASE_URL = "https://ukhovpznelrjpvgknzua.supabase.co";
 var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9-7Ieru-IYX9K940vsqPJg_Hv_PCytD"; /* public client key; RLS protects rows */
 var OLD_LS_KEY = "skillswap_official_v1";
@@ -185,8 +268,8 @@ var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settin
   explore:{q:"",cat:"",level:"",mode:"",city:""}, school:{q:"",state:"",district:"",city:"",board:""},
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
   pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
-  askFn:null, bookSkillId:null, rateStars:5, emojiFor:"" };
-var COLLECTIONS = ["users","skills","wanted","connections","messages","sessions","posts","schools","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"];
+  askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"", emojiOpen:false };
+var COLLECTIONS = ["users","skills","wanted","connections","messages","calls","sessions","posts","schools","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"];
 var sb = null;
 var authUser = null;
 var authLoadedFor = "";
@@ -206,6 +289,8 @@ var realtimeConnected = false;
 var pollTimer = null;
 var lastRemoteRefreshAt = 0;
 var localPrefs = {global:{},byUser:{},oldLocalNotice:false};
+var callState = null; /* active/ringing WebRTC call (see call engine) */
+var personalChannel = null; /* my Supabase broadcast channel for call invites */
 var db = null;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -244,7 +329,7 @@ function defaultPrefs(){return {theme:"system",accent:"blue",glass:true,glassBlu
 function defaultPrivacy(){return {publicProfile:true,showOnline:true,showSchool:true,showCity:true,allowMessages:"connections"};}
 
 function emptyDb(){
-  return {users:[],skills:[],wanted:[],connections:[],messages:[],sessions:[],posts:[],schools:[],achievements:[],progress:[],
+  return {users:[],skills:[],wanted:[],connections:[],messages:[],calls:[],sessions:[],posts:[],schools:[],achievements:[],progress:[],
     certs:[],txns:[],reports:[],notifs:[],follows:[],saved:[],blocks:[],favTeachers:[],wishlist:[],reviews:[],support:[],
     categories:CATEGORIES.slice(),
     settings:{commissionPct:10,registrationFee:0,freeClassEnabled:true,freeClassDurationMins:30,announcement:"",platformName:"Skill Swap",logoEmoji:"🔁",cancellationWindowHours:2,
@@ -266,7 +351,7 @@ function isFollowing(a,b){return db.follows.some(function(f){return f.followerId
 function isSaved(a,b){return db.saved.some(function(s){return s.userId===a&&s.targetId===b;});}
 function unreadCount(id){return db.messages.filter(function(m){return m.toId===id&&!m.read;}).length;}
 function unreadNotifs(id){return db.notifs.filter(function(n){return n.userId===id&&!n.read;}).length;}
-function notify(userId,text){if(!userId)return;db.notifs.push({id:uid("notif"),userId:userId,text:text,read:false,createdAt:now()});}
+function notify(userId,text,meta){if(!userId)return;var n={id:uid("notif"),userId:userId,text:text,read:false,createdAt:now()};if(meta){n.kind=meta.kind||"";n.refId=meta.refId||"";}db.notifs.push(n);}
 function addXP(u,amt){if(!u)return;u.xp=(u.xp||0)+amt;var today=new Date().toDateString();if(u.lastActiveDay!==today){var y=new Date(now()-86400000).toDateString();u.streak=(u.lastActiveDay===y)?(u.streak||0)+1:1;u.lastActiveDay=today;}}
 function ratingOf(id){var r=db.reviews.filter(function(x){return x.teacherId===id;});if(!r.length)return null;return (r.reduce(function(a,x){return a+x.stars;},0)/r.length).toFixed(1);}
 function publicUsers(excludeId){return db.users.filter(function(u){return u.status==="active"&&u.id!==excludeId&&u.privacy&&u.privacy.publicProfile&&!isBlocked(excludeId,u.id);});}
@@ -310,7 +395,7 @@ function isUuid(x){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a
 function ownerFor(collection,rec){
   var owner=null;
   if(collection==="users")owner=rec.id;
-  else if(collection==="connections"||collection==="messages"||collection==="reports"||collection==="reviews")owner=rec.fromId;
+  else if(collection==="connections"||collection==="messages"||collection==="calls"||collection==="reports"||collection==="reviews")owner=rec.fromId;
   else if(collection==="sessions")owner=rec.studentId;
   else if(collection==="schools")owner=rec.suggestedBy;
   else if(collection==="follows")owner=rec.followerId;
@@ -467,7 +552,7 @@ async function flushSync(){
   }
 }
 var PUBLIC_COLLECTIONS=["users","skills","wanted","posts","schools","certs","reviews","follows","settings","categories"];
-var PRIVATE_COLLECTIONS=["connections","messages","sessions","notifs","reports","support","txns","blocks","saved","favTeachers","wishlist","achievements","progress"];
+var PRIVATE_COLLECTIONS=["connections","messages","calls","sessions","notifs","reports","support","txns","blocks","saved","favTeachers","wishlist","achievements","progress"];
 async function fetchRows(makeQuery){
   var rows=[];var pageSize=1000;
   for(var from=0;;from+=pageSize){
@@ -607,6 +692,7 @@ async function refreshRemoteData(reason){
     }
     if(syncStatus==="error")setSyncStatus("syncing","Connection back — retrying sync…");
     renderPreservingInput();
+    checkIncomingCallsFromDb();
     if(Object.keys(pendingUpserts).length||Object.keys(pendingDeletes).length)scheduleSync();
     else if(syncStatus!=="syncing")setSyncStatus("saved","Shared data is up to date.");
   }catch(err){
@@ -636,9 +722,11 @@ function handleRemoteRow(payload){
   applyRecordToDb(row.collection,row.data||{});
   mergeLocalPrefsIntoProfile();
   renderPreservingInput();
+  if(row.collection==="calls")checkIncomingCallsFromDb();
 }
 function startRealtimeAndPolling(){
   if(!sb||!authUser)return;
+  startPersonalChannel();
   if(realtimeChannel){try{sb.removeChannel(realtimeChannel);}catch(e){}realtimeChannel=null;}
   realtimeConnected=false;
   try{
@@ -651,6 +739,7 @@ function startRealtimeAndPolling(){
       });
   }catch(e){realtimeConnected=false;}
   if(pollTimer)clearInterval(pollTimer);
+  checkIncomingCallsFromDb();
   pollTimer=setInterval(function(){
     if(!authUser||document.hidden)return;
     /* Poll visible rows every 15s: catches private participant records
@@ -659,6 +748,7 @@ function startRealtimeAndPolling(){
   },15000);
 }
 function stopRealtimeAndPolling(){
+  stopPersonalChannel();
   if(realtimeChannel&&sb){try{sb.removeChannel(realtimeChannel);}catch(e){}}
   realtimeChannel=null;realtimeConnected=false;
   if(pollTimer)clearInterval(pollTimer);pollTimer=null;
@@ -824,7 +914,7 @@ function profileCard(u,opts){
   if(m&&m.id!==u.id){
     actions='<div class="row" style="margin-top:.9rem">'
       +'<button class="btn btn-p btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button>'
-      +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">💬 Message</button>'
+      +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">💬 Message</button><button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+u.id+'" aria-label="Voice call '+esc(u.fullName)+'">📞</button><button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'" aria-label="Video call '+esc(u.fullName)+'">🎥</button>'
         :connBetween(m.id,u.id)&&connBetween(m.id,u.id).status==="pending"?'<button class="btn btn-o btn-sm" disabled>Request pending</button>'
         :'<button class="btn btn-g btn-sm" data-act="connect" data-id="'+u.id+'">🤝 Connect</button>')
       +'<button class="btn btn-o btn-sm" data-act="toggle-save" data-id="'+u.id+'" aria-label="Save profile">'+(isSaved(m.id,u.id)?"🔖 Saved":"🔖 Save")+'</button></div>';
@@ -889,9 +979,9 @@ function viewLanding(){
   +'<div class="card hoverable stack" style="gap:.7rem"><span class="logo-mark" aria-hidden="true">₹</span><h3 class="black" style="font-size:1.25rem">B. First Class FREE + Paid Mentoring</h3><p class="dim small">Get 1 FREE introductory class with any new teacher per skill'+(s.freeClassEnabled?"":" (offer currently off)")+', then continue with transparent pricing ('+s.commissionPct+'% platform fee) and guardian-approved safety. Payments run in test mode.</p><button class="btn btn-g" data-act="go" data-view="register">Try a free first class</button></div></div>'
   +'<div class="card" style="margin-top:1rem"><div class="row"><span style="font-size:1.8rem" aria-hidden="true">🛡️</span><div><h3 class="black">Safe for Students</h3><p class="dim small">Guardian consent for under-18s, in-app messaging only after connection, no public phone numbers or emails, reporting &amp; blocking, and admin moderation.</p></div></div></div></section>'
   +'<section id="all-features" style="padding:1.5rem 0"><h2 class="black" style="text-align:center;font-size:1.8rem">Sab kuch ek hi app mein 🚀</h2>'
-  +'<p class="dim" style="text-align:center;margin:.5rem auto 1.4rem;max-width:36rem">Dock se har feature ek tap par — Home, Explore, Matches, Messages, Sessions, Profile aur Settings. Login ke baad ye sab milta hai:</p>'
+  +'<p class="dim" style="text-align:center;margin:.5rem auto 1.4rem;max-width:36rem">Dock se har feature ek tap par — Home, Explore, Matches, Messages, Requests, Sessions, Profile aur Settings. Login ke baad ye sab milta hai:</p>'
   +'<div class="feat-grid">'
-  +[["✨","Smart Matches"],["🎁","First Class FREE"],["💬","Messages"],["📅","Sessions"],["📚","Learning Room"],["🌍","Community Feed"],["🏆","XP, Badges & Leaderboard"],["🎓","Certificates"],["🤖","AI Assistant"],["🏫","School Directory"],["🎖️","Achievements"],["📈","Skill Progress"],["⭐","Favourites & Wishlist"],["🔖","Saved Profiles"],["💳","Paid Learning"],["⚙️","8-Section Settings"],["🔔","Alerts"],["🛡️","Safety & Admin"]]
+  +[["✨","Smart Matches"],["🎁","First Class FREE"],["💬","Messages"],["📞","Voice & Video Calls"],["📥","Requests Panel"],["📅","Sessions"],["📚","Learning Room"],["🌍","Community Feed"],["🏆","XP, Badges & Leaderboard"],["🎓","Certificates"],["🤖","AI Assistant"],["🏫","School Directory"],["🎖️","Achievements"],["📈","Skill Progress"],["⭐","Favourites & Wishlist"],["🔖","Saved Profiles"],["💳","Paid Learning"],["⚙️","8-Section Settings"],["🔔","Alerts"],["🛡️","Safety & Admin"]]
     .map(function(f){return '<button class="feat-tile" data-act="go" data-view="register"><span class="fic" aria-hidden="true">'+f[0]+'</span>'+f[1]+'</button>';}).join("")
   +'</div></section>'
   +'<section id="new-members" style="padding:1.5rem 0"><div class="card solid" style="text-align:center;padding:2rem 1.25rem"><p style="font-size:2.2rem" aria-hidden="true">🆕</p>'
@@ -1011,7 +1101,7 @@ function viewProfileSetup(){
 }
 
 /* ---------- app shell ---------- */
-var NAV=[["dashboard","Dashboard","🏠"],["explore","Explore Students","🔍"],["matches","Smart Matches","✨"],["messages","Messages","💬"],
+var NAV=[["dashboard","Dashboard","🏠"],["explore","Explore Students","🔍"],["matches","Smart Matches","✨"],["messages","Messages","💬"],["requests","Requests","📥"],
 ["sessions","Sessions","📅"],["paid","Paid Learning","💳"],["feed","Community Feed","🌍"],["profile","My Profile","👤"],
 ["notifications","Alerts","🔔"],["schools","School Directory","🏫"],["saved","Saved Profiles","🔖"],["leaderboard","Leaderboard","🏆"],
 ["certificates","Certificates","🎓"],["achievements","Achievements","🎖️"],["progress","Skill Progress","📈"],
@@ -1021,17 +1111,18 @@ function navBadge(view,m){
   if(view==="notifications"){var n2=unreadNotifs(m.id);return n2?'<span class="badge">'+n2+'</span>':"";}
   if(view==="connections"){var n3=db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";}).length;return n3?'<span class="badge">'+n3+'</span>':"";}
   if(view==="sessions"){var n4=db.sessions.filter(function(x){return x.teacherId===m.id&&x.status==="pending";}).length;return n4?'<span class="badge">'+n4+'</span>':"";}
+  if(view==="requests"){var n5=pendingRequestsCount(m.id);return n5?'<span class="badge">'+n5+'</span>':"";}
   return "";
 }
 function navItems(m){
   var items=NAV.slice();if(m.isAdmin)items.push(["admin","Admin Panel","🛡️"]);
   return items.map(function(n){return '<button class="navitem'+(ui.view===n[0]?" active":"")+'" data-act="go" data-view="'+n[0]+'"><span aria-hidden="true">'+n[2]+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("");
 }
-var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",achievements:"Student Achievements",progress:"Skill Progress Tracker",favourites:"Favourites & Wishlist",ai:"AI Learning Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
+var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",requests:"Requests",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",achievements:"Student Achievements",progress:"Skill Progress Tracker",favourites:"Favourites & Wishlist",ai:"AI Learning Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
 function shell(inner){
   var m=me();var s=db.settings;
-  var bottom=[["dashboard","Home","🏠"],["explore","Explore","🔍"],["matches","Matches","✨"],["messages","Messages","💬"],["sessions","Sessions","📅"],["profile","Profile","👤"],["settings","Settings","⚙️"]];
-  var dockActive={edit:"profile",student:"explore",learning:"sessions",achievements:"profile",progress:"profile",favourites:"profile",saved:"profile",certificates:"profile",leaderboard:"profile",connections:"messages"}[ui.view]||ui.view;
+  var bottom=[["dashboard","Home","🏠"],["explore","Explore","🔍"],["matches","Matches","✨"],["messages","Messages","💬"],["requests","Requests","📥"],["sessions","Sessions","📅"],["profile","Profile","👤"],["settings","Settings","⚙️"]];
+  var dockActive={edit:"profile",student:"explore",learning:"sessions",achievements:"profile",progress:"profile",favourites:"profile",saved:"profile",certificates:"profile",leaderboard:"profile",connections:"requests"}[ui.view]||ui.view;
   return '<div class="shell">'
   +'<aside class="sidebar glassbar"><div class="row" style="padding:.2rem .4rem 1rem"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><span><span class="black" style="font-size:1.25rem;display:block;line-height:1.1">'+esc(s.platformName)+'</span><span class="dim tiny bold">Student Skill Exchange</span></span></div>'
   +navItems(m)
@@ -1061,7 +1152,9 @@ function sessionCard(sess,m){
   var acts="";
   if(sess.status==="pending"&&sess.teacherId===m.id)acts+='<button class="btn btn-green btn-sm" data-act="session-accept" data-id="'+sess.id+'">Accept</button><button class="btn btn-red btn-sm" data-act="session-decline" data-id="'+sess.id+'">Decline</button>';
   if(sess.status==="pending"||sess.status==="accepted")acts+='<button class="btn btn-o btn-sm" data-act="session-cancel" data-id="'+sess.id+'">Cancel</button>';
-  if(sess.status==="accepted")acts+='<button class="btn btn-p btn-sm" data-act="open-learning" data-id="'+sess.id+'">📚 Learning Room</button><button class="btn btn-green btn-sm" data-act="session-complete" data-id="'+sess.id+'">Mark completed</button>';
+  if(sess.status==="accepted")acts+='<button class="btn btn-p btn-sm" data-act="open-learning" data-id="'+sess.id+'">📚 Learning Room</button>'
+    +(other?'<button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+other.id+'" aria-label="Voice call '+esc(other.fullName)+'">📞 Voice call</button><button class="btn btn-g btn-sm" data-act="call-video" data-id="'+other.id+'" aria-label="Video call '+esc(other.fullName)+'">🎥 Video call</button>':"")
+    +'<button class="btn btn-green btn-sm" data-act="session-complete" data-id="'+sess.id+'">Mark completed</button>';
   if(sess.status==="completed"){
     acts+='<button class="btn btn-o btn-sm" data-act="open-learning" data-id="'+sess.id+'">📚 Learning Room</button>';
     var reviewed=db.reviews.some(function(r){return r.sessionId===sess.id&&r.fromId===m.id;});
@@ -1075,8 +1168,8 @@ function sessionCard(sess,m){
 function viewDashboard(){
   var m=me();
   var upcoming=db.sessions.filter(function(s){return (s.studentId===m.id||s.teacherId===m.id)&&(s.status==="pending"||s.status==="accepted");}).slice(0,4);
-  var pendingReq=db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";}).length;
-  var quick=[["explore","🔍","Explore Students"],["matches","✨","Smart Matches"],["messages","💬","Messages"],["sessions","📅","Sessions"],["connections","🤝","Connections"],["paid","💳","Paid Learning"],["feed","🌍","Community Feed"],["profile","👤","My Profile"],["achievements","🎖️","Achievements"],["progress","📈","Skill Progress"],["favourites","⭐","Favourites & Wishlist"],["saved","🔖","Saved Profiles"],["schools","🏫","School Directory"],["leaderboard","🏆","Leaderboard & Badges"],["certificates","🎓","Certificates"],["ai","🤖","AI Assistant"],["notifications","🔔","Alerts"],["settings","⚙️","Settings"]];
+  var pendingReq=pendingRequestsCount(m.id);
+  var quick=[["explore","🔍","Explore Students"],["matches","✨","Smart Matches"],["messages","💬","Messages"],["requests","📥","Requests"],["sessions","📅","Sessions"],["connections","🤝","Connections"],["paid","💳","Paid Learning"],["feed","🌍","Community Feed"],["profile","👤","My Profile"],["achievements","🎖️","Achievements"],["progress","📈","Skill Progress"],["favourites","⭐","Favourites & Wishlist"],["saved","🔖","Saved Profiles"],["schools","🏫","School Directory"],["leaderboard","🏆","Leaderboard & Badges"],["certificates","🎓","Certificates"],["ai","🤖","AI Assistant"],["notifications","🔔","Alerts"],["settings","⚙️","Settings"]];
   if(m.isAdmin)quick.push(["admin","🛡️","Admin Panel"]);
   return '<div class="view stack">'+oldLocalNoticeHtml()
   +'<div class="card solid"><div class="row">'+avatar(m,60)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.45rem">Namaste, '+esc(m.fullName.split(" ")[0])+'! 👋</h2>'
@@ -1087,7 +1180,7 @@ function viewDashboard(){
   +[["🤝 Connections",db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);}).length],
      ["📅 Upcoming sessions",upcoming.length],["💬 Unread messages",unreadCount(m.id)],["🔔 New alerts",unreadNotifs(m.id)]]
     .map(function(x){return '<div class="card" style="padding:1rem"><p class="stat-num">'+x[1]+'</p><p class="dim small">'+x[0]+'</p></div>';}).join("")+'</div>'
-  +(pendingReq?'<p class="noticebox">🤝 You have <b>'+pendingReq+' connection request(s)</b> waiting. <button class="btn btn-g btn-sm" data-act="go" data-view="connections">View requests</button></p>':"")
+  +(pendingReq?'<p class="noticebox">📥 You have <b>'+pendingReq+' request(s)</b> waiting for your reply. <button class="btn btn-g btn-sm" data-act="go" data-view="requests">Open Requests panel</button></p>':"")
   +'<div><h3 class="black" style="margin-bottom:.7rem">🚀 Sab features — All features</h3><div class="feat-grid">'
   +quick.map(function(q){return '<button class="feat-tile" data-act="go" data-view="'+q[0]+'"><span class="fic" aria-hidden="true">'+q[1]+'</span>'+q[2]+navBadge(q[0],m)+'</button>';}).join("")+'</div></div>'
   +'<div><div class="spread" style="margin-bottom:.7rem"><h3 class="black">📅 Upcoming sessions</h3><button class="btn btn-g btn-sm" data-act="go" data-view="sessions">All sessions</button></div>'
@@ -1193,7 +1286,7 @@ function viewStudent(){
   +(u.bio?'<p style="margin-top:.6rem">'+esc(u.bio)+'</p>':"")
   +'<p class="dim small" style="margin-top:.5rem">🗓️ Available: '+esc(u.availableDays||"—")+' · '+esc(u.availableTime||"—")+'</p></div></div>'
   +'<div class="row" style="margin-top:1.1rem">'
-  +(isConnected(m.id,u.id)?'<button class="btn btn-p" data-act="open-chat" data-id="'+u.id+'">💬 Message</button>'
+  +(isConnected(m.id,u.id)?'<button class="btn btn-p" data-act="open-chat" data-id="'+u.id+'">💬 Message</button><button class="btn btn-g" data-act="call-voice" data-id="'+u.id+'">📞 Voice call</button><button class="btn btn-g" data-act="call-video" data-id="'+u.id+'">🎥 Video call</button>'
     :conn&&conn.status==="pending"?'<button class="btn btn-o" disabled>⏳ Request pending</button>'
     :'<button class="btn btn-p" data-act="connect" data-id="'+u.id+'">🤝 Connect</button>')
   +'<button class="btn btn-g" data-act="toggle-follow" data-id="'+u.id+'">'+(isFollowing(m.id,u.id)?"✓ Following":"➕ Follow")+'</button>'
@@ -1227,40 +1320,212 @@ function viewStudent(){
   +'</div></div>';
 }
 
-/* ---------- messages, connections, notifications ---------- */
+/* ---------- messages (WhatsApp/Instagram style), requests, notifications ---------- */
+function chatTimeLabel(ts){
+  if(!ts)return "";
+  var d=new Date(ts),t=new Date();
+  if(d.toDateString()===t.toDateString())return fmtTime(ts);
+  var y=new Date(now()-86400000);
+  if(d.toDateString()===y.toDateString())return "Yesterday";
+  return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+}
+function dayLabel(ts){
+  var d=new Date(ts),t=new Date();
+  if(d.toDateString()===t.toDateString())return "Today";
+  if(d.toDateString()===new Date(now()-86400000).toDateString())return "Yesterday";
+  return fmtDate(ts);
+}
 function viewMessages(){
   var m=me();
   var partners={};
-  db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);}).forEach(function(c){partners[c.fromId===m.id?c.toId:c.fromId]=true;});
-  db.messages.forEach(function(msg){if(msg.fromId===m.id)partners[msg.toId]=true;if(msg.toId===m.id)partners[msg.fromId]=true;});
-  var ids=Object.keys(partners).filter(function(id){return userById(id)&&!isBlocked(m.id,id);});
+  db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);}).forEach(function(c){partners[c.fromId===m.id?c.toId:c.fromId]=c.createdAt||0;});
+  db.messages.forEach(function(msg){if(msg.fromId===m.id)partners[msg.toId]=Math.max(partners[msg.toId]||0,msg.createdAt||0);if(msg.toId===m.id)partners[msg.fromId]=Math.max(partners[msg.fromId]||0,msg.createdAt||0);});
+  var q=(ui.chatSearch||"").trim().toLowerCase();
+  var ids=Object.keys(partners).filter(function(id){var u=userById(id);if(!u||isBlocked(m.id,id))return false;
+    if(q&&(u.fullName+" "+u.username+" "+u.studentCode).toLowerCase().indexOf(q)===-1)return false;return true;})
+    .sort(function(a,b){return (partners[b]||0)-(partners[a]||0);});
   var chat=ui.chatWith?userById(ui.chatWith):null;
-  var listHtml=ids.length?ids.map(function(id){var u=userById(id);
-    var last=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id);}).slice(-1)[0];
+  if(chat&&isBlocked(m.id,chat.id))chat=null;
+  var rowsHtml=ids.length?ids.map(function(id){var u=userById(id);
+    var thread=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id);});
+    var last=thread.slice().sort(function(a,b){return a.createdAt-b.createdAt;}).slice(-1)[0];
     var unread=db.messages.filter(function(x){return x.fromId===id&&x.toId===m.id&&!x.read;}).length;
-    return '<button class="card hoverable" style="width:100%;text-align:left;padding:1rem" data-act="open-chat" data-id="'+id+'"><span class="row">'+avatar(u,44)
-    +'<span style="flex:1;min-width:0"><b>'+esc(u.fullName)+'</b> '+'<br><span class="dim small">'+(last?esc(last.text.slice(0,60)):"Say hello 👋")+'</span></span>'
-    +(unread?'<span class="badge">'+unread+'</span>':"")+'</span></button>';}).join("")
-    :emptyState("💬","No conversations yet","Connect with a student from Explore or Smart Matches, then message them here.");
+    var preview=last?((last.fromId===m.id&&last.type!=="call"?(last.read?"✓✓ ":"✓ "):"")+last.text):"Tap to start chatting 👋";
+    return '<button class="chat-row'+(chat&&chat.id===id?" active":"")+'" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+'">'
+    +avatar(u,52)
+    +'<span class="cr-main"><span class="cr-top"><span class="cr-name">'+esc(u.fullName)+'</span>'
+    +'<span class="cr-time'+(unread?" unread":"")+'">'+(last?chatTimeLabel(last.createdAt):"")+'</span></span>'
+    +'<span class="cr-last"><span class="cr-preview'+(unread?" unread":"")+'">'+esc(preview)+'</span>'
+    +(unread?'<span class="badge">'+unread+'</span>':"")+'</span></span></button>';}).join("")
+    :(q?'<p class="empty">No chats match “'+esc(ui.chatSearch)+'”.</p>'
+      :emptyState("💬","No conversations yet","Connect with a student from Explore or Smart Matches, then message, voice call or video call them here."));
+  var listHtml='<div class="msg-list"><form data-form="chat-search" class="chat-searchbar" role="search">'
+    +'<input id="chat-search" name="q" type="search" placeholder="🔍 Search chats…" value="'+esc(ui.chatSearch||"")+'" autocomplete="off" aria-label="Search chats"></form>'
+    +'<div class="chat-rows">'+rowsHtml+'</div></div>';
   var chatHtml="";
   if(chat){
-    var msgs=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===chat.id)||(x.fromId===chat.id&&x.toId===m.id);});
-    chatHtml='<div class="card solid stack" style="gap:.8rem"><div class="spread"><span class="row">'+avatar(chat,44)+'<span><b>'+esc(chat.fullName)+'</b> '+'<br><span class="small">'+onlineText(chat)+'</span></span></span>'
-    +'<button class="btn btn-g btn-sm" data-act="view-student" data-id="'+chat.id+'">View Profile</button></div>'
-    +'<div class="chatlog" id="chatlog">'
-    +(msgs.length?msgs.map(function(x){var mine=x.fromId===m.id;return '<div class="bubble'+(mine?" me":"")+'">'+esc(x.text)+'<div class="meta">'+fmtDate(x.createdAt)+' · '+fmtTime(x.createdAt)+(mine?(x.read?" · ✓✓ Read":" · ✓ Sent"):"")+'</div></div>';}).join("")
-      :'<p class="dim small" style="text-align:center">No messages yet. Say hello! 👋</p>')
-    +'</div>'
-    +'<div class="row emojirow" aria-label="Insert emoji">'+["😊","👍","🎉","📚","🎸","🔢","🙏","❤️"].map(function(e){return '<button type="button" data-act="emoji" data-emoji="'+e+'" aria-label="Insert '+e+'">'+e+'</button>';}).join("")+'</div>'
-    +'<form data-form="send-msg" class="row"><input type="hidden" name="toId" value="'+chat.id+'">'
-    +'<input class="input" id="msg-input" name="text" placeholder="Type a message…" style="flex:1;min-width:0" autocomplete="off" required>'
-    +'<button class="btn btn-p" type="submit">Send ➤</button></form>'
-    +'</div>';
+    var msgs=db.messages.filter(function(x){return (x.fromId===m.id&&x.toId===chat.id)||(x.fromId===chat.id&&x.toId===m.id);})
+      .slice().sort(function(a,b){return a.createdAt-b.createdAt;});
+    var bodyHtml="",lastDay="";
+    if(!msgs.length)bodyHtml='<p class="dim small" style="text-align:center;margin:auto">No messages yet. Say hello! 👋<br>You can also tap 📞 or 🎥 above to call '+esc(chat.fullName.split(" ")[0])+'.</p>';
+    msgs.forEach(function(x){
+      var day=dayLabel(x.createdAt);
+      if(day!==lastDay){bodyHtml+='<div class="date-sep">'+esc(day)+'</div>';lastDay=day;}
+      if(x.type==="call"){bodyHtml+='<div class="call-log">'+esc(x.text)+' · '+fmtTime(x.createdAt)+'</div>';return;}
+      var mine=x.fromId===m.id;
+      bodyHtml+='<div class="bubble'+(mine?" me":"")+'">'+esc(x.text)
+        +'<div class="meta">'+fmtTime(x.createdAt)+(mine?' <span class="ticks">'+(x.read?"✓✓":"✓")+'</span>':"")+'</div></div>';
+    });
+    chatHtml='<section class="chat-pane" aria-label="Chat with '+esc(chat.fullName)+'">'
+    +'<div class="chat-head"><button class="round-icon chat-back" data-act="chat-back" aria-label="Back to chat list">←</button>'
+    +avatar(chat,44)
+    +'<button class="ch-main" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile"><span class="ch-name">'+esc(chat.fullName)+'</span><br><span class="ch-sub">'+onlineText(chat)+'</span></button>'
+    +'<button class="round-icon" data-act="call-voice" data-id="'+chat.id+'" aria-label="Voice call '+esc(chat.fullName)+'">📞</button>'
+    +'<button class="round-icon" data-act="call-video" data-id="'+chat.id+'" aria-label="Video call '+esc(chat.fullName)+'">🎥</button></div>'
+    +'<div class="chatlog chat-body" id="chatlog">'+bodyHtml+'</div>'
+    +(ui.emojiOpen?'<div class="chat-emojirow" aria-label="Insert emoji">'+["😊","👍","🎉","📚","🎸","🔢","🙏","❤️","😂","🔥"].map(function(e){return '<button type="button" data-act="emoji" data-emoji="'+e+'" aria-label="Insert '+e+'">'+e+'</button>';}).join("")+'</div>':"")
+    +'<form data-form="send-msg" class="chat-inputbar"><input type="hidden" name="toId" value="'+chat.id+'">'
+    +'<button type="button" class="round-icon" data-act="emoji-toggle" aria-label="Emoji">😊</button>'
+    +'<input class="chat-input" id="msg-input" name="text" placeholder="Message…" autocomplete="off" required aria-label="Type a message">'
+    +'<button class="send-btn" type="submit" aria-label="Send message">➤</button></form>'
+    +'</section>';
+  }else{
+    chatHtml='<section class="chat-pane chat-placeholder"><p style="font-size:3rem" aria-hidden="true">💬</p>'
+    +'<h3 class="black" style="color:var(--text)">Your messages</h3>'
+    +'<p class="small">Pick a chat on the left to message, voice call 📞 or video call 🎥 your learning partner.</p></section>';
   }
-  return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">💬 Messages</h2><p class="dim small">Messaging opens after a connection is accepted. Keep conversations inside Skill Swap for safety.</p></div>'
-  +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start">'
-  +'<div class="stack" style="gap:.8rem">'+listHtml+'</div>'+chatHtml+'</div></div>';
+  return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">💬 Messages</h2>'
+  +'<p class="dim small">Chat, voice call and video call open after a connection is accepted. Keep conversations inside Skill Swap for safety.</p></div>'
+  +'<div class="msgwrap'+(chat?" has-chat":"")+'">'+listHtml+chatHtml+'</div></div>';
 }
+
+/* ---------- requests panel ---------- */
+function isFreshRinging(call){return call&&call.status==="ringing"&&(now()-(call.createdAt||0))<60000;}
+function pendingRequestsCount(myId){
+  if(!db)return 0;
+  return db.connections.filter(function(c){return c.toId===myId&&c.status==="pending";}).length
+    +db.sessions.filter(function(x){return x.teacherId===myId&&x.status==="pending";}).length
+    +(db.calls||[]).filter(function(c){return c.toId===myId&&isFreshRinging(c);}).length;
+}
+function reqCardHtml(icon,u,title,sub,actions){
+  if(!u)return "";
+  return '<article class="card req-card">'+avatar(u,52)
+  +'<div class="req-main"><p class="bold">'+icon+' '+esc(u.fullName)+' '+chip(title,"amber")+'</p>'
+  +'<p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+' · '+onlineText(u)+'</p>'
+  +(sub?'<p class="small" style="margin-top:.35rem">'+sub+'</p>':"")
+  +(actions?'<div class="req-actions">'+actions+'</div>':"")
+  +'</div></article>';
+}
+function incomingRequestCards(m){
+  var cards=[];
+  (db.calls||[]).filter(function(c){return c.toId===m.id&&isFreshRinging(c);})
+    .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(c){
+      cards.push(reqCardHtml(c.kind==="video"?"🎥":"📞",userById(c.fromId),
+        c.kind==="video"?"Incoming video call":"Incoming voice call",
+        "Ringing now · "+fmtTime(c.createdAt)+" — accept to join the call.",
+        '<button class="btn btn-green btn-sm" data-act="call-accept" data-id="'+c.id+'">✅ Accept call</button>'
+        +'<button class="btn btn-red btn-sm" data-act="call-reject" data-id="'+c.id+'">✕ Reject</button>'));
+    });
+  db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";})
+    .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(c){
+      cards.push(reqCardHtml("🤝",userById(c.fromId),"Connection request",
+        (c.message?"“"+esc(c.message)+"” · ":"")+fmtDate(c.createdAt)+" · "+fmtTime(c.createdAt),
+        '<button class="btn btn-green btn-sm" data-act="conn-accept" data-id="'+c.id+'">✅ Accept</button>'
+        +'<button class="btn btn-red btn-sm" data-act="conn-reject" data-id="'+c.id+'">✕ Reject</button>'
+        +'<button class="btn btn-g btn-sm" data-act="view-student" data-id="'+c.fromId+'">View Profile</button>'));
+    });
+  db.sessions.filter(function(x){return x.teacherId===m.id&&x.status==="pending";})
+    .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(x){
+      cards.push(reqCardHtml("📅",userById(x.studentId),"Session request",
+        "<b>"+esc(x.skillName)+"</b> · "+esc(x.date)+" · "+esc(x.time)+" · "+x.duration+" min · "
+        +(x.isFreeFirst?"🎁 First Class FREE":x.price>0?"₹"+x.price:"Free exchange"),
+        '<button class="btn btn-green btn-sm" data-act="session-accept" data-id="'+x.id+'">✅ Accept</button>'
+        +'<button class="btn btn-red btn-sm" data-act="session-decline" data-id="'+x.id+'">✕ Reject</button>'
+        +'<button class="btn btn-g btn-sm" data-act="view-student" data-id="'+x.studentId+'">View Profile</button>'));
+    });
+  return cards;
+}
+function viewRequests(){
+  var m=me();
+  var incoming=incomingRequestCards(m);
+  var outgoing=[];
+  (db.calls||[]).filter(function(c){return c.fromId===m.id&&isFreshRinging(c);}).forEach(function(c){
+    outgoing.push(reqCardHtml(c.kind==="video"?"🎥":"📞",userById(c.toId),
+      c.kind==="video"?"Video call ringing…":"Voice call ringing…",
+      "Calling since "+fmtTime(c.createdAt),
+      '<button class="btn btn-red btn-sm" data-act="call-cancel-req" data-id="'+c.id+'">✕ Cancel call</button>'));
+  });
+  db.connections.filter(function(c){return c.fromId===m.id&&c.status==="pending";})
+    .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(c){
+      outgoing.push(reqCardHtml("🤝",userById(c.toId),"Connection request sent",
+        "Sent "+fmtDate(c.createdAt)+" · "+fmtTime(c.createdAt)+" — waiting for their reply.",
+        '<button class="btn btn-o btn-sm" data-act="conn-cancel" data-id="'+c.id+'">Withdraw request</button>'
+        +'<button class="btn btn-g btn-sm" data-act="view-student" data-id="'+c.toId+'">View Profile</button>'));
+    });
+  db.sessions.filter(function(x){return x.studentId===m.id&&x.status==="pending";})
+    .sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(x){
+      outgoing.push(reqCardHtml("📅",userById(x.teacherId),"Session request sent",
+        "<b>"+esc(x.skillName)+"</b> · "+esc(x.date)+" · "+esc(x.time)+" · "+x.duration+" min — waiting for teacher to accept.",
+        '<button class="btn btn-o btn-sm" data-act="session-cancel" data-id="'+x.id+'">Cancel request</button>'));
+    });
+  var history=[];
+  db.connections.filter(function(c){return (c.fromId===m.id||c.toId===m.id)&&c.status!=="pending";}).forEach(function(c){
+    var u=userById(c.fromId===m.id?c.toId:c.fromId);if(!u)return;
+    history.push({ts:c.createdAt,html:reqCardHtml("🤝",u,c.status==="accepted"?"Connected":"Connection declined",
+      (c.fromId===m.id?"You sent this request":"They sent this request")+" · "+fmtDate(c.createdAt),
+      c.status==="accepted"?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">💬 Message</button>'
+        +'<button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+u.id+'" aria-label="Voice call">📞</button>'
+        +'<button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'" aria-label="Video call">🎥</button>':"")});
+  });
+  db.sessions.filter(function(x){return (x.studentId===m.id||x.teacherId===m.id)&&x.status!=="pending";}).forEach(function(x){
+    var u=userById(x.studentId===m.id?x.teacherId:x.studentId);if(!u)return;
+    var label={accepted:"Session accepted",declined:"Session declined",cancelled:"Session cancelled",completed:"Session completed"}[x.status]||x.status;
+    history.push({ts:x.createdAt,html:reqCardHtml("📅",u,label,
+      "<b>"+esc(x.skillName)+"</b> · "+esc(x.date)+" · "+esc(x.time)+" · "+x.duration+" min",
+      x.status==="accepted"?'<button class="btn btn-p btn-sm" data-act="open-learning" data-id="'+x.id+'">📚 Learning Room</button>'
+        +'<button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'">🎥 Video call</button>':"")});
+  });
+  (db.calls||[]).filter(function(c){return (c.fromId===m.id||c.toId===m.id)&&!isFreshRinging(c);}).forEach(function(c){
+    var u=userById(c.fromId===m.id?c.toId:c.fromId);if(!u)return;
+    var st=c.status==="ringing"?"missed":c.status;
+    var label={ended:(c.kind==="video"?"Video call":"Voice call")+(c.durationSec?" · "+fmtCallDuration(c.durationSec):""),
+      missed:"Missed "+(c.kind==="video"?"video":"voice")+" call",
+      rejected:(c.kind==="video"?"Video":"Voice")+" call declined",
+      cancelled:(c.kind==="video"?"Video":"Voice")+" call cancelled",
+      failed:(c.kind==="video"?"Video":"Voice")+" call failed",
+      accepted:(c.kind==="video"?"Video":"Voice")+" call",active:(c.kind==="video"?"Video":"Voice")+" call"}[st]||st;
+    history.push({ts:c.createdAt,html:reqCardHtml(c.kind==="video"?"🎥":"📞",u,label,
+      (c.fromId===m.id?"Outgoing":"Incoming")+" · "+fmtDate(c.createdAt)+" · "+fmtTime(c.createdAt),
+      isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+u.id+'">📞 Call back</button>'
+        +'<button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'">🎥 Video</button>'
+        +'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">💬 Message</button>':"")});
+  });
+  history.sort(function(a,b){return b.ts-a.ts;});
+  return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">📥 Requests</h2>'
+  +'<p class="dim small">Connection, session aur call requests — sab ek hi panel mein. Accept ya Reject yahin se karo.</p></div>'
+  +'<div><h3 class="black" style="margin-bottom:.7rem">📥 Requests for you ('+incoming.length+')</h3>'
+  +(incoming.length?'<div class="stack" style="gap:.8rem">'+incoming.join("")+'</div>'
+    :emptyState("📥","No pending requests","Jab koi student connection, session ya call request bhejega, woh yahan dikhegi — Accept/Reject ke saath."))+'</div>'
+  +'<div><h3 class="black" style="margin-bottom:.7rem">📤 Requests you sent ('+outgoing.length+')</h3>'
+  +(outgoing.length?'<div class="stack" style="gap:.8rem">'+outgoing.join("")+'</div>'
+    :'<p class="card dim">You have not sent any pending requests.</p>')+'</div>'
+  +'<div><h3 class="black" style="margin-bottom:.7rem">🕘 Request &amp; call history</h3>'
+  +(history.length?'<div class="stack" style="gap:.8rem">'+history.slice(0,30).map(function(h){return h.html;}).join("")+'</div>'
+    :'<p class="card dim">Past requests and calls will appear here.</p>')+'</div></div>';
+}
+function viewNotifications(){
+  var m=me();var list=db.notifs.filter(function(n){return n.userId===m.id;}).slice().reverse();
+  var incoming=incomingRequestCards(m);
+  return '<div class="view stack"><div class="spread"><h2 class="black" style="font-size:1.6rem">🔔 Alerts</h2>'
+  +(list.some(function(n){return !n.read;})?'<button class="btn btn-g btn-sm" data-act="notifs-read">Mark all as read</button>':"")+'</div>'
+  +(incoming.length?'<div><h3 class="black" style="margin-bottom:.7rem">⏳ Requests waiting for your reply ('+incoming.length+')</h3>'
+    +'<div class="stack" style="gap:.8rem">'+incoming.join("")+'</div></div>':"")
+  +(list.length?'<div class="stack" style="gap:.7rem">'+list.map(function(n){
+      return '<div class="card" style="padding:1rem;'+(n.read?"opacity:.75":"border-color:var(--accent-500)")+'"><p>'+(n.read?"":"🔵 ")+esc(n.text)+'</p><p class="dim tiny" style="margin-top:.3rem">'+fmtDate(n.createdAt)+' · '+fmtTime(n.createdAt)+'</p></div>';}).join("")+'</div>'
+    :emptyState("🔔","No alerts yet","Connection requests, call alerts, session updates and match alerts will appear here."))
+  +'</div>';
+}
+
 function viewConnections(){
   var m=me();
   var incoming=db.connections.filter(function(c){return c.toId===m.id&&c.status==="pending";});
@@ -1280,15 +1545,6 @@ function viewConnections(){
   +'<div><h3 class="black" style="margin-bottom:.7rem">✅ Connected students ('+accepted.length+')</h3>'
   +(accepted.length?'<div class="grid g3">'+accepted.map(function(c){var u=userById(c.fromId===m.id?c.toId:c.fromId);return u?profileCard(u):"";}).join("")+'</div>'
     :emptyState("🤝","No connections yet","Explore students or check Smart Matches to send your first learning request."))+'</div></div>';
-}
-function viewNotifications(){
-  var m=me();var list=db.notifs.filter(function(n){return n.userId===m.id;}).slice().reverse();
-  return '<div class="view stack"><div class="spread"><h2 class="black" style="font-size:1.6rem">🔔 Alerts</h2>'
-  +(list.some(function(n){return !n.read;})?'<button class="btn btn-g btn-sm" data-act="notifs-read">Mark all as read</button>':"")+'</div>'
-  +(list.length?'<div class="stack" style="gap:.7rem">'+list.map(function(n){
-      return '<div class="card" style="padding:1rem;'+(n.read?"opacity:.75":"border-color:var(--accent-500)")+'"><p>'+(n.read?"":"🔵 ")+esc(n.text)+'</p><p class="dim tiny" style="margin-top:.3rem">'+fmtDate(n.createdAt)+' · '+fmtTime(n.createdAt)+'</p></div>';}).join("")+'</div>'
-    :emptyState("🔔","No alerts yet","Connection requests, session updates and match alerts will appear here."))
-  +'</div>';
 }
 
 /* ---------- sessions, paid learning, learning room ---------- */
@@ -1340,8 +1596,10 @@ function viewLearning(){
   return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="sessions" style="align-self:flex-start">← Back to Sessions</button>'
   +'<div class="card solid stack" style="gap:.6rem"><h2 class="black" style="font-size:1.5rem">📚 Learning Room — '+esc(sess.skillName)+'</h2>'
   +'<p class="dim small">With <b>'+esc(other?other.fullName:"Student")+'</b>'+' · 📅 '+esc(sess.date)+' · 🕐 '+esc(sess.time)+' · '+sess.duration+' min · Status: '+esc(sess.status)+'</p>'
-  +'<p class="noticebox small">🎥 <b>Video calling is not configured yet</b>, so there is no fake call button. Use the shared notes below, message your partner in the app, and meet through your usual class link shared in chat.</p>'
-  +'<div class="row"><button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+(other?other.id:'')+'">💬 Message partner</button>'
+  +'<p class="noticebox small">🎥 <b>Live class call:</b> start a voice or video call with your partner right here — camera/mic permission will be asked when the call starts. Shared notes below stay saved for both of you.</p>'
+  +'<div class="row">'
+  +(other?'<button class="btn btn-p btn-sm" data-act="call-video" data-id="'+other.id+'">🎥 Video call</button><button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+other.id+'">📞 Voice call</button>':"")
+  +'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+(other?other.id:'')+'">💬 Message partner</button>'
   +(sess.status==="accepted"?(myConfirm?'<span class="chip green">✅ You confirmed completion</span>':'<button class="btn btn-green btn-sm" data-act="learning-confirm" data-id="'+sess.id+'">✅ Confirm session completed</button>'):"")
   +(sess.status==="completed"?chip("🎓 Session completed","violet"):"")+'</div>'
   +'<p class="dim tiny">Completion needs confirmation from both student and teacher.</p></div>'
@@ -1822,7 +2080,7 @@ function viewSettings(){
        ["How do I get the school verified badge?","Pick your school in the School Directory (or suggest it). An admin reviews it — the badge appears only after approval. Unverified entries are always marked."],
        ["Is my phone number public?","No. Phone numbers, emails and guardian contacts are never shown publicly. Messaging happens inside Skill Swap after a connection is accepted."],
        ["Where is my data stored?","Your account and shared Skill Swap data are stored in Supabase, so the same ID works on every phone. This browser keeps only your login session and appearance preferences."],
-       ["Video calling?","Not configured yet. Use the Learning Room notes and in-app messages to coordinate with your partner."]]
+       ["Voice & video calling?","Connected students can voice/video call from chat, profiles, sessions and the Learning Room. Calls need camera/mic permission and both students online in Skill Swap. On very strict networks (some office/college Wi-Fi) a call may not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
       .map(function(f){return '<details class="card" style="padding:1rem"><summary class="bold" style="cursor:pointer">'+esc(f[0])+'</summary><p class="dim small" style="margin-top:.5rem">'+esc(f[1])+'</p></details>';}).join("")
     +'</div><form data-form="support" class="stack" style="gap:.8rem"><h4 class="black">Contact support</h4>'
     +'<textarea class="input" name="text" rows="3" placeholder="Describe your problem or question…" required></textarea>'
@@ -1900,6 +2158,7 @@ function viewAdmin(){
 /* ---------- auth logic (Supabase Auth only) ---------- */
 function validPassword(pw){return pw.length>=8&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
 async function doLogout(allDevices){
+  if(callState)finishCall({});
   var profile=myProfile();
   try{
     if(profile&&profile.status==="active"){profile.isOnline=false;profile.lastSeen=now();save();await flushSync();}
@@ -1915,7 +2174,7 @@ async function doLogout(allDevices){
 function go(view){ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
 
 /* ---------- render router ---------- */
-var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
+var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","requests","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
 function render(){
   applyAppearance();
   var m=me();var html="";
@@ -1944,6 +2203,7 @@ function render(){
     case "edit":html=shell(viewEdit());break;
     case "student":html=shell(viewStudent());break;
     case "notifications":html=shell(viewNotifications());break;
+    case "requests":html=shell(viewRequests());break;
     case "settings":html=shell(viewSettings());break;
     case "admin":html=shell(viewAdmin());break;
     case "schools":html=shell(viewSchools());break;
@@ -1959,6 +2219,7 @@ function render(){
     default:html=viewLanding();
   }
   $("#app").innerHTML=html;
+  document.body.style.overflow=(ui.view==="messages"&&ui.chatWith&&window.innerWidth<=860)?"hidden":"";
   var log=$("#chatlog");if(log)log.scrollTop=log.scrollHeight;
   updateOffline();
 }
@@ -1986,7 +2247,7 @@ function sendConnection(m,targetId){
   if(connBetween(m.id,targetId)){toast("A connection already exists with this student.");return;}
   var c={id:uid("conn"),fromId:m.id,toId:targetId,message:"Hi! I found you on Skill Swap. Let us learn together!",status:"pending",createdAt:now()};
   db.connections.push(c);
-  notify(targetId,"🤝 "+m.fullName+" sent you a learning request.");
+  notify(targetId,"🤝 "+m.fullName+" sent you a learning request.",{kind:"connection",refId:c.id});
   toast("Learning request sent to "+target.fullName+" 🤝");
   save();render();
 }
@@ -2042,9 +2303,594 @@ function bookSession(m,teacherId,skillId,method,date,time,duration){
   db.sessions.push(sess);
   if(price>0)db.txns.push({id:uid("txn"),userId:m.id,teacherId:teacherId,sessionId:sess.id,amount:price,
     label:"Paid session: "+skill.skillName+" with "+teacher.fullName+" (platform fee ₹"+commission+", teacher earns ₹"+teacherEarns+")",status:"paid (test mode)",createdAt:now()});
-  notify(teacherId,"📅 "+m.fullName+" requested a "+skill.skillName+" session on "+date+" at "+time+".");
+  notify(teacherId,"📅 "+m.fullName+" requested a "+skill.skillName+" session on "+date+" at "+time+".",{kind:"session",refId:sess.id});
   toast(isFreeFirst?"🎁 Free first class requested with "+teacher.fullName+" — waiting for them to accept.":"Session request sent to "+teacher.fullName+" 📅");
   save();go("sessions");return null;
+}
+
+
+/* ---------- voice & video calls (WebRTC + Supabase Realtime signaling) ----------
+   Signaling (invite/offer/answer/ICE/hangup) travels over Supabase Realtime
+   broadcast channels. The call request itself is a "calls" app_records row, so
+   it persists in Requests/Notifications/history even if a signal is missed.
+   Media is peer-to-peer with free public STUN servers. There is no TURN relay
+   yet, so calls on very strict networks (some office/college Wi-Fi) may fail
+   to connect — the UI says so honestly instead of faking a call. */
+var CALL_ICE_SERVERS=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];
+var ringAudio=null,ringTimer=null,vibrateTimer=null;
+function fmtCallDuration(sec){sec=Math.max(0,Math.round(sec||0));var m=Math.floor(sec/60),s=sec%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}
+function callKindLabel(kind){return kind==="video"?"video call":"voice call";}
+function canCallPeer(m,peerId){
+  if(!m||!peerId||peerId===m.id)return false;
+  if(isBlocked(m.id,peerId))return false;
+  if(isConnected(m.id,peerId))return true;
+  return db.sessions.some(function(x){return x.status==="accepted"&&
+    ((x.studentId===m.id&&x.teacherId===peerId)||(x.teacherId===m.id&&x.studentId===peerId));});
+}
+function mediaErrorMessage(err,kind){
+  var name=(err&&err.name)||"";
+  if(name==="NotAllowedError"||name==="SecurityError")
+    return "Camera/mic permission was denied. Allow "+(kind==="video"?"camera and microphone":"microphone")+" permission for Skill Swap in your browser settings, then try the call again.";
+  if(name==="NotFoundError"||name==="OverconstrainedError")
+    return (kind==="video"?"No camera/microphone was found on this device.":"No microphone was found on this device.")+" Connect one and try again.";
+  if(name==="NotReadableError")
+    return "Your camera/mic is busy in another app. Close that app and try the call again.";
+  return "Could not start your camera/mic: "+((err&&err.message)||err);
+}
+async function getCallMedia(kind){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    throw new Error("This browser does not support camera/mic calls. Open Skill Swap in Chrome or Safari over HTTPS and try again.");
+  return navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true},
+    video:kind==="video"?{facingMode:"user",width:{ideal:640},height:{ideal:480}}:false});
+}
+function waitForRowSync(rowId,timeoutMs){
+  return new Promise(function(resolve){
+    var started=now();
+    (function check(){
+      if(remoteSnapshot[rowId])return resolve(true);
+      if(now()-started>timeoutMs)return resolve(false);
+      setTimeout(check,250);
+    })();
+  });
+}
+function updateCallRecord(callId,patch){
+  var rec=(db.calls||[]).find(function(c){return c.id===callId;});
+  if(rec)Object.assign(rec,patch);
+  return rec;
+}
+function logCallMessage(text){
+  if(!callState||callState.logged||!authUser)return;
+  callState.logged=true;
+  db.messages.push({id:uid("msg"),fromId:authUser.id,toId:callState.peerId,text:text,type:"call",read:true,createdAt:now()});
+}
+/* ----- ringtone / vibration ----- */
+function startRingtone(incoming){
+  stopRingtone();
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){ringAudio=new AC();if(ringAudio.resume)ringAudio.resume();
+      var beep=function(){if(!ringAudio)return;try{
+        var o=ringAudio.createOscillator(),g=ringAudio.createGain();
+        o.frequency.value=incoming?880:440;o.type="sine";
+        g.gain.setValueAtTime(0.0001,ringAudio.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.12,ringAudio.currentTime+0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001,ringAudio.currentTime+0.7);
+        o.connect(g);g.connect(ringAudio.destination);o.start();o.stop(ringAudio.currentTime+0.75);
+      }catch(e){}};
+      beep();ringTimer=setInterval(beep,incoming?1600:3000);}
+  }catch(e){}
+  if(incoming&&navigator.vibrate){
+    try{navigator.vibrate([400,200,400]);}catch(e){}
+    vibrateTimer=setInterval(function(){try{navigator.vibrate([400,200,400]);}catch(e){}},2200);
+  }
+}
+function stopRingtone(){
+  if(ringTimer)clearInterval(ringTimer);ringTimer=null;
+  if(vibrateTimer)clearInterval(vibrateTimer);vibrateTimer=null;
+  if(navigator.vibrate){try{navigator.vibrate(0);}catch(e){}}
+  if(ringAudio){try{ringAudio.close();}catch(e){}ringAudio=null;}
+}
+/* ----- personal channel: call invites reach me wherever I am in the app ----- */
+function startPersonalChannel(){
+  if(!sb||!authUser||personalChannel)return;
+  try{
+    personalChannel=sb.channel("skillswap-user-"+authUser.id,{config:{broadcast:{self:false}}})
+      .on("broadcast",{event:"call-signal"},function(msg){onPersonalSignal(msg.payload||{});})
+      .subscribe();
+  }catch(e){personalChannel=null;}
+}
+function stopPersonalChannel(){
+  if(personalChannel&&sb){try{sb.removeChannel(personalChannel);}catch(e){}}
+  personalChannel=null;
+}
+function sendPersonalSignal(peerId,payload){
+  if(!sb||!authUser||!peerId)return Promise.resolve(false);
+  var body=Object.assign({fromId:authUser.id,toId:peerId},payload||{});
+  return new Promise(function(resolve){
+    var ch=null,done=false;
+    function finish(ok){if(done)return;done=true;
+      setTimeout(function(){if(ch){try{sb.removeChannel(ch);}catch(e){}}},1200);resolve(ok);}
+    try{
+      ch=sb.channel("skillswap-user-"+peerId,{config:{broadcast:{self:false}}});
+      ch.subscribe(function(status){
+        if(status==="SUBSCRIBED"){
+          ch.send({type:"broadcast",event:"call-signal",payload:body})
+            .then(function(){finish(true);}).catch(function(){finish(false);});
+        }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")finish(false);
+      });
+      setTimeout(function(){finish(false);},6000);
+    }catch(e){finish(false);}
+  });
+}
+async function onPersonalSignal(payload){
+  var m=me();if(!m||!payload||payload.toId!==m.id||!payload.fromId||payload.fromId===m.id)return;
+  if(payload.type==="invite"){
+    if(callState){
+      if(callState.callId!==payload.callId)
+        sendPersonalSignal(payload.fromId,{type:"rejected",callId:payload.callId,reason:"busy"});
+      return;
+    }
+    /* Verify the persisted call request before ringing (signals alone are not trusted). */
+    var rec=null;
+    try{
+      var res=await sb.from("app_records").select("id,collection,owner,data")
+        .eq("id","calls:"+payload.callId).maybeSingle();
+      if(!res.error&&res.data&&res.data.data)rec=normalizeRecord("calls",res.data.data);
+    }catch(e){}
+    if(!rec){await refreshRemoteData("call-invite");
+      rec=(db.calls||[]).find(function(c){return c.id===payload.callId;})||null;}
+    if(!rec||rec.toId!==m.id||rec.fromId!==payload.fromId||!isFreshRinging(rec))return;
+    if(isBlocked(m.id,rec.fromId))return;
+    applyRecordToDb("calls",rec);
+    showIncomingCall(rec);
+    return;
+  }
+  if(!callState||payload.callId!==callState.callId)return;
+  var peer=userById(callState.peerId);
+  var peerName=peer?peer.fullName.split(" ")[0]:"Your partner";
+  if(payload.type==="rejected"){
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" declined");
+    finishCall({status:"rejected",toastMsg:payload.reason==="busy"
+      ?"📞 "+peerName+" is busy on another call."
+      :"📞 "+peerName+" declined the "+callKindLabel(callState.kind)+"."});
+  }else if(payload.type==="cancelled"||payload.type==="missed"){
+    finishCall({toastMsg:"📞 "+peerName+" cancelled the "+callKindLabel(callState.kind)+"."});
+  }else if(payload.type==="failed"){
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" could not connect");
+    finishCall({status:"failed",toastMsg:"⚠️ "+peerName+" could not join the call (camera/mic or network issue).",toastErr:true});
+  }
+}
+function showIncomingCall(rec){
+  if(callState)return;
+  var peer=userById(rec.fromId);
+  callState={callId:rec.id,peerId:rec.fromId,peerName:peer?peer.fullName:"Student",
+    kind:rec.kind==="video"?"video":"voice",role:"callee",phase:"ringing-in",
+    pc:null,localStream:null,remoteStream:null,channel:null,muted:false,camOff:false,
+    speakerOn:false,connectedAt:0,timerInt:null,pendingIce:[],remoteDesc:false,
+    logged:false,finished:false,recordSaved:true,
+    ringTimeout:setTimeout(function(){
+      if(callState&&callState.phase==="ringing-in")
+        finishCall({toastMsg:"📞 Missed "+callKindLabel(rec.kind)+" from "+(peer?peer.fullName:"a student")+"."});
+    },50000)};
+  showCallUI();startRingtone(true);
+  renderPreservingInput();
+}
+function checkIncomingCallsFromDb(){
+  var m=me();if(!m||!db.calls)return;
+  /* Outgoing call left ringing by a closed tab: mark missed once. */
+  db.calls.filter(function(c){return c.fromId===m.id&&c.status==="ringing"&&!isFreshRinging(c)
+      &&(!callState||callState.callId!==c.id);})
+    .forEach(function(c){c.status="missed";c.endedAt=now();
+      notify(c.toId,"📞 Missed "+callKindLabel(c.kind)+" from "+m.fullName+".",{kind:"call",refId:c.id});save();});
+  if(callState){syncCallStateFromDb();return;}
+  var ringing=db.calls.filter(function(c){return c.toId===m.id&&isFreshRinging(c)&&!isBlocked(m.id,c.fromId);})
+    .sort(function(a,b){return b.createdAt-a.createdAt;})[0];
+  if(ringing)showIncomingCall(ringing);
+}
+function syncCallStateFromDb(){
+  if(!callState||callState.finished)return;
+  var rec=(db.calls||[]).find(function(c){return c.id===callState.callId;});
+  if(!rec)return;
+  if(callState.phase==="ringing-out"&&rec.status==="rejected"){
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" declined");
+    finishCall({toastMsg:"📞 The "+callKindLabel(callState.kind)+" was declined."});
+  }else if(callState.phase==="ringing-in"&&(rec.status==="cancelled"||rec.status==="missed")){
+    finishCall({toastMsg:"📞 The caller cancelled the "+callKindLabel(callState.kind)+"."});
+  }else if(callState.phase==="active"&&rec.status==="ended"){
+    finishCall({toastMsg:"📞 Call ended."});
+  }
+}
+/* ----- per-call signaling channel (offer/answer/ICE) ----- */
+function joinCallChannel(){
+  return new Promise(function(resolve,reject){
+    if(!sb||!callState)return reject(new Error("Not connected."));
+    var settled=false;
+    try{
+      callState.channel=sb.channel("skillswap-call-"+callState.callId,{config:{broadcast:{self:false}}})
+        .on("broadcast",{event:"signal"},function(msg){onCallSignal(msg.payload||{});})
+        .subscribe(function(status){
+          if(settled)return;
+          if(status==="SUBSCRIBED"){settled=true;resolve(true);}
+          else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+            settled=true;reject(new Error("Call signaling channel could not connect. Check your internet and try again."));}
+        });
+      setTimeout(function(){if(!settled){settled=true;reject(new Error("Call signaling timed out. Check your internet and try again."));}},9000);
+    }catch(e){reject(e);}
+  });
+}
+function broadcastSignal(payload){
+  if(!callState||!callState.channel||!authUser)return;
+  try{callState.channel.send({type:"broadcast",event:"signal",
+    payload:Object.assign({fromId:authUser.id,callId:callState.callId},payload||{})});}catch(e){}
+}
+function setupPeerConnection(){
+  var pc=new RTCPeerConnection({iceServers:CALL_ICE_SERVERS});
+  callState.pc=pc;
+  if(callState.localStream)
+    callState.localStream.getTracks().forEach(function(t){pc.addTrack(t,callState.localStream);});
+  pc.onicecandidate=function(e){
+    if(e.candidate)broadcastSignal({type:"ice",candidate:e.candidate.toJSON?e.candidate.toJSON():e.candidate});
+  };
+  pc.ontrack=function(e){
+    if(!callState||callState.finished)return;
+    if(e.streams&&e.streams[0])callState.remoteStream=e.streams[0];
+    else{if(!callState.remoteStream)callState.remoteStream=new MediaStream();
+      callState.remoteStream.addTrack(e.track);}
+    attachCallStreams();markCallActive();
+  };
+  pc.onconnectionstatechange=function(){
+    if(!callState||callState.finished||callState.pc!==pc)return;
+    if(pc.connectionState==="connected")markCallActive();
+    else if(pc.connectionState==="disconnected")setCallStatus("Reconnecting… check your internet");
+    else if(pc.connectionState==="failed"){
+      var wasCaller=callState.role==="caller";
+      if(wasCaller)logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" could not connect");
+      finishCall({status:"failed",toastErr:true,
+        toastMsg:"⚠️ Call could not connect. This can happen on strict Wi-Fi networks without a TURN relay — try mobile data or another network."});
+    }
+  };
+  return pc;
+}
+async function flushPendingIce(){
+  if(!callState||!callState.pc||!callState.remoteDesc)return;
+  var queued=callState.pendingIce.splice(0);
+  for(var i=0;i<queued.length;i++){
+    try{await callState.pc.addIceCandidate(new RTCIceCandidate(queued[i]));}catch(e){}
+  }
+}
+async function onCallSignal(payload){
+  if(!callState||callState.finished||!payload||payload.callId!==callState.callId)return;
+  if(payload.fromId!==callState.peerId)return;
+  try{
+    if(payload.type==="accept"&&callState.role==="caller"){
+      stopRingtone();callState.phase="connecting";setCallStatus("Connecting…");
+      if(callState.pc.localDescription){
+        broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp});
+      }else{
+        var offer=await callState.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:callState.kind==="video"});
+        await callState.pc.setLocalDescription(offer);
+        broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp});
+      }
+    }else if(payload.type==="offer"&&callState.role==="callee"){
+      if(callState.remoteDesc)return;
+      await callState.pc.setRemoteDescription(new RTCSessionDescription({type:"offer",sdp:payload.sdp}));
+      callState.remoteDesc=true;await flushPendingIce();
+      var answer=await callState.pc.createAnswer();
+      await callState.pc.setLocalDescription(answer);
+      broadcastSignal({type:"answer",sdp:callState.pc.localDescription.sdp});
+    }else if(payload.type==="answer"&&callState.role==="caller"){
+      await callState.pc.setRemoteDescription(new RTCSessionDescription({type:"answer",sdp:payload.sdp}));
+      callState.remoteDesc=true;await flushPendingIce();
+    }else if(payload.type==="ice"&&payload.candidate){
+      if(callState.remoteDesc&&callState.pc){
+        try{await callState.pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){}
+      }else callState.pendingIce.push(payload.candidate);
+    }else if(payload.type==="media-state"){
+      var chipEl=document.getElementById("call-peer-state");
+      if(chipEl){var bits=[];if(payload.muted)bits.push("🔇 Muted");if(payload.camOff)bits.push("📷 Camera off");
+        chipEl.textContent=bits.join(" · ");chipEl.style.display=bits.length?"block":"none";}
+    }else if(payload.type==="hangup"){
+      finishCall({toastMsg:"📞 Call ended."});
+    }
+  }catch(err){
+    if(callState&&!callState.finished)
+      finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ Call setup failed: "+((err&&err.message)||err)});
+  }
+}
+function markCallActive(){
+  if(!callState||callState.finished||callState.phase==="active")return;
+  callState.phase="active";callState.connectedAt=now();stopRingtone();
+  if(callState.ringTimeout){clearTimeout(callState.ringTimeout);callState.ringTimeout=null;}
+  if(callState.role==="caller")updateCallRecord(callState.callId,{status:"active",startedAt:callState.connectedAt});
+  else updateCallRecord(callState.callId,{status:"active"});
+  save();showCallUI();
+  if(callState.timerInt)clearInterval(callState.timerInt);
+  callState.timerInt=setInterval(function(){
+    var el=document.getElementById("call-timer");
+    if(el&&callState&&callState.connectedAt)
+      el.textContent=fmtCallDuration((now()-callState.connectedAt)/1000);
+  },500);
+}
+/* ----- start / accept / reject / end ----- */
+async function startCall(peerId,kind){
+  var m=me();var peer=userById(peerId);
+  if(!m||!peer)return;
+  if(callState){toast("You are already on a call. End it before starting another.",true);return;}
+  if(!canCallPeer(m,peerId)){toast("Calls open after the connection is accepted (or for an accepted session). Send a learning request first 🤝",true);return;}
+  if(!sb||!authUser){toast("You are not connected. Check your internet and try again.",true);return;}
+  if(!window.RTCPeerConnection){toast("This browser does not support voice/video calls. Try Chrome or Safari.",true);return;}
+  callState={callId:uid("call"),peerId:peerId,peerName:peer.fullName,kind:kind,role:"caller",
+    phase:"connecting",pc:null,localStream:null,remoteStream:null,channel:null,muted:false,
+    camOff:false,speakerOn:false,connectedAt:0,timerInt:null,pendingIce:[],remoteDesc:false,
+    logged:false,finished:false,recordSaved:false,ringTimeout:null};
+  showCallUI();setCallStatus(kind==="video"?"Starting video call… allow camera & mic":"Starting voice call… allow microphone");
+  try{
+    callState.localStream=await getCallMedia(kind);
+  }catch(err){
+    finishCall({toastErr:true,toastMsg:mediaErrorMessage(err,kind)});return;
+  }
+  if(!callState||callState.finished)return;
+  attachCallStreams();
+  var rec={id:callState.callId,fromId:m.id,toId:peerId,kind:kind,status:"ringing",
+    createdAt:now(),startedAt:null,endedAt:null,durationSec:0};
+  db.calls.push(rec);callState.recordSaved=true;
+  notify(peerId,(kind==="video"?"🎥 ":"📞 ")+m.fullName+" is "+callKindLabel(kind)+"ing you…",{kind:"call",refId:rec.id});
+  save();
+  var synced=await waitForRowSync("calls:"+rec.id,8000);
+  if(!callState||callState.finished)return;
+  if(!synced&&syncStatus==="error"){
+    finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ Call request could not be saved (sync failed). Check your internet and try again."});return;
+  }
+  try{
+    setupPeerConnection();
+    await joinCallChannel();
+  }catch(err){
+    sendPersonalSignal(peerId,{type:"cancelled",callId:rec.id});
+    finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ "+((err&&err.message)||err)});return;
+  }
+  if(!callState||callState.finished)return;
+  callState.phase="ringing-out";showCallUI();startRingtone(false);
+  sendPersonalSignal(peerId,{type:"invite",callId:rec.id,kind:kind});
+  callState.ringTimeout=setTimeout(function(){
+    if(callState&&callState.phase==="ringing-out"){
+      var p=userById(callState.peerId);
+      notify(callState.peerId,"📞 Missed "+callKindLabel(callState.kind)+" from "+m.fullName+".",{kind:"call",refId:callState.callId});
+      sendPersonalSignal(callState.peerId,{type:"missed",callId:callState.callId});
+      logCallMessage((callState.kind==="video"?"🎥":"📞")+" Missed "+callKindLabel(callState.kind));
+      finishCall({status:"missed",toastMsg:"📞 No answer from "+(p?p.fullName.split(" ")[0]:"your partner")+". They will see a missed-call alert."});
+    }
+  },45000);
+}
+async function acceptCall(callId){
+  var m=me();if(!m)return;
+  if(!callState){
+    var rec=(db.calls||[]).find(function(c){return c.id===callId;});
+    if(!rec||rec.toId!==m.id||!isFreshRinging(rec)){toast("This call is no longer ringing.",true);render();return;}
+    showIncomingCall(rec);
+  }
+  if(!callState||callState.callId!==callId||callState.role!=="callee")return;
+  if(callState.phase==="connecting"||callState.phase==="active")return;
+  stopRingtone();
+  if(callState.ringTimeout){clearTimeout(callState.ringTimeout);callState.ringTimeout=null;}
+  callState.phase="connecting";showCallUI();
+  setCallStatus(callState.kind==="video"?"Joining… allow camera & mic":"Joining… allow microphone");
+  try{
+    callState.localStream=await getCallMedia(callState.kind);
+  }catch(err){
+    var peerId=callState.peerId,cid=callState.callId;
+    updateCallRecord(cid,{status:"failed",endedAt:now()});
+    notify(peerId,"⚠️ "+m.fullName+" could not join the "+callKindLabel(callState.kind)+" (camera/mic issue).",{kind:"call",refId:cid});
+    sendPersonalSignal(peerId,{type:"failed",callId:cid});
+    finishCall({toastErr:true,toastMsg:mediaErrorMessage(err,callState.kind)});return;
+  }
+  if(!callState||callState.finished)return;
+  attachCallStreams();
+  try{
+    setupPeerConnection();
+    await joinCallChannel();
+  }catch(err){
+    var pid=callState.peerId,cid2=callState.callId;
+    updateCallRecord(cid2,{status:"failed",endedAt:now()});
+    sendPersonalSignal(pid,{type:"failed",callId:cid2});
+    finishCall({toastErr:true,toastMsg:"⚠️ "+((err&&err.message)||err)});return;
+  }
+  if(!callState||callState.finished)return;
+  updateCallRecord(callState.callId,{status:"accepted"});save();
+  setCallStatus("Connecting…");
+  broadcastSignal({type:"accept"});
+  var acceptTries=0;
+  callState.acceptRetry=setInterval(function(){
+    if(!callState||callState.finished||callState.remoteDesc||callState.phase==="active"||++acceptTries>6){
+      if(callState&&callState.acceptRetry)clearInterval(callState.acceptRetry);return;}
+    broadcastSignal({type:"accept"});
+  },4000);
+}
+function rejectCall(callId){
+  var m=me();if(!m)return;
+  if(callState&&callState.callId===callId&&callState.role==="callee"){
+    var peerId=callState.peerId;
+    notify(peerId,"📞 "+m.fullName+" declined your "+callKindLabel(callState.kind)+".",{kind:"call",refId:callId});
+    sendPersonalSignal(peerId,{type:"rejected",callId:callId});
+    finishCall({status:"rejected",toastMsg:"Call declined."});
+    return;
+  }
+  var rec=(db.calls||[]).find(function(c){return c.id===callId;});
+  if(rec&&rec.toId===m.id&&isFreshRinging(rec)){
+    rec.status="rejected";rec.endedAt=now();
+    notify(rec.fromId,"📞 "+m.fullName+" declined your "+callKindLabel(rec.kind)+".",{kind:"call",refId:callId});
+    sendPersonalSignal(rec.fromId,{type:"rejected",callId:callId});
+    save();render();toast("Call declined.");
+  }else{toast("This call is no longer ringing.",true);render();}
+}
+function cancelOutgoingCall(callId){
+  var m=me();if(!m)return;
+  if(callState&&callState.callId===callId){endCurrentCall();return;}
+  var rec=(db.calls||[]).find(function(c){return c.id===callId;});
+  if(rec&&rec.fromId===m.id&&isFreshRinging(rec)){
+    rec.status="cancelled";rec.endedAt=now();
+    notify(rec.toId,"📞 "+m.fullName+" cancelled the "+callKindLabel(rec.kind)+".",{kind:"call",refId:callId});
+    sendPersonalSignal(rec.toId,{type:"cancelled",callId:callId});
+    db.messages.push({id:uid("msg"),fromId:m.id,toId:rec.toId,type:"call",read:true,createdAt:now(),
+      text:(rec.kind==="video"?"🎥":"📞")+" "+callKindLabel(rec.kind)+" cancelled"});
+    save();render();toast("Call cancelled.");
+  }else{toast("This call is no longer ringing.",true);render();}
+}
+function endCurrentCall(){
+  if(!callState)return;
+  var m=me();
+  if(callState.phase==="ringing-in"){rejectCall(callState.callId);return;}
+  if(callState.phase==="active"){
+    var dur=callState.connectedAt?(now()-callState.connectedAt)/1000:0;
+    broadcastSignal({type:"hangup"});
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" · "+fmtCallDuration(dur));
+    finishCall({status:"ended",durationSec:Math.round(dur),toastMsg:"📞 Call ended · "+fmtCallDuration(dur)});
+    return;
+  }
+  /* ringing-out / connecting: cancel */
+  if(callState.recordSaved){
+    sendPersonalSignal(callState.peerId,{type:"cancelled",callId:callState.callId});
+    if(m)notify(callState.peerId,"📞 "+m.fullName+" cancelled the "+callKindLabel(callState.kind)+".",{kind:"call",refId:callState.callId});
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" cancelled");
+    finishCall({status:"cancelled",toastMsg:"Call cancelled."});
+  }else finishCall({});
+}
+function finishCall(opts){
+  opts=opts||{};
+  if(!callState||callState.finished)return;
+  var cs=callState;cs.finished=true;
+  stopRingtone();
+  if(cs.ringTimeout)clearTimeout(cs.ringTimeout);
+  if(cs.timerInt)clearInterval(cs.timerInt);
+  if(cs.acceptRetry)clearInterval(cs.acceptRetry);
+  if(opts.status&&cs.recordSaved){
+    updateCallRecord(cs.callId,{status:opts.status,endedAt:now(),
+      durationSec:opts.durationSec!=null?opts.durationSec:(cs.connectedAt?Math.round((now()-cs.connectedAt)/1000):0)});
+  }
+  if(cs.localStream)cs.localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
+  if(cs.pc){try{cs.pc.onicecandidate=null;cs.pc.ontrack=null;cs.pc.onconnectionstatechange=null;cs.pc.close();}catch(e){}}
+  if(cs.channel&&sb){try{sb.removeChannel(cs.channel);}catch(e){}}
+  callState=null;
+  removeCallUI();
+  save();
+  if(me())renderPreservingInput();
+  if(opts.toastMsg)toast(opts.toastMsg,!!opts.toastErr);
+}
+function toggleCallMute(){
+  if(!callState||!callState.localStream)return;
+  callState.muted=!callState.muted;
+  callState.localStream.getAudioTracks().forEach(function(t){t.enabled=!callState.muted;});
+  broadcastSignal({type:"media-state",muted:callState.muted,camOff:callState.camOff});
+  refreshCallControls();
+}
+function toggleCallCam(){
+  if(!callState||!callState.localStream||callState.kind!=="video")return;
+  callState.camOff=!callState.camOff;
+  callState.localStream.getVideoTracks().forEach(function(t){t.enabled=!callState.camOff;});
+  broadcastSignal({type:"media-state",muted:callState.muted,camOff:callState.camOff});
+  var local=document.getElementById("call-local");
+  if(local)local.style.display=callState.camOff?"none":"block";
+  refreshCallControls();
+}
+async function toggleCallSpeaker(){
+  if(!callState)return;
+  var remote=document.getElementById("call-remote");
+  try{
+    if(remote&&remote.setSinkId&&navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){
+      var devices=await navigator.mediaDevices.enumerateDevices();
+      var outputs=devices.filter(function(d){return d.kind==="audiooutput";});
+      if(outputs.length>1){
+        callState.speakerOn=!callState.speakerOn;
+        var target=callState.speakerOn
+          ?(outputs.find(function(d){return d.deviceId!=="default";})||outputs[0])
+          :outputs[0];
+        await remote.setSinkId(target.deviceId);
+        toast(callState.speakerOn?"🔊 Speaker output on.":"🔈 Default output on.");
+        refreshCallControls();return;
+      }
+    }
+  }catch(e){}
+  toast("🔊 Speaker routing is controlled by your phone/browser on this device — use the volume buttons during the call.");
+}
+window.addEventListener("beforeunload",function(){
+  if(callState&&!callState.finished){
+    try{broadcastSignal({type:"hangup"});}catch(e){}
+    try{sendPersonalSignal(callState.peerId,{type:"cancelled",callId:callState.callId});}catch(e){}
+  }
+});
+/* ----- call overlay UI (separate from #app so re-renders never kill video) ----- */
+function setCallStatus(text){
+  var el=document.getElementById("call-status");
+  if(el)el.textContent=text;
+}
+function attachCallStreams(){
+  if(!callState)return;
+  var remote=document.getElementById("call-remote");
+  if(remote&&callState.remoteStream&&remote.srcObject!==callState.remoteStream){
+    remote.srcObject=callState.remoteStream;
+    var p=remote.play();if(p&&p.catch)p.catch(function(){});
+  }
+  var local=document.getElementById("call-local");
+  if(local&&callState.localStream&&local.srcObject!==callState.localStream){
+    local.srcObject=callState.localStream;
+    var p2=local.play();if(p2&&p2.catch)p2.catch(function(){});
+  }
+}
+function callControlsHtml(){
+  if(!callState)return "";
+  var cs=callState;
+  function ctrl(act,icon,label,cls,id){
+    return '<span class="call-ctrl"><button class="call-btn '+(cls||"")+'" '+(id?'id="'+id+'" ':"")
+      +'data-act="'+act+'" aria-label="'+esc(label)+'">'+icon+'</button>'
+      +'<span class="call-btn-label">'+esc(label)+'</span></span>';
+  }
+  if(cs.phase==="ringing-in"){
+    return ctrl("call-reject",'<span class="ph">📞</span>',"Reject","end")
+      +ctrl("call-accept","📞","Accept","accept");
+  }
+  var html=ctrl("call-mute",cs.muted?"🔇":"🎙️",cs.muted?"Unmute":"Mute",cs.muted?"off":"","call-mute-btn");
+  if(cs.kind==="video")html+=ctrl("call-cam",cs.camOff?"📷":"🎥",cs.camOff?"Camera on":"Camera off",cs.camOff?"off":"","call-cam-btn");
+  if(cs.phase==="active")html+=ctrl("call-speaker",cs.speakerOn?"🔊":"🔈","Speaker",cs.speakerOn?"off":"","call-speaker-btn");
+  html+=ctrl("call-end",'<span class="ph">📞</span>',cs.phase==="active"?"End call":"Cancel","end");
+  return html;
+}
+function refreshCallControls(){
+  var el=document.getElementById("call-controls");
+  if(el)el.innerHTML=callControlsHtml();
+}
+function showCallUI(){
+  if(!callState)return;
+  var cs=callState;var peer=userById(cs.peerId);
+  var statusText={
+    "ringing-in":"Incoming "+callKindLabel(cs.kind)+"…",
+    "ringing-out":"Ringing… waiting for "+cs.peerName.split(" ")[0]+" to accept",
+    "connecting":"Connecting…",
+    "active":""
+  }[cs.phase]||"";
+  var showCenter=cs.phase!=="active"||cs.kind==="voice";
+  var html='<div class="call-overlay" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
+  +'<video id="call-remote" class="call-remote" autoplay playsinline'+(cs.kind==="voice"?' style="opacity:0;pointer-events:none"':"")+'></video>'
+  +(cs.kind==="video"?'<div class="call-shade"></div><video id="call-local" class="call-local" autoplay playsinline muted'+(cs.camOff?' style="display:none"':"")+'></video>':"")
+  +'<div class="call-center'+(cs.phase==="active"&&cs.kind==="video"?" top":"")+'">'
+  +(showCenter&&peer?'<span class="call-avatar-wrap">'+avatar(peer,110)+'</span>':"")
+  +'<p class="call-name">'+esc(cs.peerName)+'</p>'
+  +(cs.phase==="active"
+      ?'<p class="call-status"><span id="call-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.kind==="video"?"🎥 Video call":"📞 Voice call")+'</p>'
+      :'<p class="call-status" id="call-status">'+esc(statusText)+'</p>')
+  +'<p class="call-status" id="call-peer-state" style="display:none"></p>'
+  +(cs.phase==="ringing-in"?'<p class="call-status" style="font-size:.85rem">Accept karne par '+(cs.kind==="video"?"camera + mic":"mic")+' permission manga jayega.</p>':"")
+  +'</div>'
+  +'<div class="call-controls" id="call-controls">'+callControlsHtml()+'</div>'
+  +'</div>';
+  var host=document.getElementById("call-host");
+  if(!host){host=document.createElement("div");host.id="call-host";document.body.appendChild(host);}
+  host.innerHTML=html;
+  attachCallStreams();
+}
+function removeCallUI(){
+  var host=document.getElementById("call-host");
+  if(host)host.innerHTML="";
 }
 
 /* ---------- click actions ---------- */
@@ -2083,10 +2929,22 @@ document.addEventListener("click",function(e){
     case "connect":sendConnection(m,id);break;
     case "open-chat":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
-      ui.chatWith=id;
+      ui.chatWith=id;ui.emojiOpen=false;
       db.messages.forEach(function(x){if(x.fromId===id&&x.toId===m.id)x.read=true;});
       save();go("messages");break;}
     case "emoji":{var inp=$("#msg-input");if(inp){inp.value+=el.getAttribute("data-emoji");inp.focus();}break;}
+    case "chat-back":ui.chatWith=null;ui.emojiOpen=false;render();break;
+    case "emoji-toggle":ui.emojiOpen=!ui.emojiOpen;render();
+      {var mi=$("#msg-input");if(mi)mi.focus();}break;
+    case "call-voice":startCall(id,"voice");break;
+    case "call-video":startCall(id,"video");break;
+    case "call-accept":acceptCall(id||(callState?callState.callId:""));break;
+    case "call-reject":rejectCall(id||(callState?callState.callId:""));break;
+    case "call-cancel-req":cancelOutgoingCall(id);break;
+    case "call-end":endCurrentCall();break;
+    case "call-mute":toggleCallMute();break;
+    case "call-cam":toggleCallCam();break;
+    case "call-speaker":toggleCallSpeaker();break;
     case "toggle-save":{
       var i=db.saved.findIndex(function(s){return s.userId===m.id&&s.targetId===id;});
       if(i!==-1){db.saved.splice(i,1);toast("Removed from saved profiles.");}
@@ -2213,7 +3071,7 @@ document.addEventListener("click",function(e){
       var tu2=userById(id);if(!tu2)break;
       if(act==="user-delete"){askBox("Delete "+tu2.fullName+" permanently?","Their account and content will be removed. Their Student ID "+tu2.studentCode+" will never be reassigned.","Delete user",function(){
         db.users=db.users.filter(function(x){return x.id!==id;});
-        ["skills","wanted","connections","messages","sessions","posts","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"].forEach(function(collection){
+        ["skills","wanted","connections","messages","calls","sessions","posts","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"].forEach(function(collection){
           db[collection]=db[collection].filter(function(x){
             return ["userId","fromId","toId","studentId","teacherId","followerId","followingId","targetId","byId"].every(function(field){return x[field]!==id;});
           });
@@ -2338,6 +3196,7 @@ document.addEventListener("submit",async function(e){
   }
   if(!m){toast("Please log in first.",true);go("login");return;}
   switch(kind){
+    case "chat-search":ui.chatSearch=f.q||"";render();break;
     case "explore":ui.explore={q:f.q||"",cat:f.cat||"",level:f.level||"",mode:f.mode||"",city:f.city||""};render();break;
     case "school-search":ui.school={q:f.q||"",state:f.state||"",district:f.district||"",city:f.city||"",board:f.board||""};render();break;
     case "school-suggest":{
@@ -2353,8 +3212,10 @@ document.addEventListener("submit",async function(e){
       var toId=f.toId;var target=userById(toId);
       if(!isConnected(m.id,toId)){toast("Connect first — messaging opens after acceptance.",true);break;}
       db.messages.push({id:uid("msg"),fromId:m.id,toId:toId,text:f.text,read:false,createdAt:now()});
-      if(target)notify(toId,"💬 New message from "+m.fullName+".");
-      save();render();break;}
+      if(target)notify(toId,"💬 New message from "+m.fullName+".",{kind:"message",refId:m.id});
+      save();render();
+      {var mi2=$("#msg-input");if(mi2)mi2.focus();}
+      break;}
     case "post-create":
       db.posts.push({id:uid("post"),userId:m.id,text:f.text,kind:f.kind==="achievement"?"achievement":"post",likes:[],comments:[],createdAt:now()});
       addXP(m,10);save();render();toast("🌍 Posted to the community feed! +10 XP");break;
@@ -2465,6 +3326,12 @@ document.addEventListener("submit",async function(e){
       if(!m.isAdmin){toast("Admin access only.",true);break;}
       if(db.categories.some(function(c){return c.toLowerCase()===f.name.toLowerCase();})){toast("Category already exists.",true);break;}
       db.categories.push(f.name);save();render();toast("Category added.");break;
+  }
+});
+document.addEventListener("input",function(e){
+  if(e.target&&e.target.id==="chat-search"){
+    ui.chatSearch=e.target.value;
+    renderPreservingInput();
   }
 });
 initApp();
