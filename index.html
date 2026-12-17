@@ -332,6 +332,25 @@ table.tbl th,table.tbl td{text-align:left;padding:.55rem .5rem;border-bottom:1px
 @keyframes ringPulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}100%{box-shadow:0 0 0 24px rgba(22,163,74,0)}}
 .call-btn.off{background:#f8fafc;color:#0f172a}
 .call-btn-label{font-size:.72rem;font-weight:700;color:#e2e8f0;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+/* Incoming call request = small heads-up banner at the top, never a
+   full-screen takeover. The app stays usable behind it; only Approve
+   opens the full call screen above. */
+.call-banner{position:fixed;top:calc(.6rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:130;width:min(560px,calc(100% - 20px));display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.65rem .8rem;border-radius:18px;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#f8fafc;border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 44px -12px rgba(2,6,23,.65);overflow:hidden;animation:callBannerIn .28s ease-out both}
+@keyframes callBannerIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+.call-banner .cb-avatar{flex:none;border-radius:9999px;padding:3px;background:rgba(255,255,255,.16);animation:ringPulseSoft 1.8s ease-in-out infinite;line-height:0}
+.call-banner .cb-text{flex:1 1 150px;min-width:0}
+.call-banner .cb-title{font-weight:800;font-size:.95rem;line-height:1.3;overflow-wrap:anywhere}
+.call-banner .cb-sub{color:#bfdbfe;font-size:.8rem;font-weight:600;line-height:1.3;margin-top:.1rem}
+.call-banner .cb-actions{display:flex;gap:.45rem;flex:none;margin-left:auto}
+.call-banner .cb-btn{border:0;border-radius:999px;padding:.5rem .85rem;font-size:.85rem;font-weight:800;min-height:2.4rem;cursor:pointer}
+.call-banner .cb-btn:active{transform:scale(.95)}
+.call-banner .cb-approve{background:#16a34a;color:#fff}
+.call-banner .cb-reject{background:rgba(220,38,38,.18);color:#fecaca;border:1px solid rgba(248,113,113,.55)}
+.call-banner .cb-timer{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#22c55e;transform-origin:left;animation:callBannerTimer linear forwards}
+@keyframes callBannerTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(max-width:420px){.call-banner .cb-actions{width:100%;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.call-banner,.call-banner .cb-avatar{animation:none}.call-banner .cb-timer{display:none}}
+@media print{.call-banner{display:none!important}}
 @media(max-width:420px){.bottomnav button{font-size:.52rem}.bottomnav button .ic{width:2rem}}
 
 @media print{.sidebar,.bottomnav,.topbar,.ambient,.toast{display:none!important}.main{padding:0}}
@@ -3364,15 +3383,16 @@ function startRingtone(incoming){
         var o=ringAudio.createOscillator(),g=ringAudio.createGain();
         o.frequency.value=incoming?880:440;o.type="sine";
         g.gain.setValueAtTime(0.0001,ringAudio.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.12,ringAudio.currentTime+0.05);
+        /* Incoming = gentle heads-up (small banner), not a loud full ring. */
+        g.gain.exponentialRampToValueAtTime(incoming?0.05:0.12,ringAudio.currentTime+0.05);
         g.gain.exponentialRampToValueAtTime(0.0001,ringAudio.currentTime+0.7);
         o.connect(g);g.connect(ringAudio.destination);o.start();o.stop(ringAudio.currentTime+0.75);
       }catch(e){}};
-      beep();ringTimer=setInterval(beep,incoming?1600:3000);}
+      beep();ringTimer=setInterval(beep,incoming?2600:3000);}
   }catch(e){}
   if(incoming&&navigator.vibrate){
-    try{navigator.vibrate([400,200,400]);}catch(e){}
-    vibrateTimer=setInterval(function(){try{navigator.vibrate([400,200,400]);}catch(e){}},2200);
+    try{navigator.vibrate([180,250,180]);}catch(e){}
+    vibrateTimer=setInterval(function(){try{navigator.vibrate([180,250,180]);}catch(e){}},3200);
   }
 }
 function stopRingtone(){
@@ -3456,15 +3476,18 @@ async function onPersonalSignal(payload){
 function showIncomingCall(rec){
   if(callState)return;
   var peer=userById(rec.fromId);
+  /* Banner lives only for the rest of the 60s ringing window, then it
+     dismisses itself as a missed call — spam calls never pile up. */
+  var remainMs=Math.max(1000,60000-(now()-(rec.createdAt||now())));
   callState={callId:rec.id,peerId:rec.fromId,peerName:peer?peer.fullName:"Student",
     kind:rec.kind==="video"?"video":"voice",role:"callee",phase:"ringing-in",
     pc:null,localStream:null,remoteStream:null,channel:null,muted:false,camOff:false,
     speakerOn:false,connectedAt:0,timerInt:null,pendingIce:[],remoteDesc:false,
-    logged:false,finished:false,recordSaved:true,
+    logged:false,finished:false,recordSaved:true,ringExpiresAt:now()+remainMs,
     ringTimeout:setTimeout(function(){
       if(callState&&callState.phase==="ringing-in")
         finishCall({toastMsg:"📞 Missed "+callKindLabel(rec.kind)+" from "+(peer?peer.fullName:"a student")+"."});
-    },60000)};
+    },remainMs)};
   showCallUI();startRingtone(true);
   renderPreservingInput();
 }
@@ -3889,6 +3912,27 @@ function refreshCallControls(){
 function showCallUI(){
   if(!callState)return;
   var cs=callState;var peer=userById(cs.peerId);
+  /* Incoming request: small banner at the top only — no full-screen
+     takeover, no big accept/reject buttons, app stays usable behind it.
+     Approve switches phase to "connecting" and re-renders full-screen. */
+  if(cs.phase==="ringing-in"){
+    var remainSec=cs.ringExpiresAt?Math.max(1,Math.round((cs.ringExpiresAt-now())/1000)):60;
+    var banner='<div class="call-banner" role="dialog" aria-label="Incoming '+esc(callKindLabel(cs.kind))+' request from '+esc(cs.peerName)+'">'
+    +(peer?'<span class="cb-avatar">'+avatar(peer,42)+'</span>':"")
+    +'<div class="cb-text"><p class="cb-title">'+(cs.kind==="video"?"🎥 ":"📞 ")+esc(cs.peerName)+' is calling you</p>'
+    +'<p class="cb-sub">'+(cs.kind==="video"?"Video call":"Voice call")+' request — tap Approve to connect</p></div>'
+    +'<div class="cb-actions">'
+    +'<button class="cb-btn cb-reject" data-act="call-reject" data-id="'+esc(cs.callId)+'">Reject</button>'
+    +'<button class="cb-btn cb-approve" data-act="call-accept" data-id="'+esc(cs.callId)+'">✅ Approve</button>'
+    +'</div>'
+    +'<span class="cb-timer" style="animation-duration:'+remainSec+'s" aria-hidden="true"></span>'
+    +'</div>';
+    var bHost=document.getElementById("call-host");
+    if(!bHost){bHost=document.createElement("div");bHost.id="call-host";document.body.appendChild(bHost);}
+    bHost.innerHTML=banner;
+    syncBodyScroll(); /* banner does not lock scroll — app stays usable */
+    return;
+  }
   var statusText={
     "ringing-in":"📞 Incoming "+callKindLabel(cs.kind)+" request",
     "ringing-out":"Request sent — waiting for "+cs.peerName.split(" ")[0]+" to approve…",
