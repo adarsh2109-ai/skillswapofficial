@@ -1012,8 +1012,13 @@ var callState = null; /* active/ringing WebRTC call (see call engine) */
 /* ---------- Android app bridge (APK v1.1+) ----------
    The native app injects window.SkillSwapAndroid with setCallActive,
    requestPip, startScreenShare and stopScreenShare, and calls back into
-   the __ss* globals defined here. On the website/Chrome none of this
-   exists and the browser paths (getDisplayMedia, video PiP) are used. */
+   the __ss* globals defined here. APK v1.2+ adds the incoming-call
+   watcher (registerCallWatcher / unregisterCallWatcher /
+   setIncomingRinging / requestNotificationPermission) so a call rings
+   as a system notification outside the app, like WhatsApp. On the
+   website/Chrome none of this exists and the browser paths
+   (getDisplayMedia, video PiP) are used; every bridge call below is a
+   no-op there. */
 var hasAndroidBridge = !!(window.SkillSwapAndroid && window.SkillSwapAndroid.startScreenShare);
 function androidBridge(){
   try{
@@ -1033,6 +1038,119 @@ function syncAndroidCallState(){
   try{b.setCallActive(active,video);}catch(e){}
 }
 syncAndroidCallState(); /* on load: tell the app no call is running */
+/* ---------- Android incoming-call notifications (APK v1.2+) ----------
+   While logged in, the native watcher polls the calls records with the
+   session tokens we hand it, so an incoming call shows as a system
+   notification even when the app is closed. We re-register on login,
+   on every token refresh and every 20 minutes so the watcher never
+   holds a stale token, and unregister on logout. setIncomingRinging
+   tells native the in-app banner is up (so it does not double-notify);
+   it is cleared whenever ringing ends for any reason. */
+var callWatcherTimer=null;
+var notifPermAskedFor="";
+var pendingNativeAnswer=null; /* {callId,queuedAt}: Answer tapped on the system notification */
+function nativeBridge(){
+  try{return window.SkillSwapAndroid||null;}catch(e){return null;}
+}
+function registerCallWatcher(session){
+  var b=nativeBridge();
+  if(!b||!b.registerCallWatcher)return;
+  if(!session||!session.user||!session.access_token)return;
+  var profile=db?userById(session.user.id):null;
+  var meta=session.user.user_metadata||{};
+  var displayName=(profile&&profile.fullName)||meta.full_name||meta.name||"";
+  try{
+    b.registerCallWatcher(session.user.id,displayName,SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY,session.access_token,session.refresh_token||"");
+  }catch(e){}
+  if(!callWatcherTimer){
+    callWatcherTimer=setInterval(function(){
+      if(authUser)refreshCallWatcherRegistration();
+    },20*60*1000);
+  }
+  /* System notification permission: ask once per login, app only. */
+  if(b.requestNotificationPermission&&notifPermAskedFor!==session.user.id){
+    notifPermAskedFor=session.user.id;
+    try{b.requestNotificationPermission();}catch(e){}
+  }
+}
+function refreshCallWatcherRegistration(){
+  if(!sb||!nativeBridge())return;
+  sb.auth.getSession().then(function(res){
+    if(res&&res.data&&res.data.session)registerCallWatcher(res.data.session);
+  }).catch(function(){});
+}
+function unregisterCallWatcher(){
+  if(callWatcherTimer){clearInterval(callWatcherTimer);callWatcherTimer=null;}
+  notifPermAskedFor="";
+  pendingNativeAnswer=null;
+  setIncomingRingingNative("");
+  var b=nativeBridge();
+  if(b&&b.unregisterCallWatcher){try{b.unregisterCallWatcher();}catch(e){}}
+}
+function setIncomingRingingNative(callId){
+  var b=nativeBridge();
+  if(b&&b.setIncomingRinging){try{b.setIncomingRinging(callId||"");}catch(e){}}
+}
+/* Answer tapped on the Android system notification. The app may have
+   been closed, so the session/profile/call record might not be loaded
+   yet: queue the answer and retry after auth load and after every
+   remote refresh / checkIncomingCallsFromDb. The queue is dropped
+   after 60s or once the call is no longer ringing. */
+window.__ssNativeAnswerCall=function(callId){
+  try{
+    if(!callId)return;
+    pendingNativeAnswer={callId:String(callId),queuedAt:now()};
+    tryNativeAnswer();
+  }catch(e){}
+};
+function tryNativeAnswer(){
+  if(!pendingNativeAnswer)return;
+  if(now()-pendingNativeAnswer.queuedAt>60000){pendingNativeAnswer=null;return;}
+  var callId=pendingNativeAnswer.callId;
+  if(callState&&callState.callId===callId&&callState.role==="callee"
+      &&(callState.phase==="connecting"||callState.phase==="active")){
+    pendingNativeAnswer=null;return; /* accept already started */
+  }
+  if(callState&&callState.callId===callId&&callState.role==="callee"
+      &&callState.phase==="ringing-in"){
+    acceptCall(callId);
+    /* acceptCall flips phase to "connecting" synchronously, before its
+       first await. Only drop the queued answer once accept actually
+       started; if it returned early, stay queued and retry within 60s. */
+    if(callState&&callState.callId===callId
+        &&(callState.phase==="connecting"||callState.phase==="active"))
+      pendingNativeAnswer=null;
+    return;
+  }
+  if(callState)return; /* busy with another call; stays queued until it expires */
+  if(!authUser||!db||!db.calls)return; /* not loaded yet; retried after auth/refresh */
+  var m=me();if(!m)return;
+  var rec=db.calls.find(function(c){return c.id===callId;});
+  if(!rec)return; /* call record not synced yet; retried after refresh */
+  if(rec.toId!==m.id||!isFreshRinging(rec)){pendingNativeAnswer=null;return;}
+  /* Cold open from the system notification: the record is here and still
+     ringing, but showIncomingCall() may not have run yet, so there is no
+     callState for acceptCall() to join. Create the incoming-call state
+     first, then accept. showIncomingCall() itself retries
+     tryNativeAnswer(), which may already accept and clear the queue. */
+  showIncomingCall(rec);
+  if(!pendingNativeAnswer)return; /* inner retry accepted it */
+  if(callState&&callState.callId===callId
+      &&(callState.phase==="connecting"||callState.phase==="active")){
+    pendingNativeAnswer=null;return;
+  }
+  if(callState&&callState.callId===callId&&callState.role==="callee"
+      &&callState.phase==="ringing-in"){
+    acceptCall(callId);
+    if(callState&&callState.callId===callId
+        &&(callState.phase==="connecting"||callState.phase==="active"))
+      pendingNativeAnswer=null;
+  }
+  /* Otherwise the answer stays queued and is retried after the next
+     auth/refresh/incoming-check, until the 60s window above expires. */
+}
+
 /* PiP window buttons (mute / end call) in the native app. */
 window.__ssNativeMute=function(){try{toggleCallMute();}catch(e){}};
 window.__ssNativeEndCall=function(){try{endCurrentCall();}catch(e){}};
@@ -2017,8 +2135,9 @@ function friendlyAuthError(err){
 async function handleAuthSession(session){
   if(!session||!session.user)return;
   if(session.access_token)presenceAccessToken=session.access_token;
+  registerCallWatcher(session);
   var uidValue=session.user.id;
-  if(authLoadedFor===uidValue&&myProfile()){authUser=session.user;return;}
+  if(authLoadedFor===uidValue&&myProfile()){authUser=session.user;tryNativeAnswer();return;}
   if(authLoadingPromise&&authUser&&authUser.id===uidValue)return authLoadingPromise;
   authUser=session.user;
   if(!recoveryMode){ui.view="loading";render();}
@@ -2028,6 +2147,8 @@ async function handleAuthSession(session){
       authLoadedFor=uidValue;
       startRealtimeAndPolling();
       startPresence();
+      refreshCallWatcherRegistration(); /* re-register with loaded profile name + fresh tokens */
+      tryNativeAnswer(); /* app may have opened straight from a call notification */
       if(recoveryMode){ui.view="reset-password";render();return;}
       if(ui.profileSetup){ui.view="profile-setup";render();return;}
       var profile=myProfile();
@@ -2061,7 +2182,11 @@ async function initApp(){
       render();handleAuthSession(session);
     }else if(event==="SIGNED_IN"&&session){
       handleAuthSession(session);
+    }else if(event==="TOKEN_REFRESHED"&&session){
+      if(session.access_token)presenceAccessToken=session.access_token;
+      registerCallWatcher(session);
     }else if(event==="SIGNED_OUT"){
+      unregisterCallWatcher();
       stopPresence();presenceAccessToken="";
       authUser=null;authLoadedFor="";db=emptyDb();remoteSnapshot={};ui.profileSetup=null;stopRealtimeAndPolling();
       setSyncStatus("idle","");
@@ -4650,6 +4775,7 @@ function viewAdmin(){
 function validPassword(pw){return pw.length>=8&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
 async function doLogout(allDevices){
   if(callState)finishCall({});
+  unregisterCallWatcher();
   presenceLoggingOut=true;stopPresence();
   var profile=myProfile();
   try{
@@ -5459,7 +5585,9 @@ function showIncomingCall(rec){
         finishCall({toastMsg:"📞 Missed "+callKindLabel(rec.kind)+" from "+(peer?peer.fullName:"a student")+"."});
     },remainMs)};
   showCallUI();startRingtone(true);
+  setIncomingRingingNative(rec.id);
   renderPreservingInput();
+  tryNativeAnswer(); /* Answer may already have been tapped on the system notification */
 }
 function checkIncomingCallsFromDb(){
   var m=me();if(!m||!db.calls)return;
@@ -5468,10 +5596,11 @@ function checkIncomingCallsFromDb(){
       &&(!callState||callState.callId!==c.id);})
     .forEach(function(c){c.status="missed";c.endedAt=now();
       notify(c.toId,"📞 Missed "+callKindLabel(c.kind)+" from "+m.fullName+".",{kind:"call",refId:c.id});save();});
-  if(callState){syncCallStateFromDb();return;}
+  if(callState){syncCallStateFromDb();tryNativeAnswer();return;}
   var ringing=db.calls.filter(function(c){return c.toId===m.id&&isFreshRinging(c)&&!isBlocked(m.id,c.fromId);})
     .sort(function(a,b){return b.createdAt-a.createdAt;})[0];
   if(ringing)showIncomingCall(ringing);
+  tryNativeAnswer();
 }
 function syncCallStateFromDb(){
   if(!callState||callState.finished)return;
@@ -5483,8 +5612,8 @@ function syncCallStateFromDb(){
   }else if(callState.phase==="ringing-out"&&rec.status==="rejected"){
     logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" rejected");
     finishCall({toastMsg:"📞 The call request was rejected."});
-  }else if(callState.phase==="ringing-in"&&(rec.status==="cancelled"||rec.status==="missed")){
-    finishCall({toastMsg:"📞 The caller cancelled the "+callKindLabel(callState.kind)+"."});
+  }else if(callState.phase==="ringing-in"&&(rec.status==="cancelled"||rec.status==="missed"||rec.status==="rejected"||rec.status==="ended")){
+    finishCall({toastMsg:rec.status==="rejected"?"📞 Call declined.":"📞 The caller cancelled the "+callKindLabel(callState.kind)+"."});
   }else if(callState.phase==="active"&&rec.status==="ended"){
     finishCall({toastMsg:"📞 Call ended."});
   }
@@ -5749,7 +5878,7 @@ async function acceptCall(callId){
   if(callState.phase==="connecting"||callState.phase==="active")return;
   stopRingtone();
   if(callState.ringTimeout){clearTimeout(callState.ringTimeout);callState.ringTimeout=null;}
-  callState.phase="connecting";showCallUI();syncAndroidCallState();
+  callState.phase="connecting";showCallUI();syncAndroidCallState();setIncomingRingingNative("");
   setCallStatus(callState.kind==="video"?"Joining… allow camera & mic":"Joining… allow microphone");
   try{
     callState.localStream=await getCallMedia(callState.kind);
@@ -5796,6 +5925,7 @@ function rejectCall(callId){
     rec.status="rejected";rec.endedAt=now();
     notify(rec.fromId,"📞 "+m.fullName+" declined your "+callKindLabel(rec.kind)+".",{kind:"call",refId:callId});
     sendPersonalSignal(rec.fromId,{type:"rejected",callId:callId});
+    setIncomingRingingNative("");
     save();render();toast("Call declined.");
   }else{toast("This call is no longer ringing.",true);render();}
 }
@@ -5859,6 +5989,7 @@ function finishCall(opts){
   if(cs.channel&&sb){try{sb.removeChannel(cs.channel);}catch(e){}}
   callState=null;
   syncAndroidCallState();
+  setIncomingRingingNative("");
   try{exitWebPip();}catch(e){}
   try{clearCallMediaSession();}catch(e){}
   removeCallUI();
