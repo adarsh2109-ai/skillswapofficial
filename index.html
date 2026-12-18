@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://ukhovpznelrjpvgknzua.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://ukhovpznelrjpvgknzua.supabase.co">
 <meta name="theme-color" content="#0a0f1a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,8 +46,8 @@
   --shadow:0 10px 28px rgba(2,8,23,.38);--shadow-sm:0 4px 14px rgba(2,8,23,.3);--inset-hi:none;
   --green:#22c55e;--red:#f04438;--amber:#f59e0b;
   --chat-bg:#000000;--bubble-other:#262626;
-  --head-bg:rgba(0,0,0,.92);
-  --dock-bg:rgba(22,30,46,.86);
+  --head-bg:rgba(0,0,0,.96);
+  --dock-bg:rgba(22,30,46,.93);
   --font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 :root[data-theme="light"]{
@@ -61,7 +64,7 @@
   --green:#15803d;--red:#dc2626;--amber:#b45309;
   --chat-bg:#ffffff;--bubble-other:#efefef;
   --head-bg:rgba(255,255,255,.94);
-  --dock-bg:rgba(255,255,255,.88);
+  --dock-bg:rgba(255,255,255,.94);
 }
 @media(prefers-color-scheme:light){
   :root:not([data-theme="light"]):not([data-theme="dark"]){
@@ -78,7 +81,7 @@
     --green:#15803d;--red:#dc2626;--amber:#b45309;
     --chat-bg:#e8eff7;--bubble-other:#ffffff;
     --head-bg:rgba(255,255,255,.9);
-    --dock-bg:rgba(255,255,255,.88);
+    --dock-bg:rgba(255,255,255,.94);
   }
 }
 :root[data-accent="teal"]{--accent:#0d9488;--accent-500:#2dd4bf;--accent-600:#0d9488;--accent-700:#0f766e;--grad-a:#0d9488;--grad-b:#059669;--accent-soft:rgba(13,148,136,.16)}
@@ -102,7 +105,12 @@ a{color:var(--accent-500);text-decoration:none}
 a:hover{text-decoration:underline}
 button,input,select,textarea{font:inherit;color:inherit}
 button,[role="button"],select,summary,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){min-height:2.75rem}
-button{cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+button{cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .08s ease}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+.btn:active:not(:disabled),.tab:active:not(:disabled),.iconbtn:active:not(:disabled),.feat-tile:active:not(:disabled),.navitem:active:not(:disabled){transform:scale(.97)}
+.bottomnav button:active .ic{transform:scale(.92)}
+.bottomnav button .ic{transition:background-color .15s ease,transform .08s ease}
+.chat-row:active{background:var(--surface2)}
 button:active:not(:disabled){opacity:.85}
 button:disabled{opacity:.5;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--accent-500);outline-offset:2px;border-radius:6px}
@@ -127,10 +135,10 @@ p{margin:0}
 .hero-card{background:linear-gradient(135deg,rgba(37,99,235,.2),rgba(13,148,136,.14)),var(--surface);color:var(--text);border:1px solid var(--border-strong)}
 .stat-grid .stat-num{color:var(--accent-500)}
 .stat-grid>.card:nth-child(2) .stat-num{color:var(--teal-500)}
-.stat-grid>.card:nth-child(3) .stat-num{color:#4ade80}
-.stat-grid>.card:nth-child(4) .stat-num{color:#fbbf24}
-:root[data-theme="light"] .stat-grid>.card:nth-child(3) .stat-num{color:#15803d}
-:root[data-theme="light"] .stat-grid>.card:nth-child(4) .stat-num{color:#b45309}
+.stat-grid>.card:nth-child(3) .stat-num{color:#38bdf8}
+.stat-grid>.card:nth-child(4) .stat-num{color:#5eead4}
+:root[data-theme="light"] .stat-grid>.card:nth-child(3) .stat-num{color:#0369a1}
+:root[data-theme="light"] .stat-grid>.card:nth-child(4) .stat-num{color:#0f766e}
 .hero-card .dim{color:var(--dim)}
 .match-card{background:var(--surface);border:1px solid var(--border)}
 .auth-card{background:var(--surface)}
@@ -142,7 +150,9 @@ p{margin:0}
   font-weight:600;font-size:.95rem;text-decoration:none;
   white-space:nowrap;
 }
-.btn-p{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.3);min-height:3rem;padding:.7rem 1.35rem}
+.btn-p:active:not(:disabled){box-shadow:0 2px 6px rgba(37,99,235,.35)}
+.btn-o,.btn-g{font-weight:600}
 .btn-p:hover:not(:disabled){background:var(--accent-700)}
 :root[data-accent="teal"] .btn-p:hover:not(:disabled){background:#0f766e}
 :root[data-accent="emerald"] .btn-p:hover:not(:disabled){background:#047857}
@@ -188,12 +198,12 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
 .g3{grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}
 .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .spread{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.stack{display:flex;flex-direction:column;gap:1rem}
+.stack{display:flex;flex-direction:column;gap:1.15rem}
 .wrap{max-width:72rem;margin:0 auto;padding:0 1rem 9rem}
 @media(min-width:640px){.wrap{padding:0 1.5rem 9rem}}
 
 /* ---------- Avatars: plain circle, thin border ---------- */
-.avatar{border-radius:9999px;background:#2563eb;color:#fff;border:0;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;position:relative;letter-spacing:.01em}
+.avatar{border-radius:9999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);background:#2563eb;color:#fff;border:0;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;position:relative;letter-spacing:.01em}
 .dot{width:12px;height:12px;border-radius:9999px;background:#22c55e;border:2.5px solid var(--surface);position:absolute;right:0;bottom:0;z-index:1}
 .dot.on{background:#22c55e}
 .dot.off{background:#6b7280}
@@ -230,11 +240,12 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
   padding:.65rem 1rem;margin:0 -1rem;
   border-bottom:1px solid var(--border);
   background:var(--head-bg);
-  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
 @media(min-width:1024px){.topbar{margin:0 -2rem;padding-left:2rem;padding-right:2rem}}
 .topbar h2{font-size:1.15rem}
 .iconbtn{
+  min-height:2.9rem;min-width:2.9rem;justify-content:center;
   position:relative;border:1px solid transparent;background:var(--surface2);color:var(--text);
   border-radius:999px;padding:.45rem .8rem;font-weight:600;
   display:inline-flex;align-items:center;gap:.4rem;
@@ -255,22 +266,21 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
   padding:.45rem .5rem;
   border:1px solid var(--border-strong);border-radius:999px;
   background:var(--dock-bg);
-  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
-  box-shadow:0 14px 36px rgba(2,8,23,.45);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 10px 24px rgba(2,8,23,.45);
 }
 @media(min-width:1024px){.bottomnav{display:none}}
 .bottomnav button{
   flex:1 1 0;min-width:0;border:0;background:transparent;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   font-size:.58rem;font-weight:500;color:var(--faint);
-  padding:.18rem 0 .1rem;border-radius:999px;position:relative;min-height:3.5rem;
+  padding:.22rem 0 .14rem;border-radius:999px;position:relative;min-height:3.65rem;
 }
 @media(max-width:420px){.bottomnav button{font-size:.54rem}}
 @media(max-width:360px){.bottomnav button{font-size:.5rem}.bottomnav button .ic{font-size:1.05rem}}
 .bottomnav button .ic{
   display:inline-flex;align-items:center;justify-content:center;
   width:2.6rem;height:2rem;font-size:1.18rem;line-height:1;border-radius:999px;
-  transition:background-color .15s ease;
 }
 .bottomnav button .lb{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bottomnav button.active{color:var(--accent-500);font-weight:700}
@@ -294,10 +304,10 @@ label.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:v
   font-size:1.4rem;line-height:1;background:var(--accent-soft);
 }
 .feat-grid .feat-tile:nth-child(6n+2) .fic{background:var(--teal-soft)}
-.feat-grid .feat-tile:nth-child(6n+3) .fic{background:rgba(34,197,94,.15)}
-.feat-grid .feat-tile:nth-child(6n+4) .fic{background:rgba(245,158,11,.16)}
-.feat-grid .feat-tile:nth-child(6n+5) .fic{background:rgba(244,63,94,.14)}
-.feat-grid .feat-tile:nth-child(6n+6) .fic{background:rgba(14,165,233,.16)}
+.feat-grid .feat-tile:nth-child(6n+3) .fic{background:rgba(56,189,248,.16)}
+.feat-grid .feat-tile:nth-child(6n+4) .fic{background:rgba(45,212,191,.15)}
+.feat-grid .feat-tile:nth-child(6n+5) .fic{background:rgba(37,99,235,.18)}
+.feat-grid .feat-tile:nth-child(6n+6) .fic{background:rgba(13,148,136,.2)}
 .feat-tile .badge{position:absolute;top:.5rem;right:.5rem}
 @media(hover:hover){.feat-tile:hover{border-color:var(--accent);background:var(--surface2)}}
 section[id]{scroll-margin-top:5.5rem}
@@ -329,6 +339,7 @@ section[id]{scroll-margin-top:5.5rem}
 .hero-h{font-size:clamp(1.9rem,5vw,2.85rem);font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .stat-num{font-size:1.6rem;font-weight:700;line-height:1.15}
 .view{animation:fadeIn .2s ease both;padding-top:1.25rem}
+.view.view-noanim{animation:none}
 
 /* ---------- Modals, toasts, states ---------- */
 .modal-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fadeIn .18s ease both}
@@ -351,9 +362,9 @@ section[id]{scroll-margin-top:5.5rem}
   padding:.75rem 1.15rem;border-radius:999px;font-weight:600;font-size:.92rem;box-shadow:var(--shadow);
   max-width:min(92vw,480px);text-align:center;animation:pop .18s ease-out both;
 }
-.toast.err{background:#450a0a;color:#fecaca;border-color:rgba(248,113,113,.4)}
+.toast.err{background:#3b2f2f;color:#fde8e8;border-color:rgba(248,113,113,.35)}
 .offline{position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
-.errbox{background:rgba(240,68,56,.1);color:var(--red);border:1px solid rgba(240,68,56,.3);padding:.75rem .95rem;border-radius:var(--radius-sm);font-weight:600;font-size:.9rem}
+.errbox{background:rgba(245,158,11,.1);color:var(--text);border:1px solid rgba(245,158,11,.35);padding:.8rem 1rem;border-radius:var(--radius-sm);font-weight:500;font-size:.92rem;line-height:1.5}
 .okbox{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.3);padding:.75rem .95rem;border-radius:var(--radius-sm);font-weight:600;font-size:.9rem}
 .noticebox{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:.8rem 1rem;border-radius:var(--radius-sm);font-size:.9rem}
 .empty{text-align:center;color:var(--dim);padding:2.2rem 1.2rem}
@@ -424,7 +435,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .chat-row .cr-preview.unread{color:var(--text);font-weight:700}
 .chat-row .badge{background:#10b981;border-radius:999px;padding:.14rem .5rem;font-size:.72rem;flex:none}
 .chat-pane{display:flex;flex-direction:column;height:calc(100dvh - 175px);min-height:480px;border-radius:24px;overflow:hidden;border:1px solid var(--border);background:var(--chat-bg)}
-.chat-head{display:flex;align-items:center;gap:.55rem;padding:.6rem .8rem;background:var(--head-bg);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--border);z-index:2}
+.chat-head{display:flex;align-items:center;gap:.55rem;padding:.6rem .8rem;background:var(--head-bg);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:2}
 .chat-head .ch-main{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:.2rem;color:var(--text)}
 .chat-head .ch-name{font-weight:700;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-head .ch-sub{font-size:.78rem;color:var(--dim)}
@@ -457,6 +468,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .msg-opt{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;border:1px solid transparent;background:var(--surface2);color:var(--text);border-radius:18px;padding:.85rem 1rem;font-weight:600;font-size:.98rem;min-height:54px}
 .msg-opt:hover:not(:disabled){background:var(--accent-soft)}
 .msg-opt .mo-ic{font-size:1.2rem;line-height:1;flex:none}
+.msg-opt .mo-ic svg{width:22px;height:22px;display:block}
 .msg-opt .mo-sub{display:block;font-weight:500;font-size:.8rem;color:var(--dim);margin-top:.15rem}
 .msg-opt.danger{color:var(--red);border-color:rgba(240,68,56,.4)}
 .msg-opt.danger .mo-sub{color:var(--dim)}
@@ -522,7 +534,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .hidden-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .chat-body .bubble.has-media{padding:.35rem .35rem .4rem;max-width:min(330px,84%)}
 .msg-img-btn{display:block;border:0;background:transparent;padding:0;min-height:0;width:100%;cursor:zoom-in}
-.msg-img{display:block;width:100%;max-width:320px;max-height:380px;object-fit:cover;border-radius:16px;background:var(--surface2)}
+.msg-img{display:block;width:100%;max-width:320px;height:auto;max-height:380px;object-fit:cover;border-radius:16px;background:var(--surface2)}
 .msg-caption{padding:.45rem .5rem 0;white-space:pre-wrap;word-break:break-word}
 .chat-body .bubble.has-media .meta{padding:0 .45rem}
 .file-card{display:flex;gap:.65rem;align-items:center;text-decoration:none;color:inherit;background:rgba(128,138,155,.18);padding:.65rem .7rem;border-radius:15px;min-width:min(250px,68vw)}
@@ -571,7 +583,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .cr-open{flex:1;min-width:0;display:flex;align-items:center;gap:.85rem;text-align:left;border:0;background:transparent;padding:.55rem 0;color:var(--text)}
 .cr-open .ring{display:inline-flex;padding:2.5px;border-radius:999px;background:linear-gradient(45deg,#0d9488,#2563eb,#38bdf8);flex:none}
 .cr-open .ring .avatar{border:2.5px solid var(--chat-bg)}
-.chat-row .cr-name{display:block;font-weight:500;font-size:.95rem}
+.chat-row .cr-name{display:block;font-weight:650;font-size:1rem;letter-spacing:-.01em}
 .chat-row .cr-name.unread{font-weight:700}
 .chat-row .cr-preview{font-size:.87rem;color:var(--dim)}
 .chat-row .cr-preview.unread{color:var(--text);font-weight:600}
@@ -634,6 +646,54 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .attach-sheet{padding:.55rem .65rem .1rem;background:var(--chat-bg)}
 .attach-opt{background:var(--surface2);box-shadow:none;border-radius:16px}
 .attach-preview{background:var(--chat-bg);padding:.6rem .65rem .1rem}
+/* Reply quotes, reactions and swipe-to-reply (WhatsApp/Instagram style).
+   The stack lets the reaction chip sit under the bubble edge without
+   changing the grouped-bubble layout or the pinned composer. */
+.chat-body{overflow-x:hidden}
+.msg-row{position:relative}
+.chat-body [data-msg-id]{touch-action:pan-y;-webkit-user-drag:none}
+.msg-stack{position:relative;width:fit-content;max-width:min(72%,520px);min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.msg-row.me .msg-stack{align-items:flex-end}
+.chat-body .msg-stack .bubble{max-width:100%}
+.msg-row.has-reactions{margin-bottom:15px}
+.msg-row.has-reactions>.avatar,.msg-row.has-reactions>.msg-av-spacer{margin-bottom:15px}
+.msg-stack.swiping{transition:none;will-change:transform}
+.msg-stack.swipe-return{transition:transform .18s ease}
+.swipe-reply{position:absolute;top:50%;left:38px;width:34px;height:34px;border-radius:999px;background:var(--accent-soft);color:var(--accent-500);display:inline-flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.7);z-index:0}
+.msg-row.me .swipe-reply{left:auto;right:8px}
+.swipe-reply svg{width:19px;height:19px}
+.reply-quote{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:.45rem .58rem;margin:0 0 .42rem;background:rgba(15,23,42,.08);color:inherit;font:inherit;cursor:pointer;min-height:0}
+.chat-body .bubble.me .reply-quote{background:rgba(255,255,255,.2);color:#fff}
+.chat-body .bubble.has-media .reply-quote{width:calc(100% - .3rem);margin:.15rem .15rem .42rem}
+.reply-quote:hover{filter:brightness(1.04)}
+.reply-quote .rq-name{display:block;font-size:.76rem;font-weight:800;color:var(--teal-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-body .bubble.me .reply-quote .rq-name{color:#ccfbf1}
+.reply-quote .rq-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.84rem;line-height:1.3;opacity:.9;word-break:break-word}
+.reply-bar{flex:none;display:flex;align-items:center;gap:.65rem;margin:.45rem .65rem 0;padding:.55rem .6rem .55rem .75rem;border:1px solid var(--border);border-radius:16px;background:var(--surface2);color:var(--text)}
+.reply-bar .rb-icon{width:34px;height:34px;border-radius:999px;background:var(--accent-soft);color:var(--accent-500);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.reply-bar .rb-icon svg{width:18px;height:18px}
+.reply-bar .rb-main{flex:1;min-width:0}
+.reply-bar .rb-name{font-size:.82rem;font-weight:800;color:var(--teal-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-bar .rb-text{font-size:.88rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-bar .rb-cancel{width:38px;height:38px;min-height:38px;border:0;border-radius:999px;background:transparent;color:var(--dim);font-size:1rem;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.reply-bar .rb-cancel:hover{background:var(--surface3);color:var(--text)}
+.reaction-chip{position:absolute;bottom:-13px;left:10px;z-index:3;display:inline-flex;align-items:center;gap:.22rem;min-height:25px;padding:.12rem .45rem;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);font-size:.82rem;font-weight:700;line-height:1;cursor:pointer}
+.msg-row.me .reaction-chip{left:auto;right:10px}
+.reaction-chip.own{border-color:var(--accent-500);background:var(--accent-soft)}
+.reaction-chip:hover{filter:brightness(1.05)}
+.reaction-bar{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-top:1rem;padding:.42rem;border-radius:999px;background:var(--surface2)}
+.reaction-btn{width:44px;height:44px;min-height:44px;border:2px solid transparent;border-radius:999px;background:transparent;font-size:1.42rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:transform .14s ease,background-color .14s ease,border-color .14s ease}
+.reaction-btn:hover{transform:translateY(-2px) scale(1.08);background:var(--surface)}
+.reaction-btn.selected{background:var(--accent-soft);border-color:var(--accent-500);transform:scale(1.08)}
+.reaction-who-list{display:flex;flex-direction:column;gap:.35rem;margin-top:1rem}
+.reaction-who{display:flex;align-items:center;gap:.75rem;padding:.55rem .65rem;border-radius:16px;background:var(--surface2)}
+.reaction-who .rw-main{flex:1;min-width:0}
+.reaction-who .rw-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reaction-who .rw-time{font-size:.78rem;color:var(--dim)}
+.reaction-who .rw-emoji{font-size:1.45rem;line-height:1;flex:none}
+.chat-body .bubble.msg-highlight{outline:2px solid #14b8a6;outline-offset:2px;box-shadow:0 0 0 5px rgba(20,184,166,.22)}
+@media(max-width:860px){.msg-stack{max-width:78%}.reaction-btn{width:42px;height:42px;min-height:42px}}
+@media(prefers-reduced-motion:reduce){.msg-stack.swipe-return,.reaction-btn{transition:none}.reaction-btn:hover{transform:none}}
 /* AI chat bubbles match the DM look */
 .ai-row .bubble{border-radius:18px 18px 18px 5px}
 .ai-row.me .bubble{border-radius:18px 18px 5px 18px}
@@ -867,8 +927,12 @@ body.pip-mode .call-local,body.pip-mode .call-center,body.pip-mode .call-control
 .main .card,.wrap .card{content-visibility:auto;contain-intrinsic-size:auto 240px}
 .feat-tile{content-visibility:auto;contain-intrinsic-size:auto 100px}
 .chat-row{content-visibility:auto;contain-intrinsic-size:auto 80px}
+.notif-card{content-visibility:auto;contain-intrinsic-size:auto 76px}
+.lb-row{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.show-more{display:flex;justify-content:center;padding:.4rem 0}
+.chat-earlier{display:flex;justify-content:center;padding:.5rem 0 .2rem}
 .chat-body,.chat-rows,.chatlog,.drawer-panel,.modal,.sidebar{scrollbar-width:thin}
-@media print{.main .card,.wrap .card,.feat-tile,.chat-row{content-visibility:visible}}
+@media print{.main .card,.wrap .card,.feat-tile,.chat-row,.notif-card,.lb-row{content-visibility:visible}}
 
 /* ---------- Installable app (PWA) touches ---------- */
 /* Page scroll must always work on phones: momentum scrolling inside
@@ -904,7 +968,7 @@ html,body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-a
   color:#f2f4f7;pointer-events:none;
   background:#0a0f1a;
   transition:opacity .3s ease,visibility .3s ease;
-  animation:splashAuto .4s ease 1.8s forwards;
+  animation:splashAuto .4s ease 3s forwards;
 }
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes splashAuto{to{opacity:0;visibility:hidden;pointer-events:none}}
@@ -954,6 +1018,102 @@ html,body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-a
 @media(prefers-reduced-motion:reduce){.ptr-indicator.refreshing .ptr-spinner{animation-duration:1.8s!important}.ptr-indicator.settling{transition-duration:.01ms!important}}
 :root[data-motion="reduced"] .ptr-indicator.refreshing .ptr-spinner{animation-duration:1.8s!important}
 @media print{.ptr-indicator{display:none!important}}
+
+/* ============================================================
+   VISIBLE POLISH: bouncy glowy dock tap, professional Settings,
+   stronger Dashboard hierarchy. Transform/opacity/filter only.
+   ============================================================ */
+.card{box-shadow:var(--shadow-sm)}
+.feat-tile{box-shadow:var(--shadow-sm)}
+.feat-tile .fic{width:54px;height:54px;font-size:1.55rem}
+.sec-title{font-size:1.18rem;font-weight:800;display:flex;align-items:center;gap:.55rem;letter-spacing:-.01em}
+.sec-title::before{content:"";width:4px;height:1.15em;border-radius:99px;background:var(--grad);flex:none}
+.dash-hero{background:linear-gradient(135deg,rgba(37,99,235,.38),rgba(13,148,136,.26)),var(--surface);border:1px solid var(--border-strong);box-shadow:0 16px 36px rgba(37,99,235,.28);padding:1.4rem}
+.dash-hero .avatar{box-shadow:0 0 0 3px rgba(45,212,191,.55),0 8px 20px rgba(2,8,23,.4)}
+.stat-grid .card{border-top:3px solid var(--accent);padding:1.05rem}
+.stat-grid>.card:nth-child(2){border-top-color:var(--teal-500)}
+.stat-grid>.card:nth-child(3){border-top-color:#38bdf8}
+.stat-grid>.card:nth-child(4){border-top-color:#5eead4}
+.stat-grid .stat-num{font-size:2rem;font-weight:800}
+
+/* --- Dock: bouncy spring + blue-teal glow ring on tap --- */
+.bottomnav{box-shadow:0 14px 34px rgba(2,8,23,.55),0 0 0 1px rgba(45,212,191,.12)}
+.bottomnav button .ic{position:relative;will-change:transform}
+.bottomnav button.active{color:var(--teal-500)}
+.bottomnav button.active .ic{background:var(--grad);box-shadow:0 0 0 2px rgba(45,212,191,.65),0 6px 18px rgba(37,99,235,.65),0 0 22px rgba(20,184,166,.55);filter:drop-shadow(0 0 6px rgba(45,212,191,.8))}
+.bottomnav button.active .lb{text-shadow:0 0 10px rgba(45,212,191,.75)}
+.bottomnav button::before,.bottomnav button::after{
+  content:"";position:absolute;left:50%;top:.12rem;width:2.6rem;height:2rem;margin-left:-1.3rem;
+  border-radius:999px;border:2px solid rgba(45,212,191,.95);
+  box-shadow:0 0 14px rgba(45,212,191,.8),inset 0 0 10px rgba(59,130,246,.55);
+  opacity:0;pointer-events:none;z-index:0}
+.bottomnav button .badge{z-index:2}
+@keyframes dockBounce{
+  0%{transform:scale(.78) translateY(2px)}
+  35%{transform:scale(1.38) translateY(-7px)}
+  55%{transform:scale(.9) translateY(1px)}
+  72%{transform:scale(1.16) translateY(-3px)}
+  86%{transform:scale(.97) translateY(0)}
+  100%{transform:scale(1) translateY(0)}}
+@keyframes dockLabelBounce{
+  0%{transform:scale(.9)}40%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes dockRing{
+  0%{transform:scale(.45);opacity:.95}
+  70%{opacity:.45}
+  100%{transform:scale(2.1);opacity:0}}
+.bottomnav button.dock-pop .ic{animation:dockBounce .62s cubic-bezier(.34,1.56,.64,1) both}
+.bottomnav button.dock-pop .lb{animation:dockLabelBounce .62s cubic-bezier(.34,1.56,.64,1) both}
+.bottomnav button.dock-pop::after{animation:dockRing .65s ease-out both}
+.bottomnav button.dock-pop::before{animation:dockRing .65s ease-out .14s both;border-color:rgba(96,165,250,.9)}
+/* Sidebar / drawer items get the same bounce + glow */
+.navitem{position:relative}
+.navitem .nic,.navitem>span:first-child{will-change:transform}
+.navitem.active{box-shadow:inset 0 0 0 1px rgba(45,212,191,.35),0 0 16px rgba(20,184,166,.25)}
+.navitem.active .nic,.navitem.active>span:first-child{box-shadow:0 0 0 2px rgba(45,212,191,.6),0 0 16px rgba(20,184,166,.55)}
+.navitem::after{content:"";position:absolute;left:.6rem;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:999px;border:2px solid rgba(45,212,191,.95);box-shadow:0 0 14px rgba(45,212,191,.8);opacity:0;pointer-events:none}
+.navitem.dock-pop .nic,.navitem.dock-pop>span:first-child{animation:dockBounce .62s cubic-bezier(.34,1.56,.64,1) both}
+.navitem.dock-pop::after{animation:dockRing .65s ease-out both}
+
+/* --- Settings: professional grouped screen --- */
+.set-wrap{max-width:46rem;margin:0 auto;width:100%}
+.set-profile{display:flex;align-items:center;gap:1rem;padding:1.25rem;border-radius:22px;text-align:left;width:100%;
+  background:linear-gradient(135deg,rgba(37,99,235,.34),rgba(13,148,136,.22)),var(--surface);
+  border:1px solid var(--border-strong);box-shadow:0 14px 32px rgba(37,99,235,.25);color:var(--text)}
+.set-profile .avatar{box-shadow:0 0 0 3px rgba(45,212,191,.55)}
+.set-profile .sp-main{flex:1;min-width:0}
+.set-profile .sp-name{font-size:1.25rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-group-title{font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:1.35rem .35rem .5rem}
+.set-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-sm);padding:0}
+.set-row{display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;background:transparent;border:0;
+  padding:.85rem 1rem;color:var(--text);min-height:4rem;position:relative}
+.set-row+.set-row::before{content:"";position:absolute;top:0;left:4.35rem;right:0;height:1px;background:var(--border)}
+.set-row:active{background:var(--surface2)}
+@media(hover:hover){.set-row:hover{background:var(--surface2)}}
+.set-ic{width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  font-size:1.15rem;border-radius:12px;background:var(--accent-soft)}
+.set-ic.teal{background:var(--teal-soft)}.set-ic.sky{background:rgba(56,189,248,.16)}
+.set-ic.red{background:rgba(240,68,56,.14)}
+.set-row .sr-main{flex:1;min-width:0}
+.set-row .sr-title{font-weight:700;font-size:.98rem;line-height:1.3}
+.set-row .sr-sub{color:var(--dim);font-size:.83rem;line-height:1.35;margin-top:.1rem}
+.set-chev{color:var(--faint);font-size:1.25rem;font-weight:700;flex:none;line-height:1}
+.set-row.danger .sr-title{color:var(--red)}
+label.set-switch-row{cursor:pointer}
+.set-switch{position:relative;flex:none;width:52px;height:31px}
+.set-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.set-switch .track{position:absolute;inset:0;border-radius:999px;background:var(--surface3);transition:background-color .2s ease;pointer-events:none}
+.set-switch .track::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:999px;background:#fff;
+  box-shadow:0 2px 6px rgba(2,8,23,.35);transition:transform .22s cubic-bezier(.34,1.4,.64,1)}
+.set-switch input:checked+.track{background:var(--grad)}
+.set-switch input:checked+.track::after{transform:translateX(21px)}
+.set-switch input:focus-visible+.track{outline:2px solid var(--accent-500);outline-offset:2px}
+.set-panel-head{display:flex;align-items:center;gap:.6rem}
+.set-back{min-height:2.75rem;min-width:2.75rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-size:1.2rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+.set-wrap .card{border-radius:20px}
+.set-save{width:100%;min-height:3.25rem;font-size:1.02rem;border-radius:16px}
+@media(max-width:420px){.set-row{padding:.8rem .85rem}.set-row+.set-row::before{left:4.1rem}}
+
 </style>
 </head>
 <body>
@@ -962,7 +1122,7 @@ html,body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-a
    independent of the CDN/main script loading. It is pointer-events:none too. */
 (function(){var sp=document.getElementById("splash");if(!sp)return;
 setTimeout(function(){sp.classList.add("hide");
-setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},300);},800);})();</script>
+setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},300);},3000);})();</script>
 <div id="app" class="content"></div>
 <div id="overlay"></div>
 <div id="ptr-indicator" class="ptr-indicator" aria-hidden="true"><span class="ptr-icon"><svg class="ptr-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M6 11l6 6 6-6"/></svg><svg class="ptr-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><svg class="ptr-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="ptr-bang" aria-hidden="true">!</span></span><span class="ptr-label">Pull to refresh</span></div>
@@ -986,9 +1146,14 @@ var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settin
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
   pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
   askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"",
-  attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"", voice:null, aiReturn:"dashboard",
-  aiChat:[], aiPending:0, aiDraft:"" };
+  attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"", voice:null, replyTo:null, aiReturn:"dashboard",
+  aiChat:[], aiPending:0, aiDraft:"",
+  /* Long lists render in pages (Show more) so first paint + scroll stay
+     light however big the school grows; chat shows the latest page. */
+  exploreLimit:30, feedLimit:20, notifLimit:40, schoolLimit:30, lbLimit:50,
+  chatListLimit:50, chatLimit:120 };
 var COLLECTIONS = ["users","skills","wanted","connections","messages","calls","sessions","posts","schools","achievements","progress","certs","txns","reports","notifs","follows","saved","blocks","favTeachers","wishlist","reviews","support"];
+var REACTION_EMOJIS = ["❤️","👍","😂","😮","😢","🙏"];
 var sb = null;
 var authUser = null;
 var authLoadedFor = "";
@@ -1336,7 +1501,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function $(s){return document.querySelector(s);}
 function now(){return Date.now();}
 function uid(kind){return kind+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);}
-function save(){persistLocalPrefs();scheduleSync();}
+var dbIndexGen=0; /* bumped on every local save / remote record change */
+function save(){dbIndexGen++;persistLocalPrefs();scheduleSync();}
 function loadLocalPrefs(){try{var raw=localStorage.getItem(UI_PREFS_KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object")localPrefs={global:parsed.global||{},byUser:parsed.byUser||{},oldLocalNotice:!!parsed.oldLocalNotice};}}catch(e){}
   try{var old=localStorage.getItem(OLD_LS_KEY);if(old){var oldDb=null;try{oldDb=JSON.parse(old);}catch(e2){}
     if(oldDb&&Array.isArray(oldDb.users)&&oldDb.users.length)localPrefs.oldLocalNotice=true;
@@ -1416,21 +1582,47 @@ db = emptyDb();
 loadLocalPrefs();
 
 /* ---------- data helpers ---------- */
-function userById(id){return db.users.find(function(u){return u.id===id;})||null;}
+/* Per-card lookups (user, skills, rating, follow/save/block/connection)
+   used to scan whole collections for every card — Explore/Feed/Matches
+   got slower with every new student. One index pass per data change,
+   then O(1) lookups. The index holds references to the live records,
+   so in-place field edits (status, XP, presence) show immediately;
+   save()/applyRecordToDb()/removeRecordFromDb() bump dbIndexGen and a
+   replaced db object also forces a rebuild. */
+var _dbIndex=null;
+function dbIndex(){
+  if(_dbIndex&&_dbIndex.db===db&&_dbIndex.gen===dbIndexGen)return _dbIndex;
+  var ix={db:db,gen:dbIndexGen,users:{},skills:{},wanted:{},rating:{},
+    follows:{},saved:{},blocks:{},conns:{}};
+  db.users.forEach(function(u){ix.users[u.id]=u;});
+  db.skills.forEach(function(x){(ix.skills[x.userId]=ix.skills[x.userId]||[]).push(x);});
+  db.wanted.forEach(function(x){(ix.wanted[x.userId]=ix.wanted[x.userId]||[]).push(x);});
+  db.reviews.forEach(function(r){var e=ix.rating[r.teacherId]||(ix.rating[r.teacherId]={sum:0,n:0});e.sum+=r.stars;e.n++;});
+  db.follows.forEach(function(f){ix.follows[f.followerId+"|"+f.followingId]=1;});
+  db.saved.forEach(function(x){ix.saved[x.userId+"|"+x.targetId]=1;});
+  db.blocks.forEach(function(x){ix.blocks[x.byId+"|"+x.targetId]=1;ix.blocks[x.targetId+"|"+x.byId]=1;});
+  db.connections.forEach(function(c){
+    var k1=c.fromId+"|"+c.toId,k2=c.toId+"|"+c.fromId;
+    if(!ix.conns[k1])ix.conns[k1]=c;
+    if(!ix.conns[k2])ix.conns[k2]=c;
+  });
+  _dbIndex=ix;return ix;
+}
+function userById(id){return dbIndex().users[id]||null;}
 function me(){if(!authUser)return null;var u=userById(authUser.id);if(!u||u.status!=="active")return null;return u;}
 function myProfile(){return authUser?userById(authUser.id):null;}
-function skillsOf(id){return db.skills.filter(function(s){return s.userId===id;});}
-function wantedOf(id){return db.wanted.filter(function(w){return w.userId===id;});}
-function isBlocked(a,b){return db.blocks.some(function(x){return (x.byId===a&&x.targetId===b)||(x.byId===b&&x.targetId===a);});}
-function connBetween(a,b){return db.connections.find(function(c){return (c.fromId===a&&c.toId===b)||(c.fromId===b&&c.toId===a);})||null;}
+function skillsOf(id){return dbIndex().skills[id]||[];}
+function wantedOf(id){return dbIndex().wanted[id]||[];}
+function isBlocked(a,b){return !!dbIndex().blocks[a+"|"+b];}
+function connBetween(a,b){return dbIndex().conns[a+"|"+b]||null;}
 function isConnected(a,b){var c=connBetween(a,b);return !!(c&&c.status==="accepted");}
-function isFollowing(a,b){return db.follows.some(function(f){return f.followerId===a&&f.followingId===b;});}
-function isSaved(a,b){return db.saved.some(function(s){return s.userId===a&&s.targetId===b;});}
+function isFollowing(a,b){return !!dbIndex().follows[a+"|"+b];}
+function isSaved(a,b){return !!dbIndex().saved[a+"|"+b];}
 function unreadCount(id){return db.messages.filter(function(m){return m.toId===id&&!m.read&&!m.deletedForAll&&!msgHiddenForMe(m,id);}).length;}
 function unreadNotifs(id){return db.notifs.filter(function(n){return n.userId===id&&!n.read;}).length;}
 function notify(userId,text,meta){if(!userId)return;var n={id:uid("notif"),userId:userId,text:text,read:false,createdAt:now()};if(meta){n.kind=meta.kind||"";n.refId=meta.refId||"";}db.notifs.push(n);}
 function addXP(u,amt){if(!u)return;u.xp=(u.xp||0)+amt;var today=new Date().toDateString();if(u.lastActiveDay!==today){var y=new Date(now()-86400000).toDateString();u.streak=(u.lastActiveDay===y)?(u.streak||0)+1:1;u.lastActiveDay=today;}}
-function ratingOf(id){var r=db.reviews.filter(function(x){return x.teacherId===id;});if(!r.length)return null;return (r.reduce(function(a,x){return a+x.stars;},0)/r.length).toFixed(1);}
+function ratingOf(id){var e=dbIndex().rating[id];if(!e||!e.n)return null;return (e.sum/e.n).toFixed(1);}
 function publicUsers(excludeId){return db.users.filter(function(u){return u.status==="active"&&u.id!==excludeId&&u.privacy&&u.privacy.publicProfile&&!isBlocked(excludeId,u.id);});}
 function badgesOf(u){
   var b=[];var done=db.sessions.filter(function(s){return s.status==="completed"&&(s.studentId===u.id||s.teacherId===u.id);}).length;
@@ -1463,10 +1655,21 @@ function applyAppearance(){
 var remoteLoading = false;
 var refreshInFlight = false;
 function cloneJson(x){return JSON.parse(JSON.stringify(x==null?null:x));}
+/* Stable JSON for change detection. Collecting the key set once and
+   letting native JSON.stringify emit keys in that sorted order is
+   ~2x faster than building the string recursively in JS — this runs
+   over every record on each sync diff. Same output for JSON data. */
 function stableStringify(x){
   if(x===null||typeof x!=="object")return JSON.stringify(x);
-  if(Array.isArray(x))return "["+x.map(stableStringify).join(",")+"]";
-  return "{"+Object.keys(x).sort().map(function(k){return JSON.stringify(k)+":"+stableStringify(x[k]);}).join(",")+"}";
+  var keys={},stack=[x];
+  while(stack.length){
+    var o=stack.pop();
+    if(o&&typeof o==="object"){
+      if(Array.isArray(o)){for(var i=0;i<o.length;i++)stack.push(o[i]);}
+      else{for(var k in o){keys[k]=1;stack.push(o[k]);}}
+    }
+  }
+  return JSON.stringify(x,Object.keys(keys).sort());
 }
 function isUuid(x){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(x||""));}
 function ownerFor(collection,rec){
@@ -1482,6 +1685,13 @@ function ownerFor(collection,rec){
   return isUuid(owner)?owner:null;
 }
 function sanitizeRecord(collection,rec){
+  /* Fast path: most records need no stripping, so skip the deep clone
+     (photo messages carry ~350KB dataUrls — cloning every record on
+     every sync diff was pure waste). Callers only read the result;
+     if the live record changes mid-sync the snapshot keeps the old
+     stable string, so the next diff re-sends it. Users always clone:
+     private fields are stripped from the copy. */
+  if(collection!=="users"&&rec&&!("password" in rec)&&!("passHash" in rec)&&!("guardianContact" in rec))return rec;
   var data=cloneJson(rec||{});
   delete data.password;delete data.passHash;delete data.guardianContact;
   if(collection==="users"){
@@ -1536,6 +1746,7 @@ function normalizeRecord(collection,rec){
     if(!Array.isArray(r.deletedFor)||!r.deletedFor.length)delete r.deletedFor;
     if(!r.deletedForAll)delete r.deletedForAll;
     if(r.deletedForAll){r.text="";r.caption="";r.attachment=null;}
+    normalizeMessageMeta(r);
   }
   return r;
 }
@@ -1552,6 +1763,29 @@ function serializeDb(){
   map["settings:platform"]={id:"settings:platform",collection:"settings",owner:ownerFor("settings",{}),data:cloneJson(db.settings)};
   map["categories:all"]={id:"categories:all",collection:"categories",owner:ownerFor("categories",{}),data:{id:"all",items:db.categories.slice()}};
   return map;
+}
+/* Stable string of ONE local row, for realtime events. Previously
+   every realtime row (incl. every friend's 20s presence heartbeat)
+   serialised the whole database just to check this one row. */
+function localRowStable(rowId){
+  var cut=rowId.indexOf(":");
+  var collection=rowId.slice(0,cut),recordId=rowId.slice(cut+1);
+  var row=null;
+  if(collection==="settings")row={id:rowId,collection:collection,owner:ownerFor("settings",{}),data:cloneJson(db.settings)};
+  else if(collection==="categories")row={id:rowId,collection:collection,owner:ownerFor("categories",{}),data:{id:"all",items:db.categories.slice()}};
+  else if(COLLECTIONS.indexOf(collection)!==-1){
+    var rec=null;
+    var list=db[collection]||[];
+    for(var i=0;i<list.length;i++){
+      var r=list[i];
+      var rid=r.id?String(r.id):deriveRecordId(collection,r);
+      if(rid===recordId){rec=r;break;}
+    }
+    if(!rec)return null;
+    if(!rec.id)rec.id=deriveRecordId(collection,rec);
+    row={id:rowId,collection:collection,owner:ownerFor(collection,rec),data:sanitizeRecord(collection,rec)};
+  }
+  return row?stableStringify(row):null;
 }
 function computeSyncDiff(){
   var current=serializeDb();var upserts=[];var deletes=[];
@@ -1592,7 +1826,7 @@ function scheduleSync(){
   if(syncInFlight){syncQueued=true;return;}
   setSyncStatus(navigator.onLine?"syncing":"offline",navigator.onLine?"Saving to Supabase…":"You are offline. Changes are queued and will sync when you reconnect.");
   if(syncTimer)clearTimeout(syncTimer);
-  syncTimer=setTimeout(function(){flushSync();},600);
+  syncTimer=setTimeout(function(){flushSync();},250);
 }
 async function flushSync(){
   if(!sb||!authUser||remoteLoading)return;
@@ -1600,6 +1834,7 @@ async function flushSync(){
   var diff=computeSyncDiff();
   if(!diff.upserts.length&&!diff.deletes.length){setSyncStatus("saved","All changes saved to Supabase.");return;}
   syncInFlight=true;syncQueued=false;
+  var genAtStart=dbIndexGen;
   setSyncStatus("syncing","Saving "+(diff.upserts.length+diff.deletes.length)+" change(s) to Supabase…");
   var wasError=syncStatus==="error";
   try{
@@ -1627,7 +1862,9 @@ async function flushSync(){
   }finally{
     syncInFlight=false;
     if(syncQueued){syncQueued=false;scheduleSync();}
-    else if(authUser&&syncStatus==="saved"){
+    else if(authUser&&syncStatus==="saved"&&dbIndexGen!==genAtStart){
+      /* Only re-diff if something actually changed while we synced;
+         the old code re-serialised the whole DB after every flush. */
       var again=computeSyncDiff();
       if(again.upserts.length||again.deletes.length)scheduleSync();
     }
@@ -1666,11 +1903,12 @@ async function fetchVisibleRows(){
     function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PRIVATE_COLLECTIONS).eq("data->>fromId",uidValue);},
     function(){return sb.from("app_records").select("id,collection,owner,data,updated_at").in("collection",PRIVATE_COLLECTIONS).eq("data->>studentId",uidValue);}
   ];
+  /* All six queries in parallel: first open and every 15s poll used
+     to wait for them one after another (6 round trips in a row on
+     mobile data). Same rows, same de-dupe by id. */
+  var parts=await Promise.all(queries.map(function(q){return fetchRows(q);}));
   var byId={};
-  for(var i=0;i<queries.length;i++){
-    var part=await fetchRows(queries[i]);
-    part.forEach(function(row){byId[row.id]=row;});
-  }
+  parts.forEach(function(part){part.forEach(function(row){byId[row.id]=row;});});
   return Object.keys(byId).map(function(id){return byId[id];});
 }
 function snapshotFromRows(rows){
@@ -1693,6 +1931,7 @@ function mergeLocalPrefsIntoProfile(){
   if(saved)profile.prefs=Object.assign(defaultPrefs(),profile.prefs||{},saved);
 }
 function applyRecordToDb(collection,data){
+  dbIndexGen++;
   if(collection==="settings"){db.settings=Object.assign(emptyDb().settings,data||{});return;}
   if(collection==="categories"){if(data&&Array.isArray(data.items)&&data.items.length)db.categories=data.items.slice();return;}
   if(COLLECTIONS.indexOf(collection)===-1)return;
@@ -1702,6 +1941,7 @@ function applyRecordToDb(collection,data){
   if(idx===-1)db[collection].push(rec);else db[collection][idx]=rec;
 }
 function removeRecordFromDb(collection,recordId){
+  dbIndexGen++;
   if(COLLECTIONS.indexOf(collection)===-1)return;
   db[collection]=db[collection].filter(function(x){return String(x.id)!==String(recordId);});
 }
@@ -1768,6 +2008,8 @@ async function loadRemoteData(){
 }
 async function refreshRemoteData(reason){
   if(!sb||!authUser||remoteLoading||refreshInFlight)return;
+  if((reason==="poll"||reason==="poll-private"||reason==="focus"||reason==="visible")
+     &&now()-lastRemoteRefreshAt<10000)return; /* just refreshed: skip duplicate fetch */
   refreshInFlight=true;
   try{
     var diff=computeSyncDiff();
@@ -1782,12 +2024,16 @@ async function refreshRemoteData(reason){
     Object.keys(pendingUpserts).forEach(function(rowId){
       var row=pendingUpserts[rowId];applyRecordToDb(row.collection,row.data);
     });
-    /* A stale write from the other phone (read tick / delete-for-me) must
-       never resurrect an unsent message or un-hide a delete-for-me. */
+    /* A stale write from the other phone (read tick / delete-for-me /
+       reaction) must never resurrect an unsent message, un-hide a
+       delete-for-me, drop a reply quote, or erase the newest reaction
+       from either person. Merge that message meta back in and heal
+       the shared record on the next sync. */
     var deletionHeal=false;
+    var currentMessagesById={};
+    db.messages.forEach(function(x){currentMessagesById[String(x.id)]=x;});
     oldDb.messages.forEach(function(old){
-      if(!old.deletedForAll&&!(old.deletedFor&&old.deletedFor.length))return;
-      var cur=db.messages.find(function(x){return String(x.id)===String(old.id);});
+      var cur=currentMessagesById[String(old.id)];
       if(cur){var before=stableStringify(cur);mergeMessageDeletionState(cur,old);
         if(stableStringify(cur)!==before)deletionHeal=true;}
     });
@@ -1827,8 +2073,7 @@ function handleRemoteRow(payload){
   if(!authUser)return;
   var row=payload.new&&payload.new.id?payload.new:payload.old;
   if(!row||!row.id)return;
-  var current=serializeDb();
-  var localStable=current[row.id]?stableStringify(current[row.id]):null;
+  var localStable=localRowStable(row.id);
   var localPending=(localStable||null)!==(remoteSnapshot[row.id]||null);
   if(payload.eventType==="DELETE"){
     var hadRow=Object.prototype.hasOwnProperty.call(remoteSnapshot,row.id);
@@ -1859,8 +2104,7 @@ function handleRemoteRow(payload){
     if(localMsg){
       mergeMessageDeletionState(localMsg,row.data);
       if(localMsg.deletedForAll&&voicePlayer.id===localMsg.id)stopVoicePlayer();
-      var mergedRow=serializeDb()[row.id];
-      localStable=mergedRow?stableStringify(mergedRow):null;
+      localStable=localRowStable(row.id);
       localPending=(localStable||null)!==(remoteSnapshot[row.id]||null);
     }
   }
@@ -1931,8 +2175,11 @@ var presenceWriteStartedAt=0;
 var presenceLastWriteAt=0;
 var presenceSignature="";
 var presenceLoggingOut=false;
+var presenceTokenCachedAt=0;
 function cachePresenceToken(){
   if(!sb)return;
+  if(presenceAccessToken&&now()-presenceTokenCachedAt<5*60*1000)return;
+  presenceTokenCachedAt=now();
   try{sb.auth.getSession().then(function(res){
     var s=res&&res.data&&res.data.session;
     if(s&&s.access_token)presenceAccessToken=s.access_token;
@@ -2058,7 +2305,8 @@ function snapshotChangedMeaningfully(next,prev){
 }
 document.addEventListener("visibilitychange",function(){
   if(document.hidden)presenceGoOffline();
-  else{presenceGoOnline();reregisterCallWatcherOnReturn();refreshCallNotifCard();}
+  else{presenceGoOnline();reregisterCallWatcherOnReturn();refreshCallNotifCard();
+    if(authUser&&now()-lastRemoteRefreshAt>15000)refreshRemoteData("visible");}
 });
 window.addEventListener("pagehide",function(){presenceGoOffline();});
 window.addEventListener("beforeunload",function(){presenceGoOffline();});
@@ -2250,7 +2498,7 @@ function profileCard(u,opts){
   }else if(!m){
     actions='<div class="row" style="margin-top:.9rem"><button class="btn btn-p btn-sm" data-act="go" data-view="register">Join to connect</button></div>';
   }
-  return '<article class="card hoverable"><div class="row" style="align-items:flex-start">'+avatar(u,52)
+  return '<article class="card hoverable"><div class="row" style="align-items:flex-start">'+avatar(u,56)
     +'<div style="flex:1;min-width:0"><p class="bold" style="font-size:1.05rem">'+esc(u.fullName)+' '+verifiedBadge(u)+'</p>'
     +'<p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+(u.privacy.showCity&&u.city?' · 📍 '+esc(u.city):"")+(rating?' · ⭐ '+rating:"")+'</p>'
     +'<p class="small">'+onlineText(u)+'</p></div></div>'
@@ -2264,7 +2512,12 @@ function newMembers(limit){
   if(!list.length)return '<p class="card dim">No members to show yet — new students will appear here as they join.</p>';
   return '<div class="grid g3">'+list.map(function(u){return profileCard(u);}).join("")+'</div>';
 }
-function emptyState(icon,title,sub){return '<div class="card empty"><p style="font-size:2.2rem" aria-hidden="true">'+icon+'</p><p class="bold" style="color:var(--text);margin-top:.4rem">'+esc(title)+'</p><p class="small" style="margin-top:.3rem">'+esc(sub)+'</p></div>';}
+function showMoreBtn(list,shown,total,label){
+  if(shown>=total)return "";
+  return '<div class="show-more"><button class="btn btn-o" data-act="show-more" data-list="'+list+'">Show more '+label+' ('+shown+' of '+total+')</button></div>';
+}
+var BRAND_MARK='<svg width="44" height="44" viewBox="0 0 512 512" aria-hidden="true" style="display:block;margin:0 auto .6rem"><rect width="512" height="512" rx="112" fill="#1e6fb8"/><circle cx="512" cy="512" r="300" fill="#0d9488" opacity=".55"/><g fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"><path d="M148 198 H332"/><path d="M288 152 L336 198 L288 244"/><path d="M364 314 H180"/><path d="M224 268 L176 314 L224 360"/></g></svg>';
+function emptyState(icon,title,sub){return '<div class="card empty">'+BRAND_MARK+'<p style="font-size:2rem" aria-hidden="true">'+icon+'</p><p class="bold" style="color:var(--text);margin-top:.4rem;font-size:1.05rem">'+esc(title)+'</p><p class="small dim" style="margin:.35rem auto 0;max-width:26rem">'+esc(sub)+'</p></div>';}
 function field(label,inner){return '<label class="field"><span>'+esc(label)+'</span>'+inner+'</label>';}
 function textInput(name,val,ph,type,extra){return '<input class="input" name="'+name+'" type="'+(type||"text")+'" value="'+esc(val||"")+'" placeholder="'+esc(ph||"")+'" '+(extra||"")+'>';}
 function selectInput(name,options,val){return '<select class="input" name="'+name+'">'+options.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?" selected":"")+'>'+esc(l)+'</option>';}).join("")+'</select>';}
@@ -2332,10 +2585,13 @@ function authShell(title,sub,inner){
 }
 function viewLoading(){
   return '<div class="wrap view" style="max-width:36rem;text-align:center;padding-top:4rem">'
-  +'<p style="font-size:3rem" aria-hidden="true">☁️</p><h2 class="black" style="font-size:1.7rem;margin-top:.6rem">Connecting to Skill Swap…</h2>'
+  +BRAND_MARK+'<h2 class="black" style="font-size:1.7rem;margin-top:.6rem">Connecting to Skill Swap…</h2>'
   +'<p class="dim" style="margin-top:.6rem">Loading your account and shared student data from Supabase.</p>'
   +'<p style="margin-top:1.2rem">'+syncIndicatorHtml()+'</p>'
-  +'<div style="display:grid;gap:.8rem;margin-top:2rem;text-align:left" aria-hidden="true"><div class="skel" style="height:104px"></div><div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div></div>'
+  +'<div style="display:grid;gap:.8rem;margin-top:2rem;text-align:left" aria-hidden="true">'
+  +'<div class="skel" style="height:104px"></div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem"><div class="skel" style="height:72px"></div><div class="skel" style="height:72px"></div></div>'
+  +'<div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div></div>'
   +(canShowInstall()?'<p style="margin-top:1.4rem">'+installBtnHtml("install-big")+'</p>':'')+'</div>';
 }
 function viewConnectionError(){
@@ -2444,7 +2700,7 @@ function navBadge(view,m){
 }
 function navItems(m){
   var items=NAV.slice();if(m.isAdmin)items.push(["admin","Admin Panel","🛡️"]);
-  return items.map(function(n){return '<button class="navitem'+(ui.view===n[0]?" active":"")+'" data-act="go" data-view="'+n[0]+'"><span class="nic" aria-hidden="true">'+n[2]+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("");
+  return items.map(function(n){return '<button class="navitem'+(ui.view===n[0]?" active":"")+dockPopCls(n[0])+'" data-act="go" data-view="'+n[0]+'"><span class="nic" aria-hidden="true">'+n[2]+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("");
 }
 var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",requests:"Requests",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",achievements:"Student Achievements",progress:"Skill Progress Tracker",favourites:"Favourites & Wishlist",ai:"AI Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
 function shell(inner){
@@ -2466,7 +2722,7 @@ function shell(inner){
   +(s.announcement?'<p class="noticebox" style="margin-top:1rem">'+esc(s.announcement)+'</p>':"")
   +inner+'</main></div>'
   +'<nav class="bottomnav dock" aria-label="Main navigation dock">'
-  +bottom.map(function(n){return '<button class="'+(dockActive===n[0]?"active":"")+'" data-act="go" data-view="'+n[0]+'" aria-label="'+n[1]+'"'+(dockActive===n[0]?' aria-current="page"':"")+'><span class="ic" aria-hidden="true">'+n[2]+'</span><span class="lb">'+n[1]+'</span>'+navBadge(n[0],m)+'</button>';}).join("")
+  +bottom.map(function(n){return '<button class="'+(dockActive===n[0]?"active":"")+dockPopCls(n[0])+'" data-act="go" data-view="'+n[0]+'" aria-label="'+n[1]+'"'+(dockActive===n[0]?' aria-current="page"':"")+'><span class="ic" aria-hidden="true">'+n[2]+'</span><span class="lb">'+n[1]+'</span>'+navBadge(n[0],m)+'</button>';}).join("")
   +'</nav>'
   +aiFabHtml()
   +(ui.drawer?'<div class="drawer" data-act="drawer-bg"><div class="drawer-panel"><div class="spread" style="padding-bottom:.8rem"><span class="row"><span class="logo-mark" aria-hidden="true">'+esc(s.logoEmoji||"🔁")+'</span><b>'+esc(s.platformName)+'</b></span><button class="iconbtn" data-act="drawer" aria-label="Close menu">✕</button></div>'
@@ -2501,21 +2757,21 @@ function viewDashboard(){
   var quick=[["explore","🔍","Explore Students"],["matches","✨","Smart Matches"],["messages","💬","Messages"],["requests","📥","Requests"],["sessions","📅","Sessions"],["connections","🤝","Connections"],["paid","💳","Paid Learning"],["feed","🌍","Community Feed"],["profile","👤","My Profile"],["achievements","🎖️","Achievements"],["progress","📈","Skill Progress"],["favourites","⭐","Favourites & Wishlist"],["saved","🔖","Saved Profiles"],["schools","🏫","School Directory"],["leaderboard","🏆","Leaderboard & Badges"],["certificates","🎓","Certificates"],["notifications","🔔","Alerts"],["settings","⚙️","Settings"]];
   if(m.isAdmin)quick.push(["admin","🛡️","Admin Panel"]);
   return '<div class="view stack">'+oldLocalNoticeHtml()+installBannerHtml()
-  +'<div class="card hero-card"><div class="row">'+avatar(m,60)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.45rem">Hello, '+esc(m.fullName.split(" ")[0])+'</h2>'
-  +'<p class="dim small">'+esc(m.studentCode)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · '+onlineText(m)+'</p>'
+  +'<div class="card hero-card dash-hero"><div class="row">'+avatar(m,72)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.75rem;letter-spacing:-.02em">Hello, '+esc(m.fullName.split(" ")[0])+' 👋</h2>'
+  +'<p class="row" style="gap:.4rem;margin-top:.45rem">'+chip(m.studentCode,"blue")+chip("⭐ "+m.xp+" XP","teal")+chip("🔥 "+m.streak+" day streak","blue")+'<span class="dim small">'+onlineText(m)+'</span></p>'
   +'<p class="small" style="margin-top:.3rem">'+skillChips(m)+' '+wantChips(m)+'</p></div>'
   +'<button class="btn btn-p" data-act="go" data-view="matches">Find my match</button></div></div>'
   +'<div class="grid stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
   +[["Connections",db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);}).length],
      ["Upcoming sessions",upcoming.length],["Unread messages",unreadCount(m.id)],["New alerts",unreadNotifs(m.id)]]
-    .map(function(x){return '<div class="card" style="padding:1rem"><p class="stat-num">'+x[1]+'</p><p class="dim small">'+x[0]+'</p></div>';}).join("")+'</div>'
+    .map(function(x){return '<div class="card"><p class="stat-num">'+x[1]+'</p><p class="dim small bold">'+x[0]+'</p></div>';}).join("")+'</div>'
   +(pendingReq?'<p class="noticebox">You have <b>'+pendingReq+' request(s)</b> waiting for your reply. <button class="btn btn-g btn-sm" data-act="go" data-view="requests">Open Requests panel</button></p>':"")
-  +'<div><h3 class="black" style="margin-bottom:.7rem">All features</h3><div class="feat-grid">'
+  +'<div><h3 class="sec-title" style="margin-bottom:.8rem">All features</h3><div class="feat-grid">'
   +quick.map(function(q){return '<button class="feat-tile" data-act="go" data-view="'+q[0]+'"><span class="fic" aria-hidden="true">'+q[1]+'</span>'+q[2]+navBadge(q[0],m)+'</button>';}).join("")+'</div></div>'
-  +'<div><div class="spread" style="margin-bottom:.7rem"><h3 class="black">Upcoming sessions</h3><button class="btn btn-g btn-sm" data-act="go" data-view="sessions">All sessions</button></div>'
+  +'<div><div class="spread" style="margin-bottom:.8rem"><h3 class="sec-title">Upcoming sessions</h3><button class="btn btn-g btn-sm" data-act="go" data-view="sessions">All sessions</button></div>'
   +(upcoming.length?'<div class="stack" style="gap:.8rem">'+upcoming.map(function(s){return sessionCard(s,m);}).join("")+'</div>'
     :'<p class="card dim">No upcoming sessions. Book one from a match or the Paid Learning page.</p>')+'</div>'
-  +'<div><div class="spread" style="margin-bottom:.7rem"><h3 class="black">New members</h3><span class="dim tiny bold">Newest first</span></div>'+newMembers(6)+'</div>'
+  +'<div><div class="spread" style="margin-bottom:.8rem"><h3 class="sec-title">New members</h3><span class="dim tiny bold">Newest first</span></div>'+newMembers(6)+'</div>'
   +'</div>';
 }
 function viewExplore(){
@@ -2544,7 +2800,8 @@ function viewExplore(){
   +field("City",selectInput("city",[["","All cities"]].concat(cities),f.city))+'</div>'
   +'<div class="row"><button class="btn btn-p" type="submit">🔍 Search</button><button class="btn btn-o" type="button" data-act="explore-clear">Clear filters</button>'
   +'<span class="dim small">'+list.length+' student(s) found</span></div></form>'
-  +(list.length?'<div class="grid g3">'+list.map(function(u){return profileCard(u);}).join("")+'</div>'
+  +(list.length?'<div class="grid g3">'+list.slice(0,ui.exploreLimit).map(function(u){return profileCard(u);}).join("")+'</div>'
+    +showMoreBtn("explore",Math.min(ui.exploreLimit,list.length),list.length,"students")
     :publicUsers(m.id).length?emptyState("🔍","No students match your search","Try a different skill, city or category — or clear the filters.")
     :emptyState("🎓","No other students yet","You are the first here — invite a friend to join, and students will appear here as they register."))
   +'</div>';
@@ -2569,7 +2826,7 @@ function viewMatches(){
     var u=x.u,info=x.info;
     return '<article class="card hoverable">'
     +(info.perfect?'<p class="black" style="text-align:center;color:var(--green);margin-bottom:.7rem">✨ Perfect Skill Match Found!</p>':"")
-    +'<div class="row">'+avatar(u,52)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+'</p><p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+(u.city?' · 📍 '+esc(u.city):"")+'</p><p class="small">'+onlineText(u)+'</p></div></div>'
+    +'<div class="row">'+avatar(u,56)+'<div style="flex:1;min-width:0"><p class="bold">'+esc(u.fullName)+'</p><p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+(u.city?' · 📍 '+esc(u.city):"")+'</p><p class="small">'+onlineText(u)+'</p></div></div>'
     +(info.theyTeachMe.length?'<p class="small" style="margin-top:.6rem">🎯 Can teach you: <b>'+info.theyTeachMe.map(function(s){return esc(s.skillName);}).join(", ")+'</b></p>':"")
     +(info.iTeachThem.length?'<p class="small" style="margin-top:.3rem">🙌 You can teach them: <b>'+info.iTeachThem.map(function(w){return esc(w.skillName);}).join(", ")+'</b></p>':"")
     +'<div class="row" style="margin-top:.9rem"><button class="btn btn-p btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button>'
@@ -2607,7 +2864,7 @@ function viewStudent(){
   var conn=connBetween(m.id,u.id);
   var today=new Date().toISOString().slice(0,10);
   return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="explore" style="align-self:flex-start">← Back to Explore</button>'
-  +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(u,76)
+  +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(u,84)
   +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(u.fullName)+' '+verifiedBadge(u)+'</h2>'
   +'<p class="dim small">@'+esc(u.username)+' · Student ID '+esc(u.studentCode)+(u.age?' · Age '+u.age:"")+(u.className?' · '+esc(u.className):"")+(u.privacy.showCity&&u.city?' · 📍 '+esc(u.city):"")+(rating?' · ⭐ '+rating+' ('+reviews.length+' review'+(reviews.length===1?"":"s")+')':"")+'</p>'
   +'<p class="small">'+onlineText(u)+' · ⭐ '+u.xp+' XP</p>'
@@ -2664,7 +2921,8 @@ function igIcon(name){
     back:'<polyline points="15 18 9 12 15 6"/>',
     chev:'<polyline points="6 9 12 15 18 9"/>',
     search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
-    edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>'
+    edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+    reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'
   };
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(p[name]||"")+'</svg>';
 }
@@ -2702,10 +2960,10 @@ function dayLabel(ts){
 /* ---------- chat attachments (camera / photos / files) ----------
    No Supabase Storage bucket exists for this project and the public client
    key cannot create one, so attachments travel inside the message record in
-   app_records: photos are compressed client-side (max 1280px JPEG, ~500KB),
+   app_records: photos are compressed client-side (max 1080px JPEG, ~345KB),
    files are capped at 5MB. The receiver gets them through the same
    messages sync (poll + realtime) as text messages. */
-var ATTACH_IMAGE_MAX_BYTES=500*1024;
+var ATTACH_IMAGE_MAX_BYTES=345*1024;
 var ATTACH_FILE_MAX_BYTES=5*1024*1024;
 var ATTACH_OK_MIMES={"image/jpeg":1,"image/png":1,"image/gif":1,"image/webp":1,
   "audio/webm":1,"audio/mp4":1,"audio/ogg":1,"audio/mpeg":1,"audio/aac":1,"audio/x-m4a":1,
@@ -2747,7 +3005,10 @@ function attachBubbleHtml(x){
   var caption=x.caption?'<div class="msg-caption">'+esc(x.caption)+'</div>':"";
   if(x.type==="image"&&url){
     return '<button type="button" class="msg-img-btn" data-act="view-image" data-id="'+esc(x.id)+'" aria-label="View photo larger">'
-      +'<img class="msg-img" src="'+url+'" alt="'+esc(x.caption||att.name||"Photo")+'" loading="lazy" decoding="async"></button>'+caption;
+      +'<img class="msg-img" src="'+url+'" alt="'+esc(x.caption||att.name||"Photo")+'" loading="lazy" decoding="async"'
+      +(Number(att.width)>0&&Number(att.height)>0
+        ?' width="'+Math.min(4096,Math.round(Number(att.width)))+'" height="'+Math.min(4096,Math.round(Number(att.height)))+'"':"")
+      +'></button>'+caption;
   }
   if(x.type==="voice"){
     return voiceNoteHtml(x)+caption;
@@ -2791,12 +3052,12 @@ async function prepareImageAttachment(file){
   try{
     var maxDim=Math.max(decoded.w,decoded.h);
     /* Small photos go as-is (GIF animation is preserved too). */
-    if(file.size<=450*1024&&maxDim<=1280&&/image\/(jpeg|png|gif|webp)/.test(file.type)){
+    if(file.size<=320*1024&&maxDim<=1080&&/image\/(jpeg|png|gif|webp)/.test(file.type)){
       return {dataUrl:await readFileDataUrl(file),mime:file.type,size:file.size,
         width:decoded.w,height:decoded.h,name:file.name||"photo.jpg"};
     }
-    var scale=Math.min(1,1280/Math.max(1,maxDim));
-    var factors=[1,0.8,0.64,0.5,0.4],qualities=[0.85,0.75,0.65,0.55,0.45,0.35];
+    var scale=Math.min(1,1080/Math.max(1,maxDim));
+    var factors=[1,0.8,0.64,0.5,0.4],qualities=[0.82,0.72,0.62,0.52,0.42,0.32];
     var best="";
     for(var fi=0;fi<factors.length&&!best;fi++){
       var w=Math.max(1,Math.round(decoded.w*scale*factors[fi]));
@@ -2807,7 +3068,7 @@ async function prepareImageAttachment(file){
       ctx.drawImage(decoded.src,0,0,w,h);
       for(var qi=0;qi<qualities.length;qi++){
         var url=canvas.toDataURL("image/jpeg",qualities[qi]);
-        if(url.length<=680000){best=url;decoded.outW=w;decoded.outH=h;break;}
+        if(url.length<=460000){best=url;decoded.outW=w;decoded.outH=h;break;}
         if(fi===factors.length-1&&qi===qualities.length-1){best=url;decoded.outW=w;decoded.outH=h;}
       }
     }
@@ -2898,11 +3159,12 @@ function sendPendingAttach(caption){
     attachment:{kind:att.kind,name:att.name,size:att.size,mime:att.mime,
       dataUrl:att.dataUrl,width:att.width||0,height:att.height||0},
     read:false,createdAt:now()};
+  Object.assign(msg,currentReplyFields(att.toId));
   db.messages.push(msg);
   notify(att.toId,att.kind==="image"
     ?"📷 "+m.fullName+" sent a photo."
     :"📁 "+m.fullName+" sent a file: "+att.name,{kind:"message",refId:m.id});
-  ui.pendingAttach=null;ui.attachCaption="";ui.sendingAttachId=msg.id;
+  ui.pendingAttach=null;ui.attachCaption="";ui.replyTo=null;ui.sendingAttachId=msg.id;
   save();render();
   trackAttachSync(msg.id);
 }
@@ -2927,7 +3189,7 @@ function attachPreviewHtml(){
    Android WebView and some browsers ignore — tapping Camera opened the
    gallery instead. Now Camera opens a real in-app camera screen (rear
    camera by default, flip for front). Capture compresses exactly like a
-   gallery photo (max 1280px JPEG, same size cap) and lands in the same
+   gallery photo (max 1080px JPEG, same size cap) and lands in the same
    preview + caption + Send flow, so the message record is identical.
    Photos (gallery, no capture) and Files (documents) keep their own
    separate inputs. Only if getUserMedia is unavailable or permission is
@@ -3092,9 +3354,9 @@ function captureChatPhoto(){
   }
   var toId=camState.toId,typed=camState.typed,facing=camState.facing;
   var srcW=v.videoWidth,srcH=v.videoHeight;
-  /* Same compression as gallery photos: max 1280px, JPEG, same size cap. */
-  var scale=Math.min(1,1280/Math.max(1,srcW,srcH));
-  var factors=[1,0.8,0.64,0.5,0.4],qualities=[0.85,0.75,0.65,0.55,0.45,0.35];
+  /* Same compression as gallery photos: max 1080px, JPEG, same size cap. */
+  var scale=Math.min(1,1080/Math.max(1,srcW,srcH));
+  var factors=[1,0.8,0.64,0.5,0.4],qualities=[0.82,0.72,0.62,0.52,0.42,0.32];
   var best="",outW=0,outH=0;
   for(var fi=0;fi<factors.length&&!best;fi++){
     var w=Math.max(1,Math.round(srcW*scale*factors[fi]));
@@ -3106,7 +3368,7 @@ function captureChatPhoto(){
     ctx.drawImage(v,0,0,w,h);
     for(var qi=0;qi<qualities.length;qi++){
       var url=canvas.toDataURL("image/jpeg",qualities[qi]);
-      if(url.length<=680000){best=url;outW=w;outH=h;break;}
+      if(url.length<=460000){best=url;outW=w;outH=h;break;}
       if(fi===factors.length-1&&qi===qualities.length-1){best=url;outW=w;outH=h;}
     }
   }
@@ -3521,9 +3783,10 @@ function sendVoiceNote(){
     attachment:{kind:"voice",name:v.name,size:v.size,mime:v.mime,
       dataUrl:v.dataUrl,durationSec:v.durationSec},
     read:false,createdAt:now()};
+  Object.assign(msg,currentReplyFields(v.toId));
   db.messages.push(msg);
   notify(v.toId,"🎤 "+m.fullName+" sent a voice note.",{kind:"message",refId:m.id});
-  ui.voice=null;ui.sendingAttachId=msg.id;
+  ui.voice=null;ui.replyTo=null;ui.sendingAttachId=msg.id;
   save();render();
   var mi=document.getElementById("msg-input");if(mi)mi.focus();
   trackAttachSync(msg.id);
@@ -3551,36 +3814,124 @@ function voiceBarHtml(){
     +'<button type="button" class="send-btn" data-act="voice-send" aria-label="Send voice note">➤</button></div></div>';
 }
 
-/* ---------- message delete / unsend (WhatsApp/Instagram style) ----------
-   Long-press (phone) or right-click (laptop) on a bubble opens options.
-   Unsend (own messages): content is stripped from the synced record and
-   both sides see "🚫 This message was deleted"; a broadcast makes
-   it vanish on the other phone instantly, poll/realtime confirms it.
-   Delete-for-me: my id joins message.deletedFor — hidden only for me,
-   persists through sync/reload, other side unaffected. Deletion state
-   only ever grows (mergeMessageDeletionState), so a stale write from
-   the other phone can never resurrect deleted content. */
+/* ---------- message reply, reactions, delete / unsend ----------
+   WhatsApp/Instagram style, stored on the existing app_records message
+   record so old messages keep working unchanged:
+   - Reply adds flat replyToId / replyToFromId / replyToSnippet /
+     replyToType fields to the new message. The snippet is only a
+     fallback; rendering re-reads the original when it is loaded, so
+     unsending the original also hides it inside quotes.
+   - Reactions are message.reactions[userId] = {emoji, at}. Removing a
+     reaction keeps an {emoji:"", at} tombstone. Merging keeps the
+     newest entry per person, so both people can react at once and a
+     stale write (read tick, delete-for-me) cannot erase a reaction or
+     resurrect a removed one. A personal-channel broadcast is only a
+     wake-up hint: the chip updates from the authorized synced record
+     fetched back from Supabase, with poll/realtime as fallback.
+   - Unsend strips content + reply/reaction meta from the record and
+     both sides see "🚫 This message was deleted". Delete-for-me only
+     hides it for me. Long-press / right-click opens the options sheet
+     (reaction bar first); swipe and double-tap are wired below. */
 function msgHiddenForMe(x,myId){return !!(x&&Array.isArray(x.deletedFor)&&x.deletedFor.indexOf(myId)!==-1);}
-function stripMessageContent(x){x.text="";x.caption="";x.attachment=null;}
+function messageKind(x){
+  return x&&(x.type==="image"||x.type==="file"||x.type==="voice"||x.type==="call")?x.type:"text";
+}
+function cleanMsgText(value,max){
+  return String(value==null?"":value).replace(/\s+/g," ").trim().slice(0,max||180);
+}
+function stripMessageContent(x){
+  x.text="";x.caption="";x.attachment=null;
+  delete x.reactions;
+  delete x.replyToId;delete x.replyToFromId;delete x.replyToSnippet;delete x.replyToType;
+}
+function normalizeMessageMeta(r){
+  if(!r||typeof r!=="object")return r;
+  if(r.deletedForAll||r.type==="call"){
+    delete r.reactions;
+    delete r.replyToId;delete r.replyToFromId;delete r.replyToSnippet;delete r.replyToType;
+    return r;
+  }
+  var participants={};
+  if(r.fromId)participants[String(r.fromId)]=true;
+  if(r.toId)participants[String(r.toId)]=true;
+  /* Reply quote: only a participant's message, bounded snippet. */
+  var replyId=typeof r.replyToId==="string"?r.replyToId.trim().slice(0,160):"";
+  var replyFrom=typeof r.replyToFromId==="string"?r.replyToFromId:"";
+  var replyType=["text","image","file","voice"].indexOf(r.replyToType)!==-1?r.replyToType:"text";
+  var replySnippet=cleanMsgText(r.replyToSnippet,180);
+  if(!replySnippet){
+    replySnippet=replyType==="image"?"📷 Photo":replyType==="file"?"📁 File"
+      :replyType==="voice"?"🎤 Voice note":"Message";
+  }
+  if(replyId&&replyId!==String(r.id||"")&&participants[replyFrom]){
+    r.replyToId=replyId;r.replyToFromId=replyFrom;
+    r.replyToSnippet=replySnippet;r.replyToType=replyType;
+  }else{
+    delete r.replyToId;delete r.replyToFromId;delete r.replyToSnippet;delete r.replyToType;
+  }
+  /* Reactions: one entry per participant; "" is a removal tombstone. */
+  var raw=r.reactions,reactions={};
+  function takeReaction(userId,entry){
+    userId=String(userId||"");
+    if(!participants[userId])return;
+    var emoji="",at=0;
+    if(typeof entry==="string")emoji=entry;
+    else if(entry&&typeof entry==="object"){emoji=entry.emoji||"";at=Number(entry.at)||0;}
+    else return;
+    if(emoji!==""&&REACTION_EMOJIS.indexOf(emoji)===-1)return;
+    if(!(at>0)||!isFinite(at))at=Number(r.createdAt)||1;
+    reactions[userId]={emoji:emoji,at:Math.min(4102444800000,Math.round(at))};
+  }
+  if(Array.isArray(raw)){
+    raw.forEach(function(entry){
+      if(entry&&typeof entry==="object")takeReaction(entry.userId||entry.fromId,entry);
+    });
+  }else if(raw&&typeof raw==="object"){
+    Object.keys(raw).forEach(function(userId){takeReaction(userId,raw[userId]);});
+  }
+  if(Object.keys(reactions).length)r.reactions=reactions;else delete r.reactions;
+  return r;
+}
 function mergeMessageDeletionState(target,source){
   if(!target||!source)return target;
+  normalizeMessageMeta(target);normalizeMessageMeta(source);
+  var participants={};
+  if(target.fromId)participants[String(target.fromId)]=true;
+  if(target.toId)participants[String(target.toId)]=true;
   var set={};
   (Array.isArray(target.deletedFor)?target.deletedFor:[])
     .concat(Array.isArray(source.deletedFor)?source.deletedFor:[])
-    .forEach(function(id){if(id)set[id]=true;});
+    .forEach(function(id){if(id&&(!Object.keys(participants).length||participants[String(id)]))set[id]=true;});
   var list=Object.keys(set);
   if(list.length)target.deletedFor=list;else delete target.deletedFor;
   if(source.deletedForAll&&!target.deletedForAll){
     target.deletedForAll=true;target.deletedAt=source.deletedAt||now();
   }
-  if(target.deletedForAll)stripMessageContent(target);
-  return target;
+  if(target.deletedForAll){stripMessageContent(target);return target;}
+  /* Reply fields are set once when the reply is sent; a stale record
+     that predates them must not drop the quote. */
+  if(!target.replyToId&&source.replyToId){
+    target.replyToId=source.replyToId;target.replyToFromId=source.replyToFromId;
+    target.replyToSnippet=source.replyToSnippet;target.replyToType=source.replyToType;
+  }
+  /* Newest reaction entry per person wins, tombstones included. */
+  var merged={};
+  [target.reactions||{},source.reactions||{}].forEach(function(map){
+    Object.keys(map).forEach(function(userId){
+      var entry=map[userId],prev=merged[userId];
+      if(!prev||entry.at>prev.at
+        ||(entry.at===prev.at&&String(entry.emoji)>String(prev.emoji)))
+        merged[userId]={emoji:entry.emoji,at:entry.at};
+    });
+  });
+  if(Object.keys(merged).length)target.reactions=merged;else delete target.reactions;
+  return normalizeMessageMeta(target);
 }
 function messageById(id){return db.messages.find(function(x){return String(x.id)===String(id);})||null;}
 function msgSnippet(x){
   if(x.deletedForAll)return "🚫 This message was deleted";
   if(x.type==="image")return "📷 Photo"+(x.caption?" · "+x.caption:"");
-  if(x.type==="file")return "📁 "+((x.attachment&&x.attachment.name)||"File");
+  if(x.type==="file")return "📁 "+((x.attachment&&x.attachment.name)||"File")+(x.caption?" · "+x.caption:"");
   if(x.type==="voice")return "🎤 Voice note"+(x.attachment&&x.attachment.durationSec?" · "+voiceDurationLabel(x.attachment.durationSec):"");
   return String(x.text||"");
 }
@@ -3589,8 +3940,204 @@ function msgCopyText(x){
   if(x.type==="image"||x.type==="file"||x.type==="voice")return String(x.caption||"");
   return String(x.text||"");
 }
+function replySnippetFor(x){return cleanMsgText(msgSnippet(x),180)||"Message";}
+function makeReplyFields(x){
+  if(!x||x.deletedForAll||x.type==="call")return {};
+  return {replyToId:String(x.id),replyToFromId:x.fromId,
+    replyToSnippet:replySnippetFor(x),replyToType:messageKind(x)};
+}
+function canReplyOrReact(x,m){
+  return !!(x&&m&&(x.fromId===m.id||x.toId===m.id)
+    &&!x.deletedForAll&&x.type!=="call"&&!msgHiddenForMe(x,m.id));
+}
+function currentReplyTarget(toId){
+  var m=me();
+  if(!ui.replyTo||!m||!toId||ui.chatWith!==toId)return null;
+  if(ui.replyTo.toId!==toId){ui.replyTo=null;return null;}
+  var x=messageById(ui.replyTo.id);
+  var otherId=x?(x.fromId===m.id?x.toId:x.fromId):"";
+  if(!canReplyOrReact(x,m)||otherId!==toId||!isConnected(m.id,toId)){
+    ui.replyTo=null;return null;
+  }
+  return x;
+}
+function currentReplyFields(toId){
+  var x=currentReplyTarget(toId);
+  return x?makeReplyFields(x):{};
+}
+function msgSenderName(fromId,m,chat){
+  if(m&&fromId===m.id)return "You";
+  var u=userById(fromId);
+  if(u&&u.fullName)return u.fullName;
+  if(chat&&chat.id===fromId)return chat.fullName;
+  return "Student";
+}
+function focusReplyComposer(){
+  var target=document.getElementById("attach-caption")||document.getElementById("msg-input");
+  if(target){target.focus();if(target.id==="msg-input")updateComposer(target);}
+}
+function startReply(id){
+  if(typeof cancelPendingMsgClick==="function")cancelPendingMsgClick();
+  var m=me();var x=messageById(id);
+  if(!canReplyOrReact(x,m))return;
+  var otherId=x.fromId===m.id?x.toId:x.fromId;
+  if(ui.chatWith!==otherId||!isConnected(m.id,otherId)){
+    toast("Connect first — messaging opens after acceptance.",true);return;
+  }
+  ui.replyTo={id:String(x.id),toId:otherId};
+  closeModal();
+  renderPreservingInput();
+  focusReplyComposer();
+}
+function cancelReply(){
+  ui.replyTo=null;
+  renderPreservingInput();
+  focusReplyComposer();
+}
+function replyBarHtml(m,chat){
+  var x=currentReplyTarget(chat.id);
+  if(!x)return "";
+  var name=msgSenderName(x.fromId,m,chat);
+  return '<div class="reply-bar" role="status" aria-label="Replying to '+esc(name)+'">'
+    +'<span class="rb-icon" aria-hidden="true">'+igIcon("reply")+'</span>'
+    +'<span class="rb-main"><span class="rb-name" style="display:block">Replying to '+esc(name)+'</span>'
+    +'<span class="rb-text" style="display:block">'+esc(replySnippetFor(x))+'</span></span>'
+    +'<button type="button" class="rb-cancel" data-act="reply-cancel" aria-label="Cancel reply">✕</button></div>';
+}
+function replyQuoteHtml(x,m,chat){
+  if(!x||!x.replyToId)return "";
+  var original=messageById(x.replyToId);
+  var fromId=original?original.fromId:x.replyToFromId;
+  var name=msgSenderName(fromId,m,chat);
+  var snippet;
+  if(original&&original.deletedForAll)snippet="🚫 This message was deleted";
+  else if(original&&msgHiddenForMe(original,m.id))snippet="Original message unavailable";
+  else if(original)snippet=replySnippetFor(original);
+  else snippet=cleanMsgText(x.replyToSnippet,180)||"Message";
+  return '<button type="button" class="reply-quote" data-act="msg-quote" data-id="'+esc(x.replyToId)
+    +'" aria-label="Go to original message from '+esc(name)+'">'
+    +'<span class="rq-name">'+esc(name)+'</span>'
+    +'<span class="rq-text">'+esc(snippet)+'</span></button>';
+}
+function findMsgEl(id){
+  var els=document.querySelectorAll(".chat-body [data-msg-id]");
+  for(var i=0;i<els.length;i++)
+    if(els[i].getAttribute("data-msg-id")===String(id))return els[i];
+  return null;
+}
+function jumpToMessage(id){
+  var m=me();var x=messageById(id);
+  if(!m||!x||(x.fromId!==m.id&&x.toId!==m.id)||msgHiddenForMe(x,m.id)){
+    toast("Original message unavailable.",true);return;
+  }
+  var otherId=x.fromId===m.id?x.toId:x.fromId;
+  if(ui.chatWith!==otherId){toast("Original message unavailable.",true);return;}
+  function highlight(){
+    var el=findMsgEl(id);
+    if(!el){toast("Original message unavailable.",true);return;}
+    var reduced=false;
+    try{reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+    el.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+    el.classList.add("msg-highlight");
+    try{el.focus({preventScroll:true});}catch(e){}
+    setTimeout(function(){el.classList.remove("msg-highlight");},1800);
+  }
+  if(findMsgEl(id)){highlight();return;}
+  /* Original is above the loaded page: widen the page to include it
+     (with a little context), then scroll to it. */
+  var msgs=db.messages.filter(function(msg){
+    return ((msg.fromId===m.id&&msg.toId===otherId)||(msg.fromId===otherId&&msg.toId===m.id))
+      &&!msgHiddenForMe(msg,m.id);
+  }).slice().sort(function(a,b){return a.createdAt-b.createdAt;});
+  var idx=msgs.findIndex(function(msg){return String(msg.id)===String(id);});
+  if(idx===-1){toast("Original message unavailable.",true);return;}
+  ui.chatLimit=Math.min(msgs.length,msgs.length-idx+10);
+  renderPreservingInput();
+  requestAnimationFrame(function(){setTimeout(highlight,30);});
+}
+function reactionEntries(x){
+  if(!x||x.deletedForAll||x.type==="call"||!x.reactions||typeof x.reactions!=="object")return [];
+  var participants={};
+  if(x.fromId)participants[String(x.fromId)]=true;
+  if(x.toId)participants[String(x.toId)]=true;
+  return Object.keys(x.reactions).filter(function(userId){
+    var entry=x.reactions[userId];
+    return participants[userId]&&entry&&REACTION_EMOJIS.indexOf(entry.emoji)!==-1;
+  }).map(function(userId){
+    return {userId:userId,emoji:x.reactions[userId].emoji,at:Number(x.reactions[userId].at)||0};
+  }).sort(function(a,b){return a.at-b.at||String(a.userId).localeCompare(String(b.userId));});
+}
+function myReaction(x,myId){
+  var found=reactionEntries(x).find(function(entry){return entry.userId===myId;});
+  return found?found.emoji:"";
+}
+function reactionSummary(x){
+  var counts={};
+  reactionEntries(x).forEach(function(entry){counts[entry.emoji]=(counts[entry.emoji]||0)+1;});
+  return Object.keys(counts).map(function(emoji){return {emoji:emoji,count:counts[emoji]};})
+    .sort(function(a,b){
+      return b.count-a.count||REACTION_EMOJIS.indexOf(a.emoji)-REACTION_EMOJIS.indexOf(b.emoji);
+    });
+}
+function reactionChipHtml(x,m){
+  var summary=reactionSummary(x);
+  if(!summary.length)return "";
+  var label=summary.map(function(part){return part.emoji+" "+part.count;}).join(" · ");
+  return '<button type="button" class="reaction-chip'+(myReaction(x,m.id)?" own":"")
+    +'" data-act="msg-reactions" data-id="'+esc(x.id)
+    +'" aria-label="Reactions: '+esc(label)+'. Tap to see who reacted">'
+    +summary.map(function(part){
+      return '<span aria-hidden="true">'+part.emoji+(part.count>1?' <span>'+part.count+'</span>':"")+'</span>';
+    }).join("")+'</button>';
+}
+function setMessageReaction(x,userId,emoji,at){
+  if(!x||x.deletedForAll||x.type==="call")return null;
+  if(userId!==x.fromId&&userId!==x.toId)return null;
+  if(emoji!==""&&REACTION_EMOJIS.indexOf(emoji)===-1)return null;
+  if(!x.reactions||typeof x.reactions!=="object"||Array.isArray(x.reactions))x.reactions={};
+  var prev=x.reactions[userId];
+  var when=Math.round(Number(at)||now());
+  if(prev&&when<=Number(prev.at||0))when=Number(prev.at||0)+1;
+  x.reactions[userId]={emoji:emoji,at:when};
+  normalizeMessageMeta(x);
+  return x.reactions[userId]||null;
+}
+function toggleMessageReaction(x,userId,emoji,at){
+  var current=x&&x.reactions&&x.reactions[userId]?x.reactions[userId].emoji:"";
+  return setMessageReaction(x,userId,current===emoji?"":emoji,at);
+}
+function toggleReaction(id,emoji){
+  var m=me();var x=messageById(id);
+  if(!canReplyOrReact(x,m)||REACTION_EMOJIS.indexOf(emoji)===-1)return;
+  var entry=toggleMessageReaction(x,m.id,emoji,now());
+  if(!entry)return;
+  closeModal();
+  save();
+  renderPreservingInput();
+  var otherId=x.fromId===m.id?x.toId:x.fromId;
+  broadcastMsgReaction(otherId,x.id,entry.emoji,entry.at);
+}
+function openReactionDetails(id){
+  var m=me();var x=messageById(id);
+  if(!m||!x||(x.fromId!==m.id&&x.toId!==m.id))return;
+  var entries=reactionEntries(x);
+  if(!entries.length)return;
+  var rows=entries.map(function(entry){
+    var u=userById(entry.userId);
+    var name=entry.userId===m.id?"You":(u?u.fullName:"Student");
+    return '<div class="reaction-who">'+(u?avatar(u,42):"")
+      +'<span class="rw-main"><span class="rw-name" style="display:block">'+esc(name)+'</span>'
+      +'<span class="rw-time" style="display:block">'+esc(fmtTime(entry.at))+'</span></span>'
+      +'<span class="rw-emoji" aria-label="Reacted with '+esc(entry.emoji)+'">'+entry.emoji+'</span></div>';
+  }).join("");
+  openModal('<h3 class="black" style="font-size:1.2rem">Reactions</h3>'
+    +'<p class="dim small" style="margin-top:.4rem">'+esc(cleanMsgText(msgSnippet(x),90))+'</p>'
+    +'<div class="reaction-who-list">'+rows+'</div>'
+    +'<div class="msg-opt-list"><button type="button" class="msg-opt" data-act="close-modal"><span class="mo-ic" aria-hidden="true">✕</span><span>Close</span></button></div>');
+}
 var lastMsgSheetId="",lastMsgSheetAt=0;
 function openMsgOptions(id){
+  if(typeof cancelPendingMsgClick==="function")cancelPendingMsgClick();
   var m=me();if(!m)return;
   var x=messageById(id);if(!x)return;
   if(x.fromId!==m.id&&x.toId!==m.id)return;
@@ -3600,7 +4147,19 @@ function openMsgOptions(id){
   var mine=x.fromId===m.id;
   var snippet=msgSnippet(x);
   if(snippet.length>90)snippet=snippet.slice(0,90)+"…";
+  var canMeta=canReplyOrReact(x,m);
+  var selected=myReaction(x,m.id);
+  var reactionBar=canMeta?'<div class="reaction-bar" role="group" aria-label="React to this message">'
+    +REACTION_EMOJIS.map(function(emoji){
+      var isSelected=selected===emoji;
+      return '<button type="button" class="reaction-btn'+(isSelected?" selected":"")
+        +'" data-act="msg-react" data-id="'+esc(x.id)+'" data-emoji="'+emoji
+        +'" aria-pressed="'+(isSelected?"true":"false")
+        +'" aria-label="'+(isSelected?"Remove your "+emoji+" reaction":"React with "+emoji)+'">'+emoji+'</button>';
+    }).join("")+'</div>':"";
   var opts="";
+  if(canMeta)
+    opts+='<button type="button" class="msg-opt" data-act="msg-reply" data-id="'+esc(x.id)+'"><span class="mo-ic" aria-hidden="true">'+igIcon("reply")+'</span><span>Reply</span></button>';
   if(msgCopyText(x))
     opts+='<button type="button" class="msg-opt" data-act="msg-copy" data-id="'+esc(x.id)+'"><span class="mo-ic" aria-hidden="true">📋</span><span>Copy</span></button>';
   if(mine&&!x.deletedForAll&&x.type!=="call")
@@ -3608,6 +4167,7 @@ function openMsgOptions(id){
   opts+='<button type="button" class="msg-opt" data-act="msg-delete-me" data-id="'+esc(x.id)+'"><span class="mo-ic" aria-hidden="true">🗑️</span><span>Delete for me<span class="mo-sub">The other person will still see it</span></span></button>';
   openModal('<h3 class="black" style="font-size:1.2rem">Message options</h3>'
     +'<p class="dim small" style="margin-top:.4rem">'+esc(snippet)+' · '+fmtTime(x.createdAt)+'</p>'
+    +reactionBar
     +'<div class="msg-opt-list">'+opts
     +'<button type="button" class="msg-opt" data-act="close-modal"><span class="mo-ic" aria-hidden="true">✕</span><span>Close</span></button>'
     +'</div>');
@@ -3637,15 +4197,16 @@ function deleteMessageForMe(id){
   if(!Array.isArray(x.deletedFor))x.deletedFor=[];
   if(x.deletedFor.indexOf(m.id)===-1)x.deletedFor.push(m.id);
   if(voicePlayer.id===x.id)stopVoicePlayer();
-  closeModal();save();render();
+  if(ui.replyTo&&ui.replyTo.id===String(x.id))ui.replyTo=null;
+  closeModal();save();renderPreservingInput();
   toast("🗑️ Message deleted for you.");
 }
-function broadcastMsgDelete(peerId,msgId){
+function broadcastMsgSignal(peerId,event,payload){
   if(!sb||!authUser||!peerId)return;
-  var payload={fromId:authUser.id,toId:peerId,msgId:msgId,ts:now()};
+  var body=Object.assign({fromId:authUser.id,toId:peerId,ts:now()},payload||{});
   try{
     if(typingOutChannel&&typingOutReady&&typingOutPeer===peerId){
-      typingOutChannel.send({type:"broadcast",event:"msg-delete",payload:payload});
+      typingOutChannel.send({type:"broadcast",event:event,payload:body});
       return;
     }
   }catch(e){}
@@ -3654,7 +4215,7 @@ function broadcastMsgDelete(peerId,msgId){
     ch=sb.channel("skillswap-user-"+peerId,{config:{broadcast:{self:false}}});
     ch.subscribe(function(status){
       if(status==="SUBSCRIBED"){
-        ch.send({type:"broadcast",event:"msg-delete",payload:payload}).catch(function(){});
+        ch.send({type:"broadcast",event:event,payload:body}).catch(function(){});
         setTimeout(function(){try{sb.removeChannel(ch);}catch(e){}},1200);
       }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
         try{sb.removeChannel(ch);}catch(e){}
@@ -3662,16 +4223,75 @@ function broadcastMsgDelete(peerId,msgId){
     });
   }catch(e){}
 }
-function onMsgDeleteSignal(payload){
-  if(!authUser||!payload||payload.toId!==authUser.id)return;
-  var x=messageById(payload.msgId);
-  if(!x||x.fromId!==payload.fromId||x.toId!==authUser.id)return;
-  if(x.deletedForAll)return;
-  x.deletedForAll=true;x.deletedAt=payload.ts||now();
-  stripMessageContent(x);
-  if(voicePlayer.id===x.id)stopVoicePlayer();
-  renderPreservingInput();
+function broadcastMsgDelete(peerId,msgId){
+  broadcastMsgSignal(peerId,"msg-delete",{msgId:msgId});
 }
+function broadcastMsgReaction(peerId,msgId,emoji,at){
+  broadcastMsgSignal(peerId,"msg-reaction",{msgId:msgId,emoji:emoji,at:at});
+}
+/* Broadcast channels are public, so a signal is only a wake-up hint:
+   payload.fromId / emoji / deletion are never trusted or applied.
+   The change is applied only from the authorized app_records row
+   fetched back from Supabase (same pattern as call invites). The
+   sender's sync lands ~250ms after the signal, so a few bounded
+   retries bridge that gap; poll/realtime remain the fallback. */
+var msgSignalFetchAt={};
+async function refreshMessageFromSignal(payload,kind,attempt){
+  if(!sb||!authUser||!payload||payload.toId!==authUser.id)return;
+  var msgId=typeof payload.msgId==="string"?payload.msgId.slice(0,160):"";
+  if(!msgId)return;
+  attempt=attempt||0;
+  if(!attempt){
+    if(now()-(msgSignalFetchAt[msgId]||0)<4000)return;
+    msgSignalFetchAt[msgId]=now();
+  }
+  var local=messageById(msgId);
+  if(local&&local.fromId!==authUser.id&&local.toId!==authUser.id)return;
+  var row=null;
+  try{
+    var res=await sb.from("app_records").select("id,collection,owner,data")
+      .eq("id","messages:"+msgId).eq("collection","messages").maybeSingle();
+    if(!res.error&&res.data)row=res.data;
+  }catch(e){}
+  var reflected=false;
+  if(row&&row.data&&String(row.data.id)===msgId){
+    var rec=normalizeRecord("messages",row.data);
+    var participantsOk=(rec.fromId===authUser.id||rec.toId===authUser.id)
+      &&rec.fromId&&rec.toId&&rec.fromId!==rec.toId
+      &&(!row.owner||row.owner===rec.fromId);
+    if(participantsOk){
+      if(kind==="delete")reflected=!!rec.deletedForAll;
+      else{
+        var hinted=rec.reactions&&payload.fromId?rec.reactions[payload.fromId]:null;
+        reflected=!!(hinted&&hinted.emoji===(payload.emoji||"")
+          &&Number(hinted.at)===Number(payload.at));
+      }
+      remoteSnapshot[row.id]=stableStringify(
+        {id:row.id,collection:row.collection,owner:row.owner||null,data:row.data});
+      if(!local){
+        applyRecordToDb("messages",rec);
+        renderPreservingInput();
+      }else{
+        var before=stableStringify(local);
+        mergeMessageDeletionState(local,rec);
+        if(rec.read)local.read=true;
+        if(local.deletedForAll){
+          if(voicePlayer.id===local.id)stopVoicePlayer();
+          if(ui.replyTo&&ui.replyTo.id===String(local.id))ui.replyTo=null;
+        }
+        if(stableStringify(local)!==before)renderPreservingInput();
+        /* Combined state (e.g. both reactions) heals back to the record. */
+        if(localRowStable(row.id)!==remoteSnapshot[row.id])scheduleSync();
+      }
+    }
+  }
+  if(!reflected&&attempt<3){
+    var delays=[700,1800,4000];
+    setTimeout(function(){refreshMessageFromSignal(payload,kind,attempt+1);},delays[attempt]);
+  }
+}
+function onMsgDeleteSignal(payload){refreshMessageFromSignal(payload,"delete",0);}
+function onMsgReactionSignal(payload){refreshMessageFromSignal(payload,"reaction",0);}
 function unsendMessage(id){
   var m=me();var x=messageById(id);
   if(!m||!x||x.fromId!==m.id||x.deletedForAll)return;
@@ -3679,7 +4299,8 @@ function unsendMessage(id){
   stripMessageContent(x);
   if(voicePlayer.id===x.id)stopVoicePlayer();
   if(ui.sendingAttachId===x.id)ui.sendingAttachId="";
-  save();render();
+  if(ui.replyTo&&ui.replyTo.id===String(x.id))ui.replyTo=null;
+  save();renderPreservingInput();
   broadcastMsgDelete(x.toId,x.id);
   toast("🚫 Message deleted for everyone.");
 }
@@ -3688,27 +4309,40 @@ function viewMessages(){
   var m=me();
   var partners={};
   db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);}).forEach(function(c){partners[c.fromId===m.id?c.toId:c.fromId]=c.createdAt||0;});
-  db.messages.forEach(function(msg){if(msg.fromId===m.id)partners[msg.toId]=Math.max(partners[msg.toId]||0,msg.createdAt||0);if(msg.toId===m.id)partners[msg.fromId]=Math.max(partners[msg.fromId]||0,msg.createdAt||0);});
+  /* One pass collects each partner's last message + unread count.
+     The old code filtered and sorted the whole message list again
+     for every partner, so the list slowed down as chats grew. */
+  var threadInfo={};
+  db.messages.forEach(function(msg){
+    var pid=msg.fromId===m.id?msg.toId:(msg.toId===m.id?msg.fromId:null);
+    if(!pid)return;
+    partners[pid]=Math.max(partners[pid]||0,msg.createdAt||0);
+    if(msgHiddenForMe(msg,m.id))return;
+    var info=threadInfo[pid]||(threadInfo[pid]={last:null,unread:0});
+    if(!info.last||msg.createdAt>=info.last.createdAt)info.last=msg;
+    if(msg.fromId===pid&&!msg.read&&!msg.deletedForAll)info.unread++;
+  });
   var q=(ui.chatSearch||"").trim().toLowerCase();
   var ids=Object.keys(partners).filter(function(id){var u=userById(id);if(!u||isBlocked(m.id,id))return false;
     if(q&&(u.fullName+" "+u.username+" "+u.studentCode).toLowerCase().indexOf(q)===-1)return false;return true;})
     .sort(function(a,b){return (partners[b]||0)-(partners[a]||0);});
   var chat=ui.chatWith?userById(ui.chatWith):null;
   if(chat&&isBlocked(m.id,chat.id))chat=null;
-  var rowsHtml=ids.length?ids.map(function(id){var u=userById(id);
-    var thread=db.messages.filter(function(x){return ((x.fromId===m.id&&x.toId===id)||(x.fromId===id&&x.toId===m.id))&&!msgHiddenForMe(x,m.id);});
-    var last=thread.slice().sort(function(a,b){return a.createdAt-b.createdAt;}).slice(-1)[0];
-    var unread=thread.filter(function(x){return x.fromId===id&&x.toId===m.id&&!x.read&&!x.deletedForAll;}).length;
+  var shownIds=ids.slice(0,ui.chatListLimit);
+  var rowsHtml=ids.length?shownIds.map(function(id){var u=userById(id);
+    var info=threadInfo[id]||{last:null,unread:0};
+    var last=info.last;
+    var unread=info.unread;
     var lastText=last?(last.deletedForAll?"🚫 This message was deleted"
       :last.type==="voice"?"🎤 Voice note"+(last.attachment&&last.attachment.durationSec?" · "+voiceDurationLabel(last.attachment.durationSec):"")
       :last.type==="image"?"📷 "+(last.caption||"Photo")
       :last.type==="file"?"📁 "+((last.attachment&&last.attachment.name)||"File")+(last.caption?" · "+last.caption:"")
       :last.text):"";
-    var preview=last?lastText:"Tap to start chatting 👋";
+    var preview=last?((last.replyToId&&!last.deletedForAll?"↩ ":"")+lastText):"Tap to start chatting 👋";
     var ring=unread||(isUserOnline(u)&&u.privacy&&u.privacy.showOnline);
     return '<div class="chat-row'+(chat&&chat.id===id?" active":"")+'">'
     +'<button type="button" class="cr-open" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+(unread?", "+unread+" unread":"")+'">'
-    +(ring?'<span class="ring">'+avatar(u,52)+'</span>':avatar(u,56))
+    +(ring?'<span class="ring">'+avatar(u,56)+'</span>':avatar(u,56))
     +'<span class="cr-main"><span class="cr-name'+(unread?" unread":"")+'">'+esc(u.fullName)+'</span>'
     +'<span class="cr-last"><span class="cr-preview'+(unread?" unread":"")+(isTypingPeer(id)?" typing":"")+'" data-chat-preview="'+id+'" data-orig="'+esc(preview)+'">'+esc(isTypingPeer(id)?typingLabel(typingKindOf(id))+"…":preview)+'</span>'
     +(last?'<span class="cr-preview"><span class="cr-ago"> · '+igTimeAgo(last.createdAt)+'</span></span>':"")
@@ -3716,6 +4350,7 @@ function viewMessages(){
     +(unread?'<span class="cr-dot" aria-hidden="true"></span>':"")
     +'</button>'
     +'<button type="button" class="cr-cam" data-act="open-chat-camera" data-id="'+id+'" aria-label="Send a photo to '+esc(u.fullName)+'">'+igIcon("camera")+'</button></div>';}).join("")
+    +showMoreBtn("chats",shownIds.length,ids.length,"chats")
     :(q?'<p class="empty">No chats match “'+esc(ui.chatSearch)+'”.</p>'
       :emptyState("💬","No conversations yet","Connect with a student from Explore or Smart Matches, then message, voice call or video call them here."));
   var activeIds=q?[]:Object.keys(partners).filter(function(id){var u=userById(id);return u&&isUserOnline(u)&&u.privacy&&u.privacy.showOnline&&!isBlocked(m.id,id);})
@@ -3736,11 +4371,14 @@ function viewMessages(){
     var msgs=db.messages.filter(function(x){return ((x.fromId===m.id&&x.toId===chat.id)||(x.fromId===chat.id&&x.toId===m.id))&&!msgHiddenForMe(x,m.id);})
       .slice().sort(function(a,b){return a.createdAt-b.createdAt;});
     var bodyHtml="",lastDay="",lastTs=0;
-    if(!msgs.length)bodyHtml='<div class="chat-empty">'+avatar(chat,84)
+    var startIdx=Math.max(0,msgs.length-ui.chatLimit);
+    if(startIdx>0)bodyHtml='<div class="chat-earlier"><button type="button" class="btn btn-o btn-sm" data-act="chat-earlier">Show earlier messages ('+startIdx+' more)</button></div>';
+    if(!msgs.length)bodyHtml='<div class="chat-empty">'+avatar(chat,88)
       +'<p class="ce-name">'+esc(chat.fullName)+'</p><p class="small">@'+esc(chat.username)+'</p>'
       +'<p class="small" style="margin-top:.5rem">No messages yet. Say hello! 👋</p></div>';
     function groupable(x){return x&&!x.deletedForAll&&x.type!=="call";}
-    msgs.forEach(function(x,i){
+    msgs.slice(startIdx).forEach(function(x,j){
+      var i=startIdx+j;
       var day=dayLabel(x.createdAt);
       if(day!==lastDay||x.createdAt-lastTs>3600000){
         bodyHtml+='<div class="date-sep">'+esc(day)+' '+fmtTime(x.createdAt)+'</div>';lastDay=day;}
@@ -3758,12 +4396,15 @@ function viewMessages(){
       var gcls=samePrev&&sameNext?" g-mid":samePrev?" g-last":sameNext?" g-first":"";
       var mediaHtml=attachBubbleHtml(x);
       var sending=ui.sendingAttachId&&ui.sendingAttachId===x.id;
-      bodyHtml+='<div class="msg-row'+(mine?" me":"")+'">'
+      var chipHtml=reactionChipHtml(x,m);
+      bodyHtml+='<div class="msg-row'+(mine?" me":"")+(chipHtml?" has-reactions":"")+'">'
+        +'<span class="swipe-reply" aria-hidden="true">'+igIcon("reply")+'</span>'
         +(mine?"":(sameNext?'<span class="msg-av-spacer"></span>':avatar(chat,28)))
-        +'<div class="bubble'+(mine?" me":"")+gcls+(mediaHtml?" has-media":"")+'" data-msg-id="'+esc(x.id)+'" tabindex="0" aria-label="Message. Long-press to copy, delete or unsend">'
+        +'<div class="msg-stack"><div class="bubble'+(mine?" me":"")+gcls+(mediaHtml?" has-media":"")+'" data-msg-id="'+esc(x.id)+'" tabindex="0" role="button" aria-label="Message. Swipe or long-press to reply or react">'
+        +replyQuoteHtml(x,m,chat)
         +(mediaHtml||esc(x.text))
         +(sending?'<div class="meta"><span class="sending-note">⏳ Sending…</span></div>':"")
-        +'</div></div>';
+        +'</div>'+chipHtml+'</div></div>';
     });
     var lastMsg=msgs[msgs.length-1];
     if(lastMsg&&lastMsg.fromId===m.id&&!lastMsg.deletedForAll&&lastMsg.type!=="call"
@@ -3778,6 +4419,7 @@ function viewMessages(){
     +'<button class="ig-head-btn" data-act="call-video" data-id="'+chat.id+'" aria-label="Video call '+esc(chat.fullName)+'">'+igIcon("video")+'</button>'
     +'<button class="ig-head-btn" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile">'+igIcon("info")+'</button></div>'
     +'<div class="chatlog chat-body" id="chatlog">'+bodyHtml+'</div>'
+    +replyBarHtml(m,chat)
     +(ui.attachOpen&&!ui.pendingAttach&&!ui.attachBusy&&!ui.voice
       ?'<div class="attach-sheet" role="menu" aria-label="Send a photo or file">'
       +'<button type="button" class="attach-opt" data-act="attach-camera"><span class="ao-ic ao-cam" aria-hidden="true">📷</span>Camera</button>'
@@ -3790,7 +4432,7 @@ function viewMessages(){
       :'<form data-form="send-msg" class="chat-inputbar"><input type="hidden" name="toId" value="'+chat.id+'">'
       +'<div class="ig-composer">'
       +'<button type="button" class="ig-cam-btn" data-act="attach-camera" aria-label="Take a photo">'+igIcon("camera")+'</button>'
-      +'<textarea class="chat-input" id="msg-input" name="text" rows="1" placeholder="Message..." autocomplete="off" aria-label="Type a message"></textarea>'
+      +'<textarea class="chat-input" id="msg-input" name="text" rows="1" placeholder="'+(ui.replyTo&&ui.replyTo.toId===chat.id?"Reply...":"Message...")+'" autocomplete="off" aria-label="Type a message"></textarea>'
       +'<span class="ig-tools" id="ig-tools">'
       +'<button type="button" class="ig-tool" id="voice-mic-btn" data-act="voice-start" aria-label="Record a voice note">'+igIcon("mic")+'</button>'
       +'<button type="button" class="ig-tool" data-act="attach-photos" aria-label="Send a photo from gallery">'+igIcon("image")+'</button>'
@@ -3808,7 +4450,7 @@ function viewMessages(){
     +'<p class="small">Pick a chat on the left to message, voice call 📞 or video call 🎥 your learning partner.</p></section>';
   }
   return '<div class="view stack"><div class="msg-view-head"><h2 class="black" style="font-size:1.6rem">💬 Messages</h2>'
-  +'<p class="dim small">Chat, voice call and video call open after a connection is accepted. Long-press any message to copy, delete or unsend it. Keep conversations inside Skill Swap for safety.</p></div>'
+  +'<p class="dim small">Chat, voice call and video call open after a connection is accepted. Swipe a message to reply, or long-press / double-tap it to react. Keep conversations inside Skill Swap for safety.</p></div>'
   +'<div class="msgwrap'+(chat?" has-chat":"")+'">'+listHtml+chatHtml+'</div></div>';
 }
 
@@ -3822,7 +4464,7 @@ function pendingRequestsCount(myId){
 }
 function reqCardHtml(icon,u,title,sub,actions){
   if(!u)return "";
-  return '<article class="card req-card">'+avatar(u,52)
+  return '<article class="card req-card">'+avatar(u,56)
   +'<div class="req-main"><p class="bold">'+icon+' '+esc(u.fullName)+' '+chip(title,"amber")+'</p>'
   +'<p class="dim small">@'+esc(u.username)+' · '+esc(u.studentCode)+' · '+onlineText(u)+'</p>'
   +(sub?'<p class="small" style="margin-top:.35rem">'+sub+'</p>':"")
@@ -3933,8 +4575,9 @@ function viewNotifications(){
   +(list.some(function(n){return !n.read;})?'<button class="btn btn-g btn-sm" data-act="notifs-read">Mark all as read</button>':"")+'</div>'
   +(incoming.length?'<div><h3 class="black" style="margin-bottom:.7rem">⏳ Requests waiting for your reply ('+incoming.length+')</h3>'
     +'<div class="stack" style="gap:.8rem">'+incoming.join("")+'</div></div>':"")
-  +(list.length?'<div class="stack" style="gap:.7rem">'+list.map(function(n){
-      return '<div class="card" style="padding:1rem;'+(n.read?"opacity:.75":"border-color:var(--accent-500)")+'"><p>'+(n.read?"":"🔵 ")+esc(n.text)+'</p><p class="dim tiny" style="margin-top:.3rem">'+fmtDate(n.createdAt)+' · '+fmtTime(n.createdAt)+'</p></div>';}).join("")+'</div>'
+  +(list.length?'<div class="stack" style="gap:.7rem">'+list.slice(0,ui.notifLimit).map(function(n){
+      return '<div class="card notif-card" style="padding:1rem;'+(n.read?"opacity:.75":"border-color:var(--accent-500)")+'"><p>'+(n.read?"":"🔵 ")+esc(n.text)+'</p><p class="dim tiny" style="margin-top:.3rem">'+fmtDate(n.createdAt)+' · '+fmtTime(n.createdAt)+'</p></div>';}).join("")+'</div>'
+    +showMoreBtn("notifs",Math.min(ui.notifLimit,list.length),list.length,"alerts")
     :emptyState("🔔","No alerts yet","Connection requests, call alerts, session updates and match alerts will appear here."))
   +'</div>';
 }
@@ -4063,7 +4706,8 @@ function viewFeed(){
   +'<button class="btn btn-p" type="submit" style="align-self:flex-end">Post</button></div></form>'
   +'<div class="tabs"><button class="tab'+(ui.feedScope==="all"?" active":"")+'" data-act="feed-scope" data-scope="all">🌍 Everyone</button>'
   +'<button class="tab'+(ui.feedScope==="following"?" active":"")+'" data-act="feed-scope" data-scope="following">👥 Following</button></div>'
-  +(posts.length?'<div class="stack" style="gap:1rem;max-width:46rem">'+posts.map(function(p){return postCard(p,m);}).join("")+'</div>'
+  +(posts.length?'<div class="stack" style="gap:1rem;max-width:46rem">'+posts.slice(0,ui.feedLimit).map(function(p){return postCard(p,m);}).join("")+'</div>'
+    +showMoreBtn("feed",Math.min(ui.feedLimit,posts.length),posts.length,"posts")
     :emptyState("🌍",ui.feedScope==="following"?"No posts from students you follow yet":"No posts yet","Follow someone from Explore, or be the first to share something! 🌟"))
   +'</div>';
 }
@@ -4076,7 +4720,7 @@ function viewProfile(){
   var followers=db.follows.filter(function(f){return f.followingId===m.id;}).length;
   var following=db.follows.filter(function(f){return f.followerId===m.id;}).length;
   return '<div class="view stack">'
-  +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(m,76)
+  +'<div class="card solid"><div class="row" style="align-items:flex-start">'+avatar(m,84)
   +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(m.fullName)+' '+(m.isAdmin?chip("🛡️ Admin"):"")+' '+verifiedBadge(m)+'</h2>'
   +'<p class="dim small">@'+esc(m.username)+' · Student ID '+esc(m.studentCode)+' · Age '+m.age+(m.className?' · '+esc(m.className):"")+(m.city?' · 📍 '+esc(m.city):"")+'</p>'
   +'<p class="small">'+onlineText(m)+' · ⭐ '+m.xp+' XP · 🔥 '+m.streak+' day streak · 👥 '+followers+' followers · '+following+' following</p>'
@@ -4249,15 +4893,16 @@ function viewFavourites(){
 function viewLeaderboard(){
   var m=me();
   var ranked=db.users.filter(function(u){return u.status==="active"&&u.privacy.publicProfile;}).slice().sort(function(a,b){return b.xp-a.xp;});
+  var myBadges=badgesOf(m);
   var medals=["🥇","🥈","🥉"];
   return '<div class="view stack"><div><h2 class="black" style="font-size:1.6rem">🏆 Leaderboard &amp; Badges</h2>'
   +'<p class="dim small">XP comes only from real in-app activity: connecting, posting, completing sessions and earning certificates.</p></div>'
   +'<div class="card stack" style="gap:.6rem"><h3 class="black">⭐ XP Leaderboard</h3>'
-  +(ranked.length?ranked.map(function(u,i){return '<div class="spread" style="border-bottom:1px solid var(--border);padding:.55rem 0;'+(u.id===m.id?"background:var(--accent-soft);border-radius:12px;padding-left:.6rem;padding-right:.6rem":"")+'">'
+  +(ranked.length?ranked.slice(0,ui.lbLimit).map(function(u,i){return '<div class="spread lb-row" style="border-bottom:1px solid var(--border);padding:.55rem 0;'+(u.id===m.id?"background:var(--accent-soft);border-radius:12px;padding-left:.6rem;padding-right:.6rem":"")+'">'
     +'<span class="row"><b style="min-width:2.2rem">'+(medals[i]||("#"+(i+1)))+'</b>'+avatar(u,38)+'<span><b>'+esc(u.fullName)+'</b> '+""+(u.id===m.id?chip("You"):"")+'<br><span class="dim tiny">'+esc(u.studentCode)+' · 🔥 '+u.streak+' day streak</span></span></span>'
-    +'<b>'+u.xp+' XP</b></div>';}).join(""):'<p class="dim small">No students on the leaderboard yet.</p>')+'</div>'
+    +'<b>'+u.xp+' XP</b></div>';}).join("")+showMoreBtn("leaderboard",Math.min(ui.lbLimit,ranked.length),ranked.length,"students"):'<p class="dim small">No students on the leaderboard yet.</p>')+'</div>'
   +'<div class="card stack" style="gap:.7rem"><h3 class="black">🏅 Your badges</h3>'
-  +(badgesOf(m).length?badgesOf(m).map(function(b){return '<p class="small">'+chip(b[0]+" "+b[1],"amber")+' <span class="dim">'+esc(b[2])+'</span></p>';}).join("")
+  +(myBadges.length?myBadges.map(function(b){return '<p class="small">'+chip(b[0]+" "+b[1],"amber")+' <span class="dim">'+esc(b[2])+'</span></p>';}).join("")
     :'<p class="dim small">No badges yet — add a skill, connect with a student, or complete a session to earn your first badge.</p>')
   +'<p class="dim small">How to earn XP: +10 add a skill · +15 connect · +10 post · +50 complete a session · +100 earn a certificate.</p></div></div>';
 }
@@ -4607,11 +5252,12 @@ function viewSchools(){
   +field("Board",selectInput("board",[["","All boards"],["CBSE","CBSE"],["ICSE","ICSE"],["State Board","State Board"],["Other","Other"]],f.board))+'</div>'
   +'<div class="row"><button class="btn btn-p" type="submit">🔍 Search schools</button><button class="btn btn-o" type="button" data-act="school-clear">Clear</button>'
   +'<span class="dim small">'+list.length+' school(s) found</span></div></form>'
-  +(list.length?'<div class="grid g3">'+list.map(function(s){
+  +(list.length?'<div class="grid g3">'+list.slice(0,ui.schoolLimit).map(function(s){
       return '<article class="card hoverable"><p class="bold">🏫 '+esc(s.name)+'</p>'
       +'<p class="dim small" style="margin:.35rem 0">'+esc([s.city,s.district,s.state].filter(Boolean).join(", "))+'</p>'
       +'<p>'+chip(s.board||"Board not set","gray")+' '+(s.verified?chip("✅ Verified school","green"):chip("⚠️ Unverified entry","amber"))+'</p>'
       +'<button class="btn btn-p btn-sm" data-act="school-select" data-id="'+s.id+'" style="margin-top:.8rem">This is my school</button></article>';}).join("")+'</div>'
+    +showMoreBtn("schools",Math.min(ui.schoolLimit,list.length),list.length,"schools")
     :emptyState("🏫","No schools found","Try different filters, or suggest your school below — it will be marked unverified until an admin checks it."))
   +'<form data-form="school-suggest" class="card stack" style="gap:1rem"><h3 class="black">➕ Suggest your school</h3>'
   +'<p class="dim small">Suggested schools are clearly marked <b>unverified</b>. No fake school names or IDs are generated.</p>'
@@ -4626,61 +5272,134 @@ function viewSchools(){
   +'</div>';
 }
 
-/* ---------- settings (8 sections) ---------- */
+/* ---------- settings: professional grouped screen ----------
+   Grouped menu (Account / Notifications / Appearance / Privacy /
+   Calls / About) with icon rows, subtitles and chevrons; tapping a
+   row opens that section as a clean sub-panel with a back button.
+   Every existing setting, form field name and action is preserved,
+   including the Call notifications card (Test call notification)
+   and the Android App download card. */
 function viewSettings(){
   var m=me();var p=m.prefs;
-  var tabs=[["appearance","🎨 Appearance"],["account","👤 Account"],["privacy","🔒 Profile & Privacy"],["notifications","🔔 Notifications"],
-    ["learning","🎯 Learning"],["payments","💳 Payments & Billing"],["security","🛡️ Security"],["help","💬 Help & Support"]];
+  function row(tab,icon,title,sub,tone){
+    return '<button type="button" class="set-row" data-act="settings-tab" data-tab="'+tab+'">'
+      +'<span class="set-ic '+(tone||"")+'" aria-hidden="true">'+icon+'</span>'
+      +'<span class="sr-main"><span class="sr-title">'+title+'</span><span class="sr-sub" style="display:block">'+sub+'</span></span>'
+      +'<span class="set-chev" aria-hidden="true">›</span></button>';
+  }
+  function sw(name,icon,title,sub,checked,tone){
+    return '<label class="set-row set-switch-row"><span class="set-ic '+(tone||"")+'" aria-hidden="true">'+icon+'</span>'
+      +'<span class="sr-main"><span class="sr-title">'+title+'</span><span class="sr-sub" style="display:block">'+sub+'</span></span>'
+      +'<span class="set-switch"><input type="checkbox" name="'+name+'"'+(checked?" checked":"")+' aria-label="'+title+'"><span class="track"></span></span></label>';
+  }
+  var TITLES_SET={appearance:"🎨 Appearance",account:"👤 Account",privacy:"🔒 Profile & Privacy",notifications:"🔔 Notifications",
+    learning:"🎯 Learning",payments:"💳 Payments & Billing",security:"🛡️ Security",help:"💬 Help & Support"};
+
+  if(!ui.settingsOpen){
+    return '<div class="view"><div class="set-wrap">'
+    +'<h2 class="black" style="font-size:1.7rem;letter-spacing:-.02em;margin-bottom:1rem">Settings</h2>'
+    +'<button type="button" class="set-profile" data-act="go" data-view="profile" aria-label="Open my profile">'
+    +avatar(m,64)
+    +'<span class="sp-main"><span class="sp-name" style="display:block">'+esc(m.fullName)+'</span>'
+    +'<span class="dim small" style="display:block">@'+esc(m.username)+' · '+esc(m.studentCode)+'</span>'
+    +'<span class="row" style="gap:.4rem;margin-top:.45rem">'+chip("⭐ "+m.xp+" XP","teal")+chip("🔥 "+m.streak+" day streak","blue")+'</span></span>'
+    +'<span class="set-chev" aria-hidden="true">›</span></button>'
+
+    +'<p class="set-group-title">Account</p><div class="set-card">'
+    +row("account","👤","Account details","Name, age, city and Student ID")
+    +row("security","🛡️","Security & password","Change password, log out everywhere","teal")
+    +row("payments","💳","Payments & billing","Billing details, UPI and transactions","sky")
+    +'</div>'
+
+    +'<p class="set-group-title">Notifications</p><div class="set-card">'
+    +row("notifications","🔔","Notification preferences","Messages, sessions, matches and reminders")
+    +'</div>'
+
+    +'<p class="set-group-title">Appearance</p><div class="set-card">'
+    +row("appearance","🎨","Appearance","Theme, accent colour, density and font size","teal")
+    +row("learning","🎯","Learning preferences","Preferred categories and your learning goal","sky")
+    +'</div>'
+
+    +'<p class="set-group-title">Privacy</p><div class="set-card">'
+    +row("privacy","🔒","Profile & privacy","Who can see your profile, school and online status")
+    +'</div>'
+
+    +'<p class="set-group-title">Calls</p>'+callNotificationsCardHtml()
+
+    +'<p class="set-group-title">About</p><div class="set-card">'
+    +row("help","💬","Help & support","FAQs and contact support","teal")
+    +'</div><div style="margin-top:.8rem">'+installSettingsCardHtml()+'</div>'
+
+    +'<div class="set-card" style="margin-top:1.4rem">'
+    +'<button type="button" class="set-row danger" data-act="logout"><span class="set-ic red" aria-hidden="true">🚪</span>'
+    +'<span class="sr-main"><span class="sr-title">Log out</span><span class="sr-sub" style="display:block">Signed in as @'+esc(m.username)+'</span></span></button>'
+    +'</div>'
+    +'<p class="dim tiny" style="text-align:center;margin-top:1.1rem">Skill Swap · Student ID '+esc(m.studentCode)+'</p>'
+    +'</div></div>';
+  }
+
   var body="";
   if(ui.settingsTab==="appearance"){
     var accents=[["blue","#2563eb"],["teal","#0f766e"],["emerald","#059669"]];
-    body='<div class="stack" style="gap:1.1rem"><h3 class="black">🎨 Appearance</h3>'
+    body='<div class="stack" style="gap:1.1rem">'
     +field("Theme",selectInput("theme",[["system","System (follow device)"],["light","Light"],["dark","Dark"]],p.theme))
     +'<div><p class="bold small" style="margin-bottom:.5rem">Accent colour</p><div class="row">'
     +accents.map(function(a){return '<button type="button" class="accent-swatch'+(p.accent===a[0]?" sel":"")+'" style="background:'+a[1]+'" data-act="accent" data-accent="'+a[0]+'" aria-label="'+a[0]+' accent"></button>';}).join("")+'</div></div>'
-    +checkInput("glass","Translucent surfaces",p.glass)
+    +'<div class="set-card">'
+    +sw("glass","🪟","Translucent surfaces","Glass-style cards and bars",p.glass)
+    +sw("reduceMotion","🐢","Reduce motion","Fewer animations across the app",p.reduceMotion,"teal")
+    +'</div>'
     +field("Surface transparency",selectInput("glassBlur",[["low","Low"],["medium","Medium"],["high","High"]],p.glassBlur))
     +field("Density",selectInput("density",[["compact","Compact"],["default","Default"],["comfortable","Comfortable"]],p.density))
     +field("Font size",selectInput("fontSize",[["small","Small"],["medium","Medium"],["large","Large"]],p.fontSize))
-    +checkInput("reduceMotion","Reduce motion (fewer animations)",p.reduceMotion)
     +'<p class="dim small">Appearance changes apply live and are saved as a preference on this device.</p></div>';
   }else if(ui.settingsTab==="account"){
-    body='<div class="stack" style="gap:1rem"><h3 class="black">👤 Account</h3>'
-    +'<p class="small">Student ID: <b>'+esc(m.studentCode)+'</b> (permanent — never reassigned) · Username: <b>@'+esc(m.username)+'</b> · Email: <b>'+esc((authUser&&authUser.email)||m.email)+'</b> '+chip("✅ Email verified","green")+'</p>'
+    body='<div class="stack" style="gap:1rem">'
+    +'<div class="set-card">'
+    +'<div class="set-row"><span class="set-ic" aria-hidden="true">🪪</span><span class="sr-main"><span class="sr-title">'+esc(m.studentCode)+'</span><span class="sr-sub" style="display:block">Student ID · permanent, never reassigned</span></span></div>'
+    +'<div class="set-row"><span class="set-ic teal" aria-hidden="true">👤</span><span class="sr-main"><span class="sr-title">@'+esc(m.username)+'</span><span class="sr-sub" style="display:block">Username</span></span></div>'
+    +'<div class="set-row"><span class="set-ic sky" aria-hidden="true">📧</span><span class="sr-main"><span class="sr-title">'+esc((authUser&&authUser.email)||m.email)+'</span><span class="sr-sub" style="display:block">Email · verified ✅</span></span></div>'
+    +'</div>'
     +field("Full name",textInput("fullName",m.fullName,"","text","required"))
     +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
     +field("Age",textInput("age",m.age,"","number",'min="8" max="30" required'))
     +field("City",textInput("city",m.city,"Your city"))+'</div>'
-    +'<div class="row"><button class="btn btn-g btn-sm" data-act="go" data-view="edit">✏️ Edit full profile &amp; skills</button>'
-    +'<button class="btn btn-red btn-sm" data-act="logout">🚪 Log out</button></div></div>';
+    +'<div class="row"><button type="button" class="btn btn-g btn-sm" data-act="go" data-view="edit">✏️ Edit full profile &amp; skills</button>'
+    +'<button type="button" class="btn btn-red btn-sm" data-act="logout">🚪 Log out</button></div></div>';
   }else if(ui.settingsTab==="privacy"){
-    body='<div class="stack" style="gap:.6rem"><h3 class="black">🔒 Profile &amp; Privacy</h3>'
-    +checkInput("publicProfile","Public profile (visible in Explore, Matches & New Members)",m.privacy.publicProfile)
-    +checkInput("showOnline","Show my online status & last seen",m.privacy.showOnline)
-    +checkInput("showSchool","Show my school & board",m.privacy.showSchool)
-    +checkInput("showCity","Show my city",m.privacy.showCity)
+    body='<div class="stack" style="gap:1rem">'
+    +'<div class="set-card">'
+    +sw("publicProfile","🌍","Public profile","Visible in Explore, Matches & New Members",m.privacy.publicProfile)
+    +sw("showOnline","🟢","Online status","Show my online status & last seen",m.privacy.showOnline,"teal")
+    +sw("showSchool","🏫","School & board","Show my school & board on my profile",m.privacy.showSchool,"sky")
+    +sw("showCity","📍","City","Show my city on my profile",m.privacy.showCity)
+    +'</div>'
     +'<p class="dim small">Private profiles are hidden from Explore, Matches and New Members. People you are already connected with can still message you. Your phone number and email are never shown publicly.</p>'
-    +'<div class="row"><button class="btn btn-g btn-sm" data-act="toggle-online">'+(m.presenceHidden?"⚪ Appearing Offline — tap to go Online":"🟢 Online — tap to go Offline")+'</button>'
-    +'<button class="btn btn-o btn-sm" data-act="go" data-view="saved">🚫 Manage blocked accounts</button></div></div>';
+    +'<div class="row"><button type="button" class="btn btn-g btn-sm" data-act="toggle-online">'+(m.presenceHidden?"⚪ Appearing Offline — tap to go Online":"🟢 Online — tap to go Offline")+'</button>'
+    +'<button type="button" class="btn btn-o btn-sm" data-act="go" data-view="saved">🚫 Manage blocked accounts</button></div></div>';
   }else if(ui.settingsTab==="notifications"){
-    body='<div class="stack" style="gap:.6rem"><h3 class="black">🔔 Notifications</h3>'
-    +checkInput("notifMessages","New message alerts",p.notifMessages)
-    +checkInput("notifSessions","Session booking & reminder alerts",p.notifSessions)
-    +checkInput("notifMatches","New Smart Match alerts",p.notifMatches)
-    +checkInput("notifFeed","Community feed activity alerts",p.notifFeed)
-    +checkInput("emailNotifs","Email notifications (preference only — notification emails are not sent yet)",p.emailNotifs)
-    +field("Session reminder",selectInput("sessionReminder",["15 minutes before","1 hour before","1 day before","No reminder"],p.sessionReminder))+'</div>';
+    body='<div class="stack" style="gap:1rem">'
+    +'<div class="set-card">'
+    +sw("notifMessages","💬","Message alerts","Get notified about new messages",p.notifMessages)
+    +sw("notifSessions","📅","Session alerts","Session booking & reminder alerts",p.notifSessions,"teal")
+    +sw("notifMatches","✨","Match alerts","New Smart Match alerts",p.notifMatches,"sky")
+    +sw("notifFeed","🌍","Community alerts","Community feed activity alerts",p.notifFeed)
+    +sw("emailNotifs","📧","Email notifications","Preference only — notification emails are not sent yet",p.emailNotifs,"teal")
+    +'</div>'
+    +field("Session reminder",selectInput("sessionReminder",["15 minutes before","1 hour before","1 day before","No reminder"],p.sessionReminder))
+    +'<p class="set-group-title" style="margin-top:.4rem">Calls</p>'+callNotificationsCardHtml()
+    +'</div>';
   }else if(ui.settingsTab==="learning"){
-    body='<div class="stack" style="gap:1rem"><h3 class="black">🎯 Learning</h3>'
+    body='<div class="stack" style="gap:1rem">'
     +field("Preferred skill categories (comma separated)",textInput("prefCategories",p.prefCategories,"e.g. Music, Technology, Academics"))
     +field("My learning goal",textInput("learningGoal",p.learningGoal,"e.g. Learn Guitar in 3 months"))
     +'<p class="small">Teaches: '+skillChips(m)+'</p><p class="small">Wants to learn: '+wantChips(m)+'</p>'
-    +'<div class="row"><button class="btn btn-g btn-sm" data-act="go" data-view="edit">✏️ Manage my skills</button>'
-    +'<button class="btn btn-g btn-sm" data-act="go" data-view="matches">✨ Smart Matches &amp; wishlist</button>'
-    +'<button class="btn btn-g btn-sm" data-act="ai-open">🤖 AI Assistant</button></div></div>';
+    +'<div class="row"><button type="button" class="btn btn-g btn-sm" data-act="go" data-view="edit">✏️ Manage my skills</button>'
+    +'<button type="button" class="btn btn-g btn-sm" data-act="go" data-view="matches">✨ Smart Matches &amp; wishlist</button>'
+    +'<button type="button" class="btn btn-g btn-sm" data-act="ai-open">🤖 AI Assistant</button></div></div>';
   }else if(ui.settingsTab==="payments"){
     var myTxns=db.txns.filter(function(t){return t.userId===m.id||t.teacherId===m.id;}).slice(-5).reverse();
-    body='<div class="stack" style="gap:1rem"><h3 class="black">💳 Payments &amp; Billing</h3>'
+    body='<div class="stack" style="gap:1rem">'
     +'<p class="noticebox small">Payments run in <b>test mode</b> — no real money moves and no card details are collected.</p>'
     +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
     +field("Billing name",textInput("billingName",p.billingName,"Guardian / payer name"))
@@ -4692,19 +5411,22 @@ function viewSettings(){
     +(myTxns.length?'<div><p class="bold small" style="margin-bottom:.4rem">Recent transactions (test mode)</p>'
       +myTxns.map(function(t){return '<p class="small" style="border-bottom:1px solid var(--border);padding:.45rem 0">'+fmtDate(t.createdAt)+' · '+esc(t.label)+' · <b>₹'+t.amount+'</b> · '+esc(t.status)+'</p>';}).join("")+'</div>'
       :'<p class="dim small">No transactions yet.</p>')
-    +'<button class="btn btn-g btn-sm" data-act="go" data-view="paid" style="align-self:flex-start">💳 Open Paid Learning</button></div>';
+    +'<button type="button" class="btn btn-g btn-sm" data-act="go" data-view="paid" style="align-self:flex-start">💳 Open Paid Learning</button></div>';
   }else if(ui.settingsTab==="security"){
-    body='<div class="stack" style="gap:1rem"><h3 class="black">🛡️ Security</h3>'
-    +'<p class="small">Email: <b>'+esc((authUser&&authUser.email)||m.email)+'</b> '+chip("✅ Verified","green")+' · Student ID: <b>'+esc(m.studentCode)+'</b></p>'
+    body='<div class="stack" style="gap:1rem">'
+    +'<div class="set-card">'
+    +'<div class="set-row"><span class="set-ic" aria-hidden="true">📧</span><span class="sr-main"><span class="sr-title">'+esc((authUser&&authUser.email)||m.email)+'</span><span class="sr-sub" style="display:block">Email · verified ✅</span></span></div>'
+    +'<div class="set-row"><span class="set-ic teal" aria-hidden="true">🪪</span><span class="sr-main"><span class="sr-title">'+esc(m.studentCode)+'</span><span class="sr-sub" style="display:block">Student ID</span></span></div>'
+    +'</div>'
     +'<p class="dim small">Your password is handled only by Supabase Auth — it is never stored in Skill Swap app data. Email confirmation and password-reset links are also handled by Supabase.</p>'
     +'<form data-form="change-password" class="stack" style="gap:.8rem"><h4 class="black">Change password</h4>'
     +field("Current password",textInput("current","","Current password","password",'autocomplete="current-password" required'))
     +field("New password (at least 8 characters, letters + numbers)",textInput("next","","New password","password",'autocomplete="new-password" required'))
     +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Change password</button></form>'
-    +'<div class="row"><button class="btn btn-o btn-sm" data-act="logout-all">🚪 Log out from all devices</button>'
-    +'<button class="btn btn-red btn-sm" data-act="logout">Log out</button></div></div>';
+    +'<div class="row"><button type="button" class="btn btn-o btn-sm" data-act="logout-all">🚪 Log out from all devices</button>'
+    +'<button type="button" class="btn btn-red btn-sm" data-act="logout">Log out</button></div></div>';
   }else{
-    body='<div class="stack" style="gap:1rem"><h3 class="black">💬 Help &amp; Support</h3>'
+    body='<div class="stack" style="gap:1rem">'
     +'<div class="stack" style="gap:.7rem">'
     +[["How does the free first class work?","Your first paid class with every new teacher, per skill, is free. After that the teacher’s hourly price applies, with the platform fee shown before you book."],
        ["How do I get the school verified badge?","Pick your school in the School Directory (or suggest it). An admin reviews it — the badge appears only after approval. Unverified entries are always marked."],
@@ -4716,14 +5438,13 @@ function viewSettings(){
     +'<textarea class="input" name="text" rows="3" placeholder="Describe your problem or question…" required></textarea>'
     +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Send to admin</button></form></div>';
   }
-  return '<div class="view stack"><div class="spread"><h2 class="black" style="font-size:1.6rem">⚙️ Settings</h2>'
-  +'<button class="btn btn-red btn-sm" data-act="logout">🚪 Log out</button></div>'+installSettingsCardHtml()+callNotificationsCardHtml()
-  +'<div class="tabs" role="tablist" aria-label="Settings sections">'
-  +tabs.map(function(t){return '<button class="tab'+(ui.settingsTab===t[0]?" active":"")+'" data-act="settings-tab" data-tab="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>'
+  return '<div class="view"><div class="set-wrap stack" style="gap:1rem">'
+  +'<div class="set-panel-head"><button type="button" class="set-back" data-act="settings-back" aria-label="Back to Settings">‹</button>'
+  +'<h2 class="black" style="font-size:1.45rem;letter-spacing:-.02em">'+(TITLES_SET[ui.settingsTab]||"Settings")+'</h2></div>'
   +((ui.settingsTab==="security"||ui.settingsTab==="help")
     ?'<div class="card solid">'+body+'</div>'
-    :'<form data-form="settings-save" class="card solid">'+body+'<button class="btn btn-p" type="submit" style="margin-top:1.2rem">Save changes</button></form>')
-  +'</div>';
+    :'<form data-form="settings-save" class="card solid">'+body+'<button class="btn btn-p set-save" type="submit" style="margin-top:1.2rem">Save changes</button></form>')
+  +'</div></div>';
 }
 
 /* ---------- admin panel ---------- */
@@ -4800,9 +5521,24 @@ async function doLogout(allDevices){
   }catch(e){}
   authUser=null;authLoadedFor="";db=emptyDb();remoteSnapshot={};ui.profileSetup=null;recoveryMode=false;
   stopRealtimeAndPolling();setSyncStatus("idle","");
-  ui.view="landing";ui.drawer=false;ui.chatWith=null;ui.aiChat=[];ui.aiDraft="";ui.aiOut="";ui.aiPending=0;aiChatGen++;render();
+  ui.view="landing";ui.drawer=false;ui.chatWith=null;ui.replyTo=null;ui.aiChat=[];ui.aiDraft="";ui.aiOut="";ui.aiPending=0;aiChatGen++;render();
   toast(allDevices?"Logged out from all devices. Please log in again.":"Logged out. See you soon! 👋");
 }
+
+/* Bouncy glowy dock tap: pointerdown starts the spring+ring on the
+   tapped item immediately; the view name is remembered briefly so the
+   freshly rendered active item (dock + sidebar) replays it after
+   navigation replaces the DOM. Pure class toggles — navigation,
+   badges and handlers are untouched. */
+var dockPopView="",dockPopAt=0;
+function dockPopCls(view){return (view&&view===dockPopView&&Date.now()-dockPopAt<900)?" dock-pop":"";}
+try{document.addEventListener("pointerdown",function(e){
+  var t=e.target&&e.target.closest?e.target.closest(".bottomnav button,.navitem"):null;
+  if(!t)return;
+  dockPopView=t.getAttribute("data-view")||"";dockPopAt=Date.now();
+  t.classList.remove("dock-pop");void t.offsetWidth;t.classList.add("dock-pop");
+},{passive:true});}catch(e){}
+
 function go(view){
   try{if(callState&&!callState.minimized&&(callState.phase==="active"||callState.phase==="connecting"))minimiseCall();}catch(e){}
   if(view==="ai"){openAiChat();return;}
@@ -4811,12 +5547,17 @@ function go(view){
     if(ui.voice&&ui.voice.state==="recording")cancelVoiceNote(true);
     try{closeChatCamera(true);}catch(e){}
   }
-  ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
+  if(view==="settings")ui.settingsOpen=false;ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
 
 /* ---------- render router ---------- */
 var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","requests","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
 function render(){
   if(ui.view==="connection-error"){var sp=document.getElementById("splash");if(sp&&sp.parentNode)sp.parentNode.removeChild(sp);}
+  else if(!render._splashHidden){render._splashHidden=true;
+    /* First real screen is about to paint: drop the splash now instead
+       of waiting out a fixed timer. Fallback timers still rescue a
+       failed load, and the splash never blocks taps. */
+    requestAnimationFrame(function(){try{hideSplash();}catch(e){}});}
   applyAppearance();
   var m=me();var html="";
   if(!authUser&&PROTECTED.indexOf(ui.view)!==-1)ui.view="landing";
@@ -4872,6 +5613,8 @@ function render(){
     updateOffline();
     return;
   }
+  var sameView=render._lastView===ui.view;
+  render._lastView=ui.view;
   render._lastHtml=html;
   /* AI chat + Messages: keep the reader's place across re-renders;
      stick to the bottom only if they were already near it (or just
@@ -4888,6 +5631,7 @@ function render(){
       if(mm.toId===authUser.id&&mm.fromId===ui.chatWith)break;}}catch(e){}
   }
   $("#app").innerHTML=html;
+  if(sameView){var viewEl=document.querySelector("#app .view");if(viewEl)viewEl.classList.add("view-noanim");}
   syncBodyScroll();
   var aiLogNew=document.getElementById("ai-chatlog");
   if(aiLogNew)aiLogNew.scrollTop=aiStick?aiLogNew.scrollHeight:(aiScrollTop||0);
@@ -5518,6 +6262,7 @@ function startPersonalChannel(){
       .on("broadcast",{event:"call-signal"},function(msg){onPersonalSignal(msg.payload||{});})
       .on("broadcast",{event:"typing"},function(msg){onTypingSignal(msg.payload||{});})
       .on("broadcast",{event:"msg-delete"},function(msg){onMsgDeleteSignal(msg.payload||{});})
+      .on("broadcast",{event:"msg-reaction"},function(msg){onMsgReactionSignal(msg.payload||{});})
       .subscribe();
   }catch(e){personalChannel=null;}
 }
@@ -6878,18 +7623,18 @@ document.addEventListener("click",function(e){
     case "connect":sendConnection(m,id);break;
     case "open-chat":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
-      if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);}
-      ui.chatWith=id;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
+      if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.replyTo=null;}
+      ui.chatWith=id;ui.chatLimit=120;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
       db.messages.forEach(function(x){if(x.fromId===id&&x.toId===m.id)x.read=true;});
       save();go("messages");break;}
     case "dm-new":{var cs=document.getElementById("chat-search");if(cs){cs.focus();cs.scrollIntoView({block:"nearest"});}break;}
     case "open-chat-camera":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
-      if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);}
-      ui.chatWith=id;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
+      if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.replyTo=null;}
+      ui.chatWith=id;ui.chatLimit=120;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
       db.messages.forEach(function(x){if(x.fromId===id&&x.toId===m.id)x.read=true;});
       save();go("messages");openChatCamera();break;}
-    case "chat-back":sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.chatWith=null;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";render();break;
+    case "chat-back":sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.chatWith=null;ui.replyTo=null;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";render();break;
     case "attach-toggle":
       ui.attachOpen=!ui.attachOpen;
       render();break;
@@ -6913,6 +7658,11 @@ document.addEventListener("click",function(e){
       ui.pendingAttach=null;ui.attachCaption="";render();
       {var mi3=$("#msg-input");if(mi3){mi3.focus();updateComposer(mi3);}}
       break;
+    case "msg-reply":startReply(id);break;
+    case "reply-cancel":cancelReply();break;
+    case "msg-quote":jumpToMessage(id);break;
+    case "msg-react":toggleReaction(id,el.getAttribute("data-emoji")||"");break;
+    case "msg-reactions":openReactionDetails(id);break;
     case "msg-copy":copyMessageText(id);break;
     case "msg-delete-me":deleteMessageForMe(id);break;
     case "msg-unsend":{
@@ -7055,12 +7805,29 @@ document.addEventListener("click",function(e){
       save();render();break;}
     case "post-delete":askBox("Delete this post?","This cannot be undone.","🗑️ Delete",function(){
       db.posts=db.posts.filter(function(x){return x.id!==id;});save();render();toast("Post deleted.");});break;
-    case "feed-scope":ui.feedScope=el.getAttribute("data-scope");render();break;
+    case "feed-scope":ui.feedScope=el.getAttribute("data-scope");ui.feedLimit=20;render();break;
+    case "show-more":{
+      var listName=el.getAttribute("data-list");
+      if(listName==="explore")ui.exploreLimit+=30;
+      else if(listName==="feed")ui.feedLimit+=20;
+      else if(listName==="notifs")ui.notifLimit+=40;
+      else if(listName==="schools")ui.schoolLimit+=30;
+      else if(listName==="leaderboard")ui.lbLimit+=50;
+      else if(listName==="chats")ui.chatListLimit+=50;
+      renderPreservingInput();break;}
+    case "chat-earlier":{
+      var logEl=document.getElementById("chatlog");
+      var oldH=logEl?logEl.scrollHeight:0,oldTop=logEl?logEl.scrollTop:0;
+      ui.chatLimit+=120;render();
+      var logEl2=document.getElementById("chatlog");
+      if(logEl2)logEl2.scrollTop=oldTop+(logEl2.scrollHeight-oldH);
+      break;}
     case "match-tab":ui.matchTab=el.getAttribute("data-tab");render();break;
-    case "settings-tab":ui.settingsTab=el.getAttribute("data-tab");render();break;
+    case "settings-tab":ui.settingsTab=el.getAttribute("data-tab");ui.settingsOpen=true;render();window.scrollTo(0,0);break;
+    case "settings-back":ui.settingsOpen=false;render();window.scrollTo(0,0);break;
     case "accent":m.prefs.accent=el.getAttribute("data-accent");save();render();toast("Accent colour updated 🎨");break;
-    case "explore-clear":ui.explore={q:"",cat:"",level:"",mode:"",city:""};render();break;
-    case "school-clear":ui.school={q:"",state:"",district:"",city:"",board:""};render();break;
+    case "explore-clear":ui.explore={q:"",cat:"",level:"",mode:"",city:""};ui.exploreLimit=30;render();break;
+    case "school-clear":ui.school={q:"",state:"",district:"",city:"",board:""};ui.schoolLimit=30;render();break;
     case "school-select":{var sc=db.schools.find(function(x){return x.id===id;});if(!sc)break;
       m.school=sc.name;m.board=sc.board;m.schoolId=sc.id;m.schoolVerification=sc.verified?"pending":"pending";
       db.users.filter(function(u){return u.isAdmin;}).forEach(function(a){notify(a.id,"🏫 "+m.fullName+" ("+m.studentCode+") selected school "+sc.name+" for verification.");});
@@ -7221,9 +7988,9 @@ document.addEventListener("submit",async function(e){
   }
   if(!m){toast("Please log in first.",true);go("login");return;}
   switch(kind){
-    case "chat-search":ui.chatSearch=f.q||"";render();break;
-    case "explore":ui.explore={q:f.q||"",cat:f.cat||"",level:f.level||"",mode:f.mode||"",city:f.city||""};render();break;
-    case "school-search":ui.school={q:f.q||"",state:f.state||"",district:f.district||"",city:f.city||"",board:f.board||""};render();break;
+    case "chat-search":ui.chatSearch=f.q||"";ui.chatListLimit=50;render();break;
+    case "explore":ui.explore={q:f.q||"",cat:f.cat||"",level:f.level||"",mode:f.mode||"",city:f.city||""};ui.exploreLimit=30;render();break;
+    case "school-search":ui.school={q:f.q||"",state:f.state||"",district:f.district||"",city:f.city||"",board:f.board||""};ui.schoolLimit=30;render();break;
     case "school-suggest":{
       if(db.schools.some(function(s){return s.name.toLowerCase()===f.name.toLowerCase()&&s.city.toLowerCase()===f.city.toLowerCase();})){
         toast("This school is already in the directory — search and select it.",true);break;}
@@ -7239,8 +8006,11 @@ document.addEventListener("submit",async function(e){
       if(!text)break;
       if(!isConnected(m.id,toId)){toast("Connect first — messaging opens after acceptance.",true);break;}
       sendTyping(false);
-      db.messages.push({id:uid("msg"),fromId:m.id,toId:toId,text:text,read:false,createdAt:now()});
-      if(target)notify(toId,"💬 New message from "+m.fullName+".",{kind:"message",refId:m.id});
+      var outgoing={id:uid("msg"),fromId:m.id,toId:toId,text:text,read:false,createdAt:now()};
+      Object.assign(outgoing,currentReplyFields(toId));
+      db.messages.push(outgoing);
+      ui.replyTo=null;
+      if(target)notify(toId,outgoing.replyToId?"↩️ "+m.fullName+" replied to your message.":"💬 New message from "+m.fullName+".",{kind:"message",refId:m.id});
       save();render();
       {var mi2=$("#msg-input");if(mi2){mi2.focus();updateComposer(mi2);}}
       break;}
@@ -7367,10 +8137,17 @@ function closeAttachSheet(){
   var plus=document.querySelector(".plus-btn");
   if(plus){plus.classList.remove("open");plus.setAttribute("aria-expanded","false");}
 }
-/* Long-press (phone) / right-click (laptop) on a message bubble opens
-   copy / delete / unsend options. A short tap still plays voice notes,
-   opens photos and downloads files exactly as before. */
+/* Message gestures (WhatsApp/Instagram style):
+   - Swipe a bubble toward the centre (incoming right, outgoing left)
+     to reply, with the reply icon revealed behind it.
+   - Long-press (phone) / right-click (laptop) opens the options sheet
+     with the reaction bar on top.
+   - Double-tap / double-click opens that same reaction bar. Photo and
+     file taps wait ~320ms so a second tap can mean "react" instead of
+     opening/downloading; the voice play button itself stays instant. */
 var msgPressTimer=null,msgPressStart=null,suppressMsgClickUntil=0;
+var msgSwipe=null,lastMsgTap={id:"",at:0};
+var pendingMsgClick=null,bypassMsgClickId="",bypassMsgClickUntil=0;
 function msgBubbleFromEvent(e){
   return (e.target&&e.target.closest)?e.target.closest(".chat-body [data-msg-id]"):null;
 }
@@ -7378,39 +8155,164 @@ function cancelMsgPress(){
   if(msgPressTimer){clearTimeout(msgPressTimer);msgPressTimer=null;}
   msgPressStart=null;
 }
+function resetMsgSwipe(animate){
+  if(!msgSwipe)return;
+  var stack=msgSwipe.stack,icon=msgSwipe.icon;
+  msgSwipe=null;
+  if(stack){
+    stack.classList.remove("swiping");
+    if(animate){
+      stack.classList.add("swipe-return");
+      setTimeout(function(){stack.classList.remove("swipe-return");},220);
+    }
+    stack.style.transform="";
+  }
+  if(icon){icon.style.opacity="0";icon.style.transform="translateY(-50%) scale(.7)";}
+}
+function cancelPendingMsgClick(){
+  if(pendingMsgClick){clearTimeout(pendingMsgClick.timer);pendingMsgClick=null;}
+}
+function flushPendingMsgClick(){
+  if(!pendingMsgClick)return;
+  var pending=pendingMsgClick;
+  cancelPendingMsgClick();
+  var el=null;
+  if(pending.kind==="view-image"){
+    var buttons=document.querySelectorAll('[data-act="view-image"]');
+    for(var i=0;i<buttons.length;i++)
+      if(buttons[i].getAttribute("data-id")===pending.id){el=buttons[i];break;}
+  }else{
+    var bubble=findMsgEl(pending.id);
+    if(bubble)el=bubble.querySelector("a.file-card");
+  }
+  if(el){
+    bypassMsgClickId=pending.id;bypassMsgClickUntil=now()+600;
+    el.click();
+  }
+}
 document.addEventListener("pointerdown",function(e){
   if(e.pointerType==="mouse"&&e.button!==0)return;
   var b=msgBubbleFromEvent(e);if(!b)return;
-  cancelMsgPress();
+  if(msgSwipe&&msgSwipe.pointerId!==e.pointerId){
+    cancelMsgPress();resetMsgSwipe(false);return;
+  }
+  cancelMsgPress();resetMsgSwipe(false);
   var mid=b.getAttribute("data-msg-id");
-  msgPressStart={x:e.clientX,y:e.clientY};
+  var row=b.closest?b.closest(".msg-row"):null;
+  msgPressStart={x:e.clientX,y:e.clientY,pointerId:e.pointerId};
+  msgSwipe={id:mid,pointerId:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,
+    active:false,mine:!!(row&&row.classList.contains("me")),
+    stack:b.closest?b.closest(".msg-stack"):null,
+    icon:row?row.querySelector(".swipe-reply"):null};
   msgPressTimer=setTimeout(function(){
     msgPressTimer=null;msgPressStart=null;
+    resetMsgSwipe(false);
     suppressMsgClickUntil=now()+800;
     if(navigator.vibrate){try{navigator.vibrate(15);}catch(err){}}
     openMsgOptions(mid);
   },520);
 });
 document.addEventListener("pointermove",function(e){
+  if(msgSwipe&&msgSwipe.pointerId===e.pointerId){
+    var dx=e.clientX-msgSwipe.x,dy=e.clientY-msgSwipe.y;
+    msgSwipe.dx=dx;msgSwipe.dy=dy;
+    var progress=msgSwipe.mine?-dx:dx;
+    if(!msgSwipe.active){
+      if(progress>10&&progress>Math.abs(dy)*1.15){
+        msgSwipe.active=true;
+        cancelMsgPress();
+        if(msgSwipe.stack)msgSwipe.stack.classList.add("swiping");
+      }else if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){
+        cancelMsgPress();resetMsgSwipe(false);return;
+      }else if(dx*dx+dy*dy>144){
+        cancelMsgPress();
+      }
+    }
+    if(msgSwipe.active){
+      var clamped=Math.max(0,Math.min(72,progress));
+      if(msgSwipe.stack)
+        msgSwipe.stack.style.transform="translateX("+((msgSwipe.mine?-clamped:clamped))+"px)";
+      if(msgSwipe.icon){
+        var ratio=Math.min(1,clamped/56);
+        msgSwipe.icon.style.opacity=String(ratio);
+        msgSwipe.icon.style.transform="translateY(-50%) scale("+(0.7+ratio*0.3)+")";
+      }
+    }
+    return;
+  }
   if(!msgPressStart)return;
-  var dx=e.clientX-msgPressStart.x,dy=e.clientY-msgPressStart.y;
-  if(dx*dx+dy*dy>144)cancelMsgPress();
+  var pdx=e.clientX-msgPressStart.x,pdy=e.clientY-msgPressStart.y;
+  if(pdx*pdx+pdy*pdy>144)cancelMsgPress();
+},{passive:false});
+document.addEventListener("pointerup",function(e){
+  if(msgSwipe&&msgSwipe.pointerId===e.pointerId){
+    var swipe=msgSwipe;
+    var progress=swipe.mine?-swipe.dx:swipe.dx;
+    cancelMsgPress();
+    resetMsgSwipe(true);
+    if(swipe.active&&progress>=56){
+      suppressMsgClickUntil=now()+800;
+      if(navigator.vibrate){try{navigator.vibrate(12);}catch(err){}}
+      startReply(swipe.id);
+    }else if(swipe.active){
+      suppressMsgClickUntil=now()+500;
+    }
+    return;
+  }
+  cancelMsgPress();
 });
-document.addEventListener("pointerup",cancelMsgPress);
-document.addEventListener("pointercancel",cancelMsgPress);
+document.addEventListener("pointercancel",function(){
+  cancelMsgPress();resetMsgSwipe(false);
+});
 document.addEventListener("contextmenu",function(e){
   var b=msgBubbleFromEvent(e);if(!b)return;
   e.preventDefault();
-  cancelMsgPress();
+  cancelMsgPress();resetMsgSwipe(false);cancelPendingMsgClick();
   suppressMsgClickUntil=now()+800;
   openMsgOptions(b.getAttribute("data-msg-id"));
 });
 document.addEventListener("click",function(e){
-  /* Swallow the click that follows a long-press so the photo viewer /
-     voice player / file download does not also fire. */
-  if(now()<suppressMsgClickUntil&&msgBubbleFromEvent(e)){
-    e.preventDefault();e.stopPropagation();
+  var b=msgBubbleFromEvent(e);
+  if(!b)return;
+  var id=b.getAttribute("data-msg-id");
+  if(bypassMsgClickId===id&&now()<bypassMsgClickUntil){
+    bypassMsgClickId="";bypassMsgClickUntil=0;return;
   }
+  /* Swallow the click that follows a long-press or swipe so the photo
+     viewer / voice player / file download does not also fire. */
+  if(now()<suppressMsgClickUntil){
+    e.preventDefault();e.stopPropagation();return;
+  }
+  if(e.target.closest&&e.target.closest(".reply-quote,[data-act=\"voice-play\"]")){
+    lastMsgTap={id:"",at:0};return;
+  }
+  var interactive=e.target.closest?e.target.closest('[data-act="view-image"],a.file-card'):null;
+  var t=now();
+  if(pendingMsgClick){
+    if(pendingMsgClick.id===id&&t-lastMsgTap.at<380){
+      cancelPendingMsgClick();
+      lastMsgTap={id:"",at:0};
+      e.preventDefault();e.stopPropagation();
+      openMsgOptions(id);
+      return;
+    }
+    flushPendingMsgClick();
+  }
+  if(interactive){
+    e.preventDefault();e.stopPropagation();
+    lastMsgTap={id:id,at:t};
+    pendingMsgClick={id:id,
+      kind:interactive.getAttribute("data-act")==="view-image"?"view-image":"file",
+      timer:setTimeout(flushPendingMsgClick,320)};
+    return;
+  }
+  if(lastMsgTap.id===id&&t-lastMsgTap.at<380){
+    lastMsgTap={id:"",at:0};
+    e.preventDefault();e.stopPropagation();
+    openMsgOptions(id);
+    return;
+  }
+  lastMsgTap={id:id,at:t};
 },true);
 document.addEventListener("keydown",function(e){
   var b=msgBubbleFromEvent(e);if(!b)return;
@@ -7425,10 +8327,27 @@ document.addEventListener("change",function(e){
   else if(e.target.id==="attach-photos-input")handleAttachPick("photos",e.target);
   else if(e.target.id==="attach-files-input")handleAttachPick("files",e.target);
 });
+var searchDebounceTimer=null;
+function debounceSearchRender(){
+  if(searchDebounceTimer)clearTimeout(searchDebounceTimer);
+  searchDebounceTimer=setTimeout(function(){searchDebounceTimer=null;renderPreservingInput();},160);
+}
 document.addEventListener("input",function(e){
   if(e.target&&e.target.id==="chat-search"){
-    ui.chatSearch=e.target.value;
-    renderPreservingInput();
+    ui.chatSearch=e.target.value;ui.chatListLimit=50;
+    debounceSearchRender();
+  }
+  if(e.target&&e.target.name==="q"&&e.target.closest){
+    var searchForm=e.target.closest("[data-form]");
+    var formKind=searchForm?searchForm.getAttribute("data-form"):"";
+    if(formKind==="explore"||formKind==="school-search"){
+      /* Keep every filter the student has set, not just the text. */
+      var vals={};
+      searchForm.querySelectorAll("[name]").forEach(function(el){vals[el.name]=el.value;});
+      if(formKind==="explore"){ui.explore={q:vals.q||"",cat:vals.cat||"",level:vals.level||"",mode:vals.mode||"",city:vals.city||""};ui.exploreLimit=30;}
+      else{ui.school={q:vals.q||"",state:vals.state||"",district:vals.district||"",city:vals.city||"",board:vals.board||""};ui.schoolLimit=30;}
+      debounceSearchRender();
+    }
   }
   if(e.target&&e.target.id==="attach-caption")ui.attachCaption=e.target.value;
   if(e.target&&e.target.id==="ai-q"){ui.aiDraft=e.target.value;updateAiComposer(e.target);}
@@ -7691,7 +8610,7 @@ function hideSplash(){
   setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},450);}
   try{syncBodyScroll();}catch(e){}
 }
-setTimeout(hideSplash,900);
+setTimeout(hideSplash,3000); /* rescue only; render() hides it on first paint */
 /* Rotating / resizing must never leave the page scroll-locked. */
 window.addEventListener("resize",function(){try{syncBodyScroll();}catch(e){}},{passive:true});
 window.addEventListener("orientationchange",function(){try{syncBodyScroll();}catch(e){}},{passive:true});
