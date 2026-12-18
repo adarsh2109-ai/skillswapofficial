@@ -750,12 +750,42 @@ body.chat-open .ai-fab{display:none!important}
   background:#0b0d11;
   display:flex;flex-direction:column;overflow:hidden;
 }
-.call-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05080f}
-.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26}
-@media(min-width:768px){.call-local{width:164px}}
+.call-remote{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover;background:#05080f;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease}
+.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:pointer;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease}
+.call-local.mirror{transform:scaleX(-1)}
+@media(min-width:768px){.call-local{width:164px;height:219px}}
+/* Tap the small self-view: own camera goes full screen, the other
+   person becomes the small window (WhatsApp style). Tap it again to swap back. */
+.call-overlay.swapped .call-local{top:0;right:0;width:100%;height:100%;border-radius:0;border:0;z-index:1;cursor:default}
+.call-overlay.swapped .call-remote{top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;cursor:pointer}
+@media(min-width:768px){.call-overlay.swapped .call-remote{width:164px;height:219px}}
+.call-min-btn{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));left:1rem;z-index:6;width:46px;height:46px;min-height:46px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.32);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.call-min-btn:active{transform:scale(.94)}
+.call-float-bar,.call-float-avatar{display:none}
+/* Minimised call = floating window over the rest of the app (above the
+   dock/chat, below the incoming-call banner). Same video elements, so
+   the call never drops while it floats. Drag it anywhere; it snaps to
+   the nearest edge. */
+.call-overlay.minimized{inset:auto;width:134px;height:180px;border-radius:18px;z-index:95;border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 44px rgba(0,0,0,.55);cursor:pointer;touch-action:none}
+.call-overlay.minimized.snapping{transition:left .25s ease,top .25s ease}
+.call-overlay.minimized .call-center,.call-overlay.minimized .call-controls,.call-overlay.minimized .call-min-btn,.call-overlay.minimized .call-shade{display:none}
+.call-overlay.minimized .call-local{display:none!important}
+.call-overlay.minimized .call-remote{top:0;right:0;width:100%;height:100%;border-radius:18px;border:0;z-index:1;cursor:pointer}
+.call-overlay.minimized.voice .call-float-avatar{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;display:block;line-height:0}
+.call-overlay.minimized .call-float-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:.35rem;padding:1.1rem .45rem .45rem;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 18px 18px}
+.call-float-text{flex:1;min-width:0;line-height:1.25}
+.call-float-name{display:block;font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-float-sub{display:block;font-size:.72rem;font-weight:600;color:#c3cad6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-float-btn{flex:none;width:38px;height:38px;min-height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.call-float-btn.end{background:#dc2626;border-color:transparent}
+.call-float-btn.end .ph{display:inline-block;transform:rotate(135deg)}
+.call-float-btn.off{background:#f8fafc;color:#14171d}
+.call-float-btn:active{transform:scale(.92)}
+@media(max-width:420px){.call-controls{gap:.55rem .7rem;padding-left:.5rem;padding-right:.5rem}.call-btn{width:54px;height:54px;min-height:54px}.call-btn-label{font-size:.66rem}}
+@media(prefers-reduced-motion:reduce){.call-remote,.call-local,.call-overlay.minimized.snapping{transition:none}}
 .call-shade{position:absolute;inset:0;background:rgba(0,0,0,.22);z-index:1;pointer-events:none}
 .call-center{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;text-align:center;padding:2rem 1.2rem}
-.call-center.top{justify-content:flex-start;align-items:flex-start;text-align:left;padding:calc(1rem + env(safe-area-inset-top,0px)) 140px 1rem 1.2rem;gap:.2rem}
+.call-center.top{justify-content:flex-start;align-items:flex-start;text-align:left;padding:calc(1rem + env(safe-area-inset-top,0px)) 140px 1rem 4.4rem;gap:.2rem}
 .call-center.top .call-name{font-size:1.15rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .call-center .call-name{font-size:1.7rem;font-weight:700}
 .call-center .call-status{color:#c3cad6;font-weight:600}
@@ -1014,7 +1044,7 @@ function syncBodyScroll(){
       ||(!!ui.drawer&&window.innerWidth<1024)
       ||!!document.querySelector("#overlay .modal-bg")
       ||!!document.querySelector("#camera-host .cam-overlay")
-      ||!!document.querySelector("#call-host .call-overlay");
+      ||!!document.querySelector("#call-host .call-overlay:not(.minimized)");
   }catch(e){lock=false;}
   document.body.style.overflow=lock?"hidden":"";
   document.documentElement.style.overflowY=lock?"hidden":"";
@@ -4417,6 +4447,7 @@ async function doLogout(allDevices){
   toast(allDevices?"Logged out from all devices. Please log in again.":"Logged out. See you soon! 👋");
 }
 function go(view){
+  try{if(callState&&!callState.minimized&&(callState.phase==="active"||callState.phase==="connecting"))minimiseCall();}catch(e){}
   if(view==="ai"){openAiChat();return;}
   if(view!=="messages"){
     try{sendTyping(false);}catch(e){}
@@ -4608,16 +4639,17 @@ function bookSession(m,teacherId,skillId,method,date,time,duration){
    Media is peer-to-peer with free public STUN servers. There is no TURN relay
    yet, so calls on very strict networks (some office/college Wi-Fi) may fail
    to connect — the UI says so honestly instead of faking a call.
-   Quality is audio-first and adaptive: Opus with in-band FEC + DTX keeps the
-   voice clear on weak data, video bitrate/resolution step down automatically
+   Quality is audio-first and adaptive: Opus with in-band FEC (DTX off, so
+   speech never chops) keeps the voice natural like a normal phone call,
+   video bitrate/resolution step down automatically
    (getStats polling) and video pauses before the voice is allowed to break. */
 var CALL_ICE_SERVERS=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302","stun:stun.cloudflare.com:3478","stun:global.stun.twilio.com:3478"]}];
 /* Adaptive quality ladder. Index 0 = good network, 3 = audio-only. */
 var CALL_QUALITY_LEVELS=[
-  {name:"good",label:"Good connection",audioBitrate:40000,videoBitrate:800000,targetWidth:1280,maxFramerate:30},
-  {name:"fair",label:"Fair connection",audioBitrate:32000,videoBitrate:350000,targetWidth:640,maxFramerate:20},
-  {name:"weak",label:"Weak connection",audioBitrate:24000,videoBitrate:150000,targetWidth:320,maxFramerate:15},
-  {name:"audio",label:"Weak connection · audio only",audioBitrate:24000,videoBitrate:80000,targetWidth:320,maxFramerate:10}
+  {name:"good",label:"Good connection",audioBitrate:64000,videoBitrate:800000,targetWidth:1280,maxFramerate:30},
+  {name:"fair",label:"Fair connection",audioBitrate:48000,videoBitrate:350000,targetWidth:640,maxFramerate:20},
+  {name:"weak",label:"Weak connection",audioBitrate:32000,videoBitrate:150000,targetWidth:320,maxFramerate:15},
+  {name:"audio",label:"Weak connection · audio only",audioBitrate:32000,videoBitrate:80000,targetWidth:320,maxFramerate:10}
 ];
 var ringAudio=null,ringTimer=null,vibrateTimer=null;
 function fmtCallDuration(sec){sec=Math.max(0,Math.round(sec||0));var m=Math.floor(sec/60),s=sec%60;
@@ -4685,6 +4717,9 @@ function ensureCallQualityState(){
   if(callState.reconnecting==null)callState.reconnecting=false;
   if(callState.disconnectedSince==null)callState.disconnectedSince=0;
   if(callState.videoOverrideUntil==null)callState.videoOverrideUntil=0;
+  if(callState.minimized==null)callState.minimized=false;
+  if(callState.swapped==null)callState.swapped=false;
+  if(!callState.facing)callState.facing="user";
   return callState;
 }
 function initialCallQualityLevel(){
@@ -4700,9 +4735,11 @@ function initialCallQualityLevel(){
   }catch(e){}
   return 0;
 }
-/* Opus tuning in the SDP: in-band FEC repairs lost packets, DTX stops
-   sending during silence, mono 40kbps max keeps voice clear on little data,
-   20ms packets keep delay low. Applied to both offer and answer. */
+/* Opus tuning in the SDP, for a natural phone-call voice: in-band FEC
+   repairs lost packets, DTX is OFF (it was chopping speech starts/ends
+   and sounding robotic), mono up to 64kbps on a good network (the sender
+   ladder steps it down on weak data), 48kHz, 20ms packets.
+   Applied to both offer and answer. */
 function tuneCallSdp(sdp){
   if(!sdp)return sdp;
   var lines=String(sdp).split(/\r\n|\n/);
@@ -4712,8 +4749,9 @@ function tuneCallSdp(sdp){
     if(m){opusPt=m[1];rtpIdx=i;break;}
   }
   if(!opusPt)return sdp;
-  var wanted=[["minptime","10"],["useinbandfec","1"],["usedtx","1"],["stereo","0"],
-    ["sprop-stereo","0"],["maxaveragebitrate","40000"],["maxplaybackrate","48000"]];
+  var wanted=[["minptime","20"],["useinbandfec","1"],["usedtx","0"],["stereo","0"],
+    ["sprop-stereo","0"],["maxaveragebitrate","64000"],["maxplaybackrate","48000"],
+    ["sprop-maxcapturerate","48000"],["cbr","0"]];
   var prefix="a=fmtp:"+opusPt+" ";
   var fmtpIdx=-1;
   for(i=0;i<lines.length;i++){if(lines[i].indexOf(prefix)===0){fmtpIdx=i;break;}}
@@ -4759,7 +4797,8 @@ function preferCallCodecs(pc){
         var mime=(c.mimeType||"").toLowerCase();
         if(kind==="audio"){
           if(mime==="audio/opus")return 0;
-          if(mime==="audio/red")return 1;
+          if(mime==="audio/telephone-event")return 1;
+          if(mime==="audio/red")return 3; /* FEC already repairs loss */
           return 2;
         }
         if(mime==="video/vp8")return 0;
@@ -4789,14 +4828,24 @@ async function tuneCallSenders(){
         enc.maxBitrate=lvl.audioBitrate;
         enc.priority="high";enc.networkPriority="high";
       }else if(sender.track.kind==="video"){
-        enc.maxBitrate=lvl.videoBitrate;
-        enc.maxFramerate=lvl.maxFramerate;
         var w=0;
         try{w=(sender.track.getSettings&&sender.track.getSettings().width)||0;}catch(e2){}
-        enc.scaleResolutionDownBy=w>lvl.targetWidth?Math.max(1,w/lvl.targetWidth):1;
-        enc.priority=callState.qualityLevel>=2?"low":"medium";
-        enc.networkPriority=callState.qualityLevel>=2?"low":"medium";
-        params.degradationPreference=callState.qualityLevel===0?"balanced":"maintain-framerate";
+        if(callState.sharing){
+          /* Screen text must stay readable: resolution first, low fps,
+             a bitrate floor even when the ladder steps down. */
+          enc.maxBitrate=Math.max(lvl.videoBitrate,callState.qualityLevel<=1?1500000:600000);
+          enc.maxFramerate=15;
+          enc.scaleResolutionDownBy=w>1920?Math.max(1,w/1920):1;
+          enc.priority="medium";enc.networkPriority="medium";
+          params.degradationPreference="maintain-resolution";
+        }else{
+          enc.maxBitrate=lvl.videoBitrate;
+          enc.maxFramerate=lvl.maxFramerate;
+          enc.scaleResolutionDownBy=w>lvl.targetWidth?Math.max(1,w/lvl.targetWidth):1;
+          enc.priority=callState.qualityLevel>=2?"low":"medium";
+          enc.networkPriority=callState.qualityLevel>=2?"low":"medium";
+          params.degradationPreference=callState.qualityLevel===0?"balanced":"maintain-framerate";
+        }
       }
       await sender.setParameters(params);
     }catch(e){}
@@ -4806,7 +4855,8 @@ function broadcastMediaState(){
   if(!callState)return;
   broadcastSignal({type:"media-state",muted:!!callState.muted,
     camOff:!!(callState.camOff||callState.autoAudioOnly),
-    autoAudioOnly:!!callState.autoAudioOnly});
+    autoAudioOnly:!!callState.autoAudioOnly,
+    sharing:!!callState.sharing});
 }
 function updateCallQualityUI(){
   if(!callState)return;
@@ -4819,8 +4869,8 @@ function updateCallQualityUI(){
   if(text)text.textContent=lvl.label;
   if(notice)notice.style.display=callState.autoAudioOnly?"block":"none";
   var local=document.getElementById("call-local");
-  if(local&&callState.kind==="video")
-    local.style.display=(callState.camOff||callState.autoAudioOnly)?"none":"block";
+  if(local)
+    local.style.display=(callState.sharing||!(callState.camOff||callState.autoAudioOnly))?"block":"none";
 }
 function applyCallQuality(level){
   if(!callState||callState.finished)return;
@@ -4830,9 +4880,10 @@ function applyCallQuality(level){
   if(level===3&&now()<callState.videoOverrideUntil)level=2;
   var prev=callState.qualityLevel;
   callState.qualityLevel=level;
-  if(level===3&&callState.kind==="video"&&!callState.camOff&&!callState.autoAudioOnly){
+  if(level===3&&callState.kind==="video"&&!callState.camOff&&!callState.autoAudioOnly&&!callState.sharing){
     /* Very weak network: pause my video so the voice gets the data. */
     callState.autoAudioOnly=true;
+    unswapCall();
     if(callState.localStream)
       callState.localStream.getVideoTracks().forEach(function(t){t.enabled=false;});
     broadcastMediaState();
@@ -5231,9 +5282,30 @@ function setupPeerConnection(){
   };
   pc.ontrack=function(e){
     if(!callState||callState.finished)return;
-    if(e.streams&&e.streams[0])callState.remoteStream=e.streams[0];
-    else{if(!callState.remoteStream)callState.remoteStream=new MediaStream();
-      callState.remoteStream.addTrack(e.track);}
+    /* Smooth playout buffer for voice: absorbs network jitter that
+       otherwise sounds like crackle, without adding call-like delay. */
+    if(e.track&&e.track.kind==="audio"&&e.receiver){
+      try{if("jitterBufferTarget" in e.receiver)e.receiver.jitterBufferTarget=90;}catch(err){}
+      try{if("playoutDelayHint" in e.receiver)e.receiver.playoutDelayHint=0.09;}catch(err){}
+    }
+    var recvTracks=[];
+    try{pc.getReceivers().forEach(function(r){if(r.track)recvTracks.push(r.track);});}catch(err){}
+    if(recvTracks.length)callState.remoteStream=new MediaStream(recvTracks);
+    else if(e.streams&&e.streams[0])callState.remoteStream=e.streams[0];
+    if(e.track&&e.track.kind==="video"){
+      e.track.onunmute=function(){
+        if(callState&&callState.kind==="voice"&&!callState.remoteVideo){
+          callState.remoteVideo=true;showCallUI();updateCallQualityUI();}
+      };
+      e.track.onmute=function(){
+        if(callState&&callState.kind==="voice"&&callState.remoteVideo){
+          callState.remoteVideo=false;unswapCall();showCallUI();updateCallQualityUI();}
+      };
+      if(callState.kind==="voice"&&!e.track.muted&&!callState.remoteVideo){
+        callState.remoteVideo=true;
+        if(callState.phase==="active"){showCallUI();updateCallQualityUI();}
+      }
+    }
     attachCallStreams();markCallActive();
   };
   pc.oniceconnectionstatechange=function(){handleCallConnectionState(pc);};
@@ -5254,18 +5326,24 @@ async function onCallSignal(payload){
     if(payload.type==="accept"&&callState.role==="caller"){
       /* Approval received — media/WebRTC starts only from here. */
       await beginCallerConnect();
-    }else if(payload.type==="offer"&&callState.role==="callee"){
-      /* Duplicate initial offers are ignored; ICE-restart offers are not. */
+    }else if(payload.type==="offer"&&(callState.role==="callee"||payload.renegotiate)){
+      /* Duplicate initial offers are ignored; ICE-restart and
+         renegotiation offers (screen share added mid-call) are not.
+         Glare: the caller is impolite, the callee rolls back. */
       if(!callState.pc)return;
-      if(callState.remoteDesc&&!payload.iceRestart)return;
+      if(callState.pc.signalingState!=="stable"&&payload.renegotiate){
+        if(callState.role==="caller")return;
+        try{await callState.pc.setLocalDescription({type:"rollback"});}catch(e){}
+      }
+      if(callState.remoteDesc&&!payload.iceRestart&&!payload.renegotiate)return;
       await callState.pc.setRemoteDescription(new RTCSessionDescription({type:"offer",sdp:payload.sdp}));
       callState.remoteDesc=true;await flushPendingIce();
       var answer=await callState.pc.createAnswer();
       answer.sdp=tuneCallSdp(answer.sdp);
       await callState.pc.setLocalDescription(answer);
-      broadcastSignal({type:"answer",sdp:callState.pc.localDescription.sdp});
+      broadcastSignal({type:"answer",sdp:callState.pc.localDescription.sdp,renegotiate:!!payload.renegotiate});
       tuneCallSenders();
-    }else if(payload.type==="answer"&&callState.role==="caller"){
+    }else if(payload.type==="answer"&&(callState.role==="caller"||payload.renegotiate)){
       if(!callState.pc||callState.pc.signalingState!=="have-local-offer")return;
       await callState.pc.setRemoteDescription(new RTCSessionDescription({type:"answer",sdp:payload.sdp}));
       callState.remoteDesc=true;await flushPendingIce();
@@ -5281,7 +5359,8 @@ async function onCallSignal(payload){
     }else if(payload.type==="media-state"){
       var chipEl=document.getElementById("call-peer-state");
       if(chipEl){var bits=[];if(payload.muted)bits.push("🔇 Muted");
-        if(payload.autoAudioOnly)bits.push("📷 Video paused (weak network)");
+        if(payload.sharing)bits.push("🖥 Sharing screen");
+        else if(payload.autoAudioOnly)bits.push("📷 Video paused (weak network)");
         else if(payload.camOff)bits.push("📷 Camera off");
         chipEl.textContent=bits.join(" · ");chipEl.style.display=bits.length?"block":"none";}
     }else if(payload.type==="hangup"){
@@ -5313,9 +5392,11 @@ function markCallActive(){
   updateCallQualityUI();
   if(callState.timerInt)clearInterval(callState.timerInt);
   callState.timerInt=setInterval(function(){
-    var el=document.getElementById("call-timer");
-    if(el&&callState&&callState.connectedAt)
-      el.textContent=fmtCallDuration((now()-callState.connectedAt)/1000);
+    if(callState&&callState.connectedAt){
+      var txt=fmtCallDuration((now()-callState.connectedAt)/1000);
+      var el=document.getElementById("call-timer");if(el)el.textContent=txt;
+      var fel=document.getElementById("call-float-timer");if(fel)fel.textContent=txt;
+    }
   },500);
 }
 /* ----- start / accept / reject / end ----- */
@@ -5515,9 +5596,11 @@ function finishCall(opts){
       durationSec:opts.durationSec!=null?opts.durationSec:(cs.connectedAt?Math.round((now()-cs.connectedAt)/1000):0)});
   }
   if(cs.localStream)cs.localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
+  if(cs.screenStream)cs.screenStream.getTracks().forEach(function(t){try{t.onended=null;t.stop();}catch(e){}});
   if(cs.pc){try{cs.pc.onicecandidate=null;cs.pc.ontrack=null;cs.pc.onconnectionstatechange=null;cs.pc.oniceconnectionstatechange=null;cs.pc.close();}catch(e){}}
   if(cs.channel&&sb){try{sb.removeChannel(cs.channel);}catch(e){}}
   callState=null;
+  try{if(document.pictureInPictureElement&&document.exitPictureInPicture)document.exitPictureInPicture().catch(function(){});}catch(e){}
   removeCallUI();
   save();
   if(me())renderPreservingInput();
@@ -5532,9 +5615,11 @@ function toggleCallMute(){
 }
 function toggleCallCam(){
   if(!callState||!callState.localStream||callState.kind!=="video")return;
+  if(callState.sharing){toast("Stop sharing your screen to use the camera again.");return;}
   ensureCallQualityState();
   if(callState.autoAudioOnly){resumeCallVideo();return;}
   callState.camOff=!callState.camOff;
+  if(callState.camOff)unswapCall();
   callState.localStream.getVideoTracks().forEach(function(t){t.enabled=!callState.camOff;});
   if(!callState.camOff&&callState.qualityLevel>=3){
     callState.qualityLevel=2;
@@ -5573,6 +5658,8 @@ window.addEventListener("beforeunload",function(){
 });
 /* ----- call overlay UI (separate from #app so re-renders never kill video) ----- */
 function setCallStatus(text){
+  var fs=document.getElementById("call-float-status");
+  if(fs){fs.textContent=text||"";fs.style.display=text?"block":"none";}
   var el=document.getElementById("call-status");
   if(el){el.textContent=text;return;}
   /* Active calls show the timer instead of #call-status; reconnect
@@ -5590,10 +5677,12 @@ function attachCallStreams(){
   }
   var local=document.getElementById("call-local");
   if(local){local.muted=true;try{local.volume=0;}catch(e){}}
-  if(local&&callState.localStream&&local.srcObject!==callState.localStream){
-    local.srcObject=callState.localStream;
+  var localSrc=(callState.sharing&&callState.screenStream)?callState.screenStream:callState.localStream;
+  if(local&&localSrc&&local.srcObject!==localSrc){
+    local.srcObject=localSrc;
     var p2=local.play();if(p2&&p2.catch)p2.catch(function(){});
   }
+  if(local)local.classList.toggle("mirror",!callState.sharing&&callState.facing!=="environment");
 }
 function callControlsHtml(){
   if(!callState)return "";
@@ -5613,7 +5702,9 @@ function callControlsHtml(){
   }
   var html=ctrl("call-mute",cs.muted?"🔇":"🎙️",cs.muted?"Unmute":"Mute",cs.muted?"off":"","call-mute-btn");
   if(cs.kind==="video"){var camIsOff=cs.camOff||cs.autoAudioOnly;
+    html+=ctrl("call-flip","🔄","Flip camera","","call-flip-btn");
     html+=ctrl("call-cam",camIsOff?"📷":"🎥",camIsOff?"Camera on":"Camera off",camIsOff?"off":"","call-cam-btn");}
+  if(cs.phase==="active")html+=ctrl("call-share",cs.sharing?"🛑":"🖥️",cs.sharing?"Stop sharing":"Share screen",cs.sharing?"off":"","call-share-btn");
   if(cs.phase==="active")html+=ctrl("call-speaker",cs.speakerOn?"🔊":"🔈","Speaker",cs.speakerOn?"off":"","call-speaker-btn");
   html+=ctrl("call-end",'<span class="ph">📞</span>',cs.phase==="active"?"End call":"Cancel","end");
   return html;
@@ -5621,6 +5712,10 @@ function callControlsHtml(){
 function refreshCallControls(){
   var el=document.getElementById("call-controls");
   if(el)el.innerHTML=callControlsHtml();
+  var fm=document.getElementById("call-float-mute");
+  if(fm&&callState){fm.textContent=callState.muted?"🔇":"🎙️";
+    fm.classList.toggle("off",!!callState.muted);
+    fm.setAttribute("aria-label",callState.muted?"Unmute":"Mute");}
 }
 function showCallUI(){
   if(!callState)return;
@@ -5652,15 +5747,25 @@ function showCallUI(){
     "connecting":"Connecting…",
     "active":""
   }[cs.phase]||"";
-  var showCenter=cs.phase!=="active"||cs.kind==="voice";
-  var html='<div class="call-overlay" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
-  +'<video id="call-remote" class="call-remote" autoplay playsinline'+(cs.kind==="voice"?' style="opacity:0;pointer-events:none"':"")+'></video>'
-  +(cs.kind==="video"?'<div class="call-shade"></div><video id="call-local" class="call-local" autoplay playsinline muted'+(cs.camOff?' style="display:none"':"")+'></video>':"")
-  +'<div class="call-center'+(cs.phase==="active"&&cs.kind==="video"?" top":"")+'">'
+  var showVideo=cs.kind==="video"||cs.sharing||cs.remoteVideo;
+  var showLocal=cs.kind==="video"||cs.sharing;
+  var showCenter=cs.phase!=="active"||!showVideo;
+  var floatStyle=(cs.minimized&&cs.floatPos)?' style="left:'+cs.floatPos.x+'px;top:'+cs.floatPos.y+'px"':"";
+  var html='<div class="call-overlay '+cs.kind+(cs.minimized?" minimized":"")+(cs.swapped?" swapped":"")+'"'+floatStyle+' data-act="call-expand" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
+  +'<video id="call-remote" class="call-remote" autoplay playsinline data-act="call-video-tap"'+(showVideo?' autopictureinpicture':"")+(!showVideo?' style="opacity:0;pointer-events:none"':"")+'></video>'
+  +(showLocal?'<div class="call-shade"></div><video id="call-local" class="call-local'+(!cs.sharing&&cs.facing!=="environment"?" mirror":"")+'" autoplay playsinline muted data-act="call-video-tap" title="'+(cs.sharing?"Your shared screen":"Tap to make your camera full screen")+'"'+(cs.camOff&&!cs.sharing?' style="display:none"':"")+'></video>':"")
+  +((cs.phase==="active"||cs.phase==="connecting")?'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimise call to floating window"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':"")
+  +(peer?'<span class="call-float-avatar">'+avatar(peer,56)+'</span>':"")
+  +'<div class="call-float-bar"><span class="call-float-text"><span class="call-float-name">'+esc(cs.peerName)+'</span>'
+  +'<span class="call-float-sub"><span id="call-float-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.sharing?"Sharing screen":cs.kind==="video"?"Video call":"Voice call")+'</span>'
+  +'<span class="call-float-sub" id="call-float-status" style="display:none"></span></span>'
+  +'<button type="button" class="call-float-btn'+(cs.muted?" off":"")+'" id="call-float-mute" data-act="call-mute" aria-label="'+(cs.muted?"Unmute":"Mute")+'">'+(cs.muted?"🔇":"🎙️")+'</button>'
+  +'<button type="button" class="call-float-btn end" data-act="call-end" aria-label="End call"><span class="ph">📞</span></button></div>'
+  +'<div class="call-center'+(cs.phase==="active"&&showVideo?" top":"")+'">'
   +(showCenter&&peer?'<span class="call-avatar-wrap">'+avatar(peer,110)+'</span>':"")
   +'<p class="call-name">'+esc(cs.peerName)+'</p>'
   +(cs.phase==="active"
-      ?'<p class="call-status"><span id="call-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.kind==="video"?"🎥 Video call":"📞 Voice call")+'</p>'
+      ?'<p class="call-status"><span id="call-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.sharing?"🖥 Sharing your screen":cs.kind==="video"?"🎥 Video call":"📞 Voice call")+'</p>'
       :'<p class="call-status" id="call-status">'+esc(statusText)+'</p>')
   +(cs.phase==="active"
       ?'<p class="call-quality" id="call-quality" role="status" aria-label="Connection quality"><span class="cq-dot '
@@ -5680,8 +5785,302 @@ function showCallUI(){
   var host=document.getElementById("call-host");
   if(!host){host=document.createElement("div");host.id="call-host";document.body.appendChild(host);}
   host.innerHTML=html;
+  bindCallFloatDrag(host);
+  if(cs.minimized)positionCallFloat(false);
+  else if(cs.phase==="active"||cs.phase==="connecting")pushCallHistory();
   syncBodyScroll();
   attachCallStreams();
+}
+/* ----- floating call window + tap-to-swap (WhatsApp style) -----
+   Minimising only restyles the SAME overlay/video elements, so the
+   WebRTC peer connection and tracks keep running untouched. */
+var lastCallFloatPos=null,floatDrag=null,floatSuppressClickUntil=0;
+function callOverlayEl(){return document.querySelector("#call-host .call-overlay");}
+function clampCallFloat(x,y,snap){
+  var w=134,h=180,m=10;
+  x=Math.max(m,Math.min(x,window.innerWidth-w-m));
+  var maxY=window.innerHeight-h-(snap?96:m); /* snapped: stay clear of dock/composer */
+  y=Math.max(56,Math.min(y,Math.max(56,maxY)));
+  if(snap)x=(x+w/2<window.innerWidth/2)?m:Math.max(m,window.innerWidth-w-m);
+  return {x:Math.round(x),y:Math.round(y)};
+}
+function positionCallFloat(snap){
+  var ov=callOverlayEl();if(!ov||!callState)return;
+  if(!callState.floatPos)
+    callState.floatPos=lastCallFloatPos||{x:window.innerWidth-144,y:window.innerHeight-290};
+  callState.floatPos=clampCallFloat(callState.floatPos.x,callState.floatPos.y,!!snap);
+  lastCallFloatPos=callState.floatPos;
+  ov.style.left=callState.floatPos.x+"px";ov.style.top=callState.floatPos.y+"px";
+}
+function minimiseCall(){
+  if(!callState||callState.finished||callState.minimized)return;
+  if(callState.phase!=="active"&&callState.phase!=="connecting")return;
+  callState.minimized=true;
+  var ov=callOverlayEl();
+  if(!ov){showCallUI();return;}
+  ov.classList.add("minimized");
+  positionCallFloat(true);
+  syncBodyScroll();
+}
+function expandCall(){
+  if(!callState||!callState.minimized)return;
+  callState.minimized=false;
+  var ov=callOverlayEl();
+  if(ov){ov.classList.remove("minimized","snapping");ov.style.left="";ov.style.top="";}
+  pushCallHistory();
+  syncBodyScroll();
+  attachCallStreams();
+}
+function unswapCall(){
+  if(!callState||!callState.swapped)return;
+  callState.swapped=false;
+  var ov=callOverlayEl();if(ov)ov.classList.remove("swapped");
+}
+function tapCallVideo(el){
+  if(!callState||callState.finished)return;
+  if(callState.minimized){expandCall();return;}
+  if((callState.kind!=="video"&&!callState.sharing)||!el)return;
+  /* Only the small window swaps: own camera normally, the other
+     person once swapped. Tapping the big view does nothing. */
+  var smallId=callState.swapped?"call-remote":"call-local";
+  if(el.id!==smallId)return;
+  callState.swapped=!callState.swapped;
+  var ov=callOverlayEl();if(ov)ov.classList.toggle("swapped",callState.swapped);
+}
+function bindCallFloatDrag(host){
+  if(!host||host.dataset.floatBound)return;
+  host.dataset.floatBound="1";
+  host.addEventListener("pointerdown",function(e){
+    var ov=callOverlayEl();
+    if(!ov||!ov.classList.contains("minimized"))return;
+    if(e.target.closest&&e.target.closest("button"))return;
+    floatDrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,
+      ox:ov.offsetLeft,oy:ov.offsetTop,moved:false};
+  });
+  window.addEventListener("pointermove",function(e){
+    if(!floatDrag||e.pointerId!==floatDrag.id)return;
+    var ov=callOverlayEl();if(!ov){floatDrag=null;return;}
+    var dx=e.clientX-floatDrag.sx,dy=e.clientY-floatDrag.sy;
+    if(!floatDrag.moved&&Math.hypot(dx,dy)<7)return;
+    floatDrag.moved=true;
+    ov.classList.remove("snapping");
+    var pos=clampCallFloat(floatDrag.ox+dx,floatDrag.oy+dy,false);
+    ov.style.left=pos.x+"px";ov.style.top=pos.y+"px";
+    if(callState)callState.floatPos=pos;
+  },{passive:true});
+  function endDrag(e){
+    if(!floatDrag||e.pointerId!==floatDrag.id)return;
+    var moved=floatDrag.moved;floatDrag=null;
+    if(!moved)return; /* plain tap: the click handler expands it */
+    floatSuppressClickUntil=Date.now()+400;
+    var ov=callOverlayEl();
+    if(ov&&callState&&callState.floatPos){
+      ov.classList.add("snapping");
+      positionCallFloat(true);
+    }
+  }
+  window.addEventListener("pointerup",endDrag);
+  window.addEventListener("pointercancel",endDrag);
+  window.addEventListener("resize",function(){
+    if(callState&&callState.minimized)positionCallFloat(true);
+  },{passive:true});
+}
+/* Back button/gesture on the full call screen minimises it instead of
+   leaving the app (one history entry, consumed by the back press). */
+function pushCallHistory(){
+  try{
+    if(callState&&!callState.historyPushed){
+      window.history.pushState({skillSwapCall:true},"");
+      callState.historyPushed=true;
+    }
+  }catch(e){}
+}
+window.addEventListener("popstate",function(){
+  if(!callState)return;
+  callState.historyPushed=false;
+  if(!callState.minimized&&(callState.phase==="active"||callState.phase==="connecting"))
+    minimiseCall();
+});
+/* Leaving the tab/app during a video call: try native Picture-in-Picture
+   where the browser allows it (feature-detected; Android WebView simply
+   skips it and the in-app floating window covers the rest). */
+document.addEventListener("visibilitychange",function(){
+  try{
+    if(document.hidden){
+      if(callState&&callState.phase==="active"&&callState.kind==="video"){
+        var remote=document.getElementById("call-remote");
+        if(remote&&document.pictureInPictureEnabled&&remote.requestPictureInPicture
+           &&!document.pictureInPictureElement&&remote.readyState>=2){
+          var p=remote.requestPictureInPicture();
+          if(p&&p.catch)p.catch(function(){});
+        }
+      }
+    }else if(document.pictureInPictureElement&&document.exitPictureInPicture){
+      document.exitPictureInPicture().catch(function(){});
+    }
+  }catch(e){}
+});
+/* Flip between front and back camera mid-call: swap only the video
+   track on the live peer connection — audio and the call stay up. */
+async function flipCallCamera(){
+  if(!callState||callState.finished||callState.kind!=="video"||!callState.localStream||callState.flipping)return;
+  if(callState.sharing){toast("Stop sharing your screen to switch camera.");return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast("Camera switching is not supported on this device.",true);return;
+  }
+  callState.flipping=true;
+  var cs=callState;
+  var current=cs.facing==="environment"?"environment":"user";
+  var target=current==="environment"?"user":"environment";
+  function grab(facing){
+    return navigator.mediaDevices.getUserMedia({audio:false,video:{
+      facingMode:{ideal:facing},width:{ideal:1280,max:1920},height:{ideal:720,max:1920},
+      frameRate:{ideal:30,max:30}}});
+  }
+  try{
+    var stream=null;
+    try{stream=await grab(target);}
+    catch(e1){
+      /* Some phones refuse a second camera while the first is open:
+         release the old one, then try again. */
+      cs.localStream.getVideoTracks().forEach(function(t){try{t.stop();}catch(e){}});
+      try{stream=await grab(target);}
+      catch(e2){stream=await grab(current);target=current;}
+    }
+    if(!callState||callState.finished||callState!==cs){
+      stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});return;
+    }
+    var newTrack=stream.getVideoTracks()[0];
+    if(!newTrack)throw new Error("no camera track");
+    var actual=(newTrack.getSettings&&newTrack.getSettings().facingMode)||null;
+    if(target!==current&&actual&&actual===current){
+      newTrack.stop();
+      toast("Only one camera was found on this device.",true);
+      return;
+    }
+    try{newTrack.contentHint="motion";}catch(e){}
+    newTrack.enabled=!cs.camOff&&!cs.autoAudioOnly;
+    if(cs.pc){
+      var sender=cs.pc.getSenders().find(function(s){return s.track&&s.track.kind==="video";});
+      if(sender)await sender.replaceTrack(newTrack);
+    }
+    cs.localStream.getVideoTracks().forEach(function(t){
+      cs.localStream.removeTrack(t);try{t.stop();}catch(e){}
+    });
+    cs.localStream.addTrack(newTrack);
+    cs.facing=actual||target;
+    var local=document.getElementById("call-local");
+    if(local){
+      local.classList.toggle("mirror",cs.facing!=="environment");
+      if(local.srcObject!==cs.localStream)local.srcObject=cs.localStream;
+      var p=local.play();if(p&&p.catch)p.catch(function(){});
+    }
+    tuneCallSenders();
+    toast(cs.facing==="environment"?"📷 Back camera on.":"📷 Front camera on.");
+  }catch(e){
+    toast("Could not switch camera on this device.",true);
+  }finally{
+    if(callState===cs)cs.flipping=false;
+  }
+}
+/* ----- screen sharing -----
+   Video call: the screen track replaces the camera track on the live
+   peer connection. Voice call: a video track is added and renegotiated
+   over the same Supabase signaling channel. Stopping restores the
+   camera (front/back as last chosen). getDisplayMedia does not exist
+   in the Android WebView app, so there it says so honestly. */
+function callVideoSender(){
+  if(!callState||!callState.pc)return null;
+  var sender=callState.pc.getSenders().find(function(s){return s.track&&s.track.kind==="video";});
+  if(sender)return sender;
+  var tr=callState.pc.getTransceivers().find(function(t){
+    return t.receiver&&t.receiver.track&&t.receiver.track.kind==="video";});
+  return tr?tr.sender:null;
+}
+async function renegotiateCall(){
+  if(!callState||!callState.pc)return;
+  var offer=await callState.pc.createOffer();
+  offer.sdp=tuneCallSdp(offer.sdp);
+  await callState.pc.setLocalDescription(offer);
+  broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp,renegotiate:true});
+}
+async function startScreenShare(){
+  if(!callState||callState.finished||callState.phase!=="active"||callState.sharing||callState.shareBusy)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+    toast("Screen sharing works in Chrome on the Skill Swap website — it is not available in the app yet.",true);
+    return;
+  }
+  callState.shareBusy=true;
+  var cs=callState;
+  try{
+    var stream=await navigator.mediaDevices.getDisplayMedia({
+      video:{frameRate:{ideal:15,max:30}},audio:false});
+    var track=stream.getVideoTracks()[0];
+    if(!track)throw new Error("no screen track");
+    if(!callState||callState.finished||callState!==cs){
+      stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});return;
+    }
+    try{track.contentHint="detail";}catch(e){}
+    cs.screenStream=stream;cs.sharing=true;
+    var sender=callVideoSender();
+    if(sender)await sender.replaceTrack(track);
+    else if(cs.pc){cs.pc.addTrack(track,stream);await renegotiateCall();}
+    /* Camera capture stops while the screen is shared. */
+    if(cs.kind==="video"&&cs.localStream)
+      cs.localStream.getVideoTracks().forEach(function(t){
+        cs.localStream.removeTrack(t);try{t.stop();}catch(e){}});
+    track.onended=function(){stopScreenShare();};
+    broadcastMediaState();
+    showCallUI();updateCallQualityUI();tuneCallSenders();
+    toast("🖥 You are sharing your screen.");
+  }catch(e){
+    if(callState===cs){cs.sharing=false;cs.screenStream=null;}
+    toast(e&&e.name==="NotAllowedError"
+      ?"Screen sharing was cancelled."
+      :"Could not start screen sharing on this device.",true);
+  }finally{
+    if(callState===cs)cs.shareBusy=false;
+  }
+}
+async function stopScreenShare(){
+  if(!callState||!callState.sharing||callState.shareBusy)return;
+  callState.shareBusy=true;
+  var cs=callState;
+  try{
+    cs.sharing=false;
+    var stream=cs.screenStream;cs.screenStream=null;
+    if(stream)stream.getTracks().forEach(function(t){
+      try{t.onended=null;t.stop();}catch(e){}});
+    var sender=callVideoSender();
+    if(cs.kind==="video"){
+      /* Bring the camera back, front/back as last chosen. */
+      try{
+        var cam=await navigator.mediaDevices.getUserMedia({audio:false,video:{
+          facingMode:{ideal:cs.facing==="environment"?"environment":"user"},
+          width:{ideal:1280,max:1920},height:{ideal:720,max:1920},
+          frameRate:{ideal:30,max:30}}});
+        var ct=cam.getVideoTracks()[0];
+        if(ct){
+          try{ct.contentHint="motion";}catch(e){}
+          ct.enabled=!cs.camOff&&!cs.autoAudioOnly;
+          if(cs.localStream)cs.localStream.addTrack(ct);
+          if(sender)await sender.replaceTrack(ct);
+        }
+      }catch(e){
+        if(sender){try{await sender.replaceTrack(null);}catch(e2){}}
+        toast("Screen sharing stopped, but the camera could not restart.",true);
+      }
+    }else{
+      if(sender){try{await sender.replaceTrack(null);}catch(e){}}
+      unswapCall();
+    }
+    if(callState!==cs||cs.finished)return;
+    broadcastMediaState();
+    showCallUI();updateCallQualityUI();tuneCallSenders();
+    toast("Screen sharing stopped.");
+  }finally{
+    if(callState===cs)cs.shareBusy=false;
+  }
 }
 function removeCallUI(){
   var host=document.getElementById("call-host");
@@ -5693,6 +6092,7 @@ function removeCallUI(){
 document.addEventListener("click",function(e){
   var el=e.target.closest("[data-act]");if(!el)return;
   var act=el.getAttribute("data-act");var id=el.getAttribute("data-id")||"";var m=me();
+  if((act==="call-expand"||act==="call-video-tap")&&Date.now()<floatSuppressClickUntil)return;
   if(act==="modal-bg"){if(e.target===el)closeModal();return;}
   if(act==="drawer-bg"){if(e.target===el){ui.drawer=false;render();}return;}
   if(act==="go"){go(el.getAttribute("data-view"));return;}
@@ -5809,6 +6209,11 @@ document.addEventListener("click",function(e){
     case "call-cam":toggleCallCam();break;
     case "call-speaker":toggleCallSpeaker();break;
     case "call-video-on":resumeCallVideo();break;
+    case "call-minimise":minimiseCall();break;
+    case "call-expand":if(callState&&callState.minimized)expandCall();break;
+    case "call-video-tap":tapCallVideo(el);break;
+    case "call-flip":flipCallCamera();break;
+    case "call-share":if(callState&&callState.sharing)stopScreenShare();else startScreenShare();break;
     case "toggle-save":{
       var i=db.saved.findIndex(function(s){return s.userId===m.id&&s.targetId===id;});
       if(i!==-1){db.saved.splice(i,1);toast("Removed from saved profiles.");}
@@ -6514,9 +6919,9 @@ window.addEventListener("orientationchange",function(){try{syncBodyScroll();}cat
       if(document.body.classList.contains("chat-open")||document.body.classList.contains("ai-open")||document.body.classList.contains("kb-open"))return false;
       if(isTyping(document.activeElement))return false;
       if(window.visualViewport&&window.visualViewport.scale>1.01)return false; /* pinch-zoomed: pull pans */
-      if(document.querySelector("#overlay .modal-bg,.cam-overlay,.call-overlay,.call-banner,.drawer,#offline-overlay,.splash"))return false;
+      if(document.querySelector("#overlay .modal-bg,.cam-overlay,.call-overlay:not(.minimized),.call-banner,.drawer,#offline-overlay,.splash"))return false;
       if(!target||!target.closest)return false;
-      if(target.closest("input,textarea,select,[contenteditable=\"true\"],.bottomnav,.sidebar,.ai-fab,.chat-pane,.ai-pane,.modal-bg,.drawer,.cam-overlay,.call-overlay,.call-banner,.offline,.toast,.ptr-indicator"))return false;
+      if(target.closest("input,textarea,select,[contenteditable=\"true\"],.bottomnav,.sidebar,.ai-fab,.chat-pane,.ai-pane,.modal-bg,.drawer,.cam-overlay,.call-overlay:not(.minimized),.call-banner,.offline,.toast,.ptr-indicator"))return false;
       /* Inner scrollers keep their own gesture — except the messages
          list, where pulling at its top is exactly this refresh. */
       var el=target;
