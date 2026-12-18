@@ -769,6 +769,15 @@ body.chat-open .ai-fab{display:none!important}
 .call-btn.accept{background:#15803d;border-color:transparent}
 .call-btn.off{background:#f8fafc;color:#14171d}
 .call-btn-label{font-size:.72rem;font-weight:600;color:#d6dce6}
+.call-quality{display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.32rem .75rem;border-radius:999px;background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.2);color:#e8edf5;font-size:.8rem;font-weight:700;line-height:1.3}
+.cq-dot{flex:none;width:9px;height:9px;border-radius:999px;background:#22c55e}
+.cq-dot.fair{background:#f59e0b}
+.cq-dot.weak{background:#f97316}
+.cq-dot.audio{background:#ef4444}
+.call-weak{max-width:min(420px,100%);background:rgba(0,0,0,.58);border:1px solid rgba(245,158,11,.55);border-radius:14px;padding:.75rem .9rem;color:#fde68a;font-size:.88rem;font-weight:600;line-height:1.45}
+.call-weak p{margin:0}
+.call-weak-btn{margin-top:.55rem;border:0;border-radius:999px;padding:.5rem .95rem;background:#2563eb;color:#fff;font-size:.86rem;font-weight:700;cursor:pointer;min-height:2.4rem}
+.call-weak-btn:active{transform:scale(.97)}
 
 /* Incoming call request = small heads-up banner at the top, never a
    full-screen takeover. The app stays usable behind it; only Approve
@@ -4315,7 +4324,7 @@ function viewSettings(){
        ["How do I get the school verified badge?","Pick your school in the School Directory (or suggest it). An admin reviews it — the badge appears only after approval. Unverified entries are always marked."],
        ["Is my phone number public?","No. Phone numbers, emails and guardian contacts are never shown publicly. Messaging happens inside Skill Swap after a connection is accepted."],
        ["Where is my data stored?","Your account and shared Skill Swap data are stored in Supabase, so the same ID works on every phone. This browser keeps only your login session and appearance preferences."],
-       ["Voice & video calling?","Connected students can voice/video call from chat, profiles, sessions and the Learning Room. Calls need camera/mic permission and both students online in Skill Swap. On very strict networks (some office/college Wi-Fi) a call may not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
+       ["Voice & video calling?","Connected students can voice/video call from chat, profiles, sessions and the Learning Room. Calls need camera/mic permission and both students online in Skill Swap. On weak data the call automatically lowers video quality — and pauses video if needed — so the voice stays clear, and it tries to reconnect by itself if the network drops. On very strict networks (some office/college Wi-Fi) a call may still not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
       .map(function(f){return '<details class="card" style="padding:1rem"><summary class="bold" style="cursor:pointer">'+esc(f[0])+'</summary><p class="dim small" style="margin-top:.5rem">'+esc(f[1])+'</p></details>';}).join("")
     +'</div><form data-form="support" class="stack" style="gap:.8rem"><h4 class="black">Contact support</h4>'
     +'<textarea class="input" name="text" rows="3" placeholder="Describe your problem or question…" required></textarea>'
@@ -4598,8 +4607,18 @@ function bookSession(m,teacherId,skillId,method,date,time,duration){
    it persists in Requests/Notifications/history even if a signal is missed.
    Media is peer-to-peer with free public STUN servers. There is no TURN relay
    yet, so calls on very strict networks (some office/college Wi-Fi) may fail
-   to connect — the UI says so honestly instead of faking a call. */
-var CALL_ICE_SERVERS=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];
+   to connect — the UI says so honestly instead of faking a call.
+   Quality is audio-first and adaptive: Opus with in-band FEC + DTX keeps the
+   voice clear on weak data, video bitrate/resolution step down automatically
+   (getStats polling) and video pauses before the voice is allowed to break. */
+var CALL_ICE_SERVERS=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302","stun:stun.cloudflare.com:3478","stun:global.stun.twilio.com:3478"]}];
+/* Adaptive quality ladder. Index 0 = good network, 3 = audio-only. */
+var CALL_QUALITY_LEVELS=[
+  {name:"good",label:"Good connection",audioBitrate:40000,videoBitrate:800000,targetWidth:1280,maxFramerate:30},
+  {name:"fair",label:"Fair connection",audioBitrate:32000,videoBitrate:350000,targetWidth:640,maxFramerate:20},
+  {name:"weak",label:"Weak connection",audioBitrate:24000,videoBitrate:150000,targetWidth:320,maxFramerate:15},
+  {name:"audio",label:"Weak connection · audio only",audioBitrate:24000,videoBitrate:80000,targetWidth:320,maxFramerate:10}
+];
 var ringAudio=null,ringTimer=null,vibrateTimer=null;
 function fmtCallDuration(sec){sec=Math.max(0,Math.round(sec||0));var m=Math.floor(sec/60),s=sec%60;
   return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;}
@@ -4624,9 +4643,385 @@ function mediaErrorMessage(err,kind){
 async function getCallMedia(kind){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
     throw new Error("This browser does not support camera/mic calls. Open Skill Swap in Chrome or Safari over HTTPS and try again.");
-  return navigator.mediaDevices.getUserMedia({
-    audio:{echoCancellation:true,noiseSuppression:true},
-    video:kind==="video"?{facingMode:"user",width:{ideal:640},height:{ideal:480}}:false});
+  /* Audio first: echo/noise cleanup + auto gain, 48kHz mono speech. Video
+     starts up to 720p/30fps and is scaled down by the sender (see
+     tuneCallSenders) when the network is weak, instead of capturing low. */
+  var audio={echoCancellation:{ideal:true},noiseSuppression:{ideal:true},
+    autoGainControl:{ideal:true},sampleRate:{ideal:48000},channelCount:{ideal:1}};
+  var video=kind==="video"
+    ?{facingMode:{ideal:"user"},width:{ideal:1280,max:1920},height:{ideal:720,max:1920},
+      frameRate:{ideal:30,max:30},resizeMode:{ideal:"crop-and-scale"}}
+    :false;
+  var stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:audio,video:video});
+  }catch(err){
+    if(err&&(err.name==="OverconstrainedError"||err.name==="ConstraintNotSatisfiedError")){
+      /* Older camera/mic that cannot meet the ideals: retry simple. */
+      stream=await navigator.mediaDevices.getUserMedia({
+        audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+        video:kind==="video"?{facingMode:"user",width:{ideal:640},height:{ideal:480}}:false});
+    }else throw err;
+  }
+  stream.getTracks().forEach(function(t){
+    try{t.contentHint=t.kind==="audio"?"speech":"motion";}catch(e){}
+  });
+  return stream;
+}
+/* ----- call quality engine (adaptive bitrate, stats, reconnection) ----- */
+function ensureCallQualityState(){
+  if(!callState)return null;
+  if(callState.qualityLevel==null)callState.qualityLevel=0;
+  if(callState.autoAudioOnly==null)callState.autoAudioOnly=false;
+  if(callState.goodStreak==null)callState.goodStreak=0;
+  if(callState.fairStreak==null)callState.fairStreak=0;
+  if(callState.weakStreak==null)callState.weakStreak=0;
+  if(callState.statsInt===undefined)callState.statsInt=null;
+  if(callState.lastStats===undefined)callState.lastStats=null;
+  if(callState.statsBusy==null)callState.statsBusy=false;
+  if(callState.iceRestartTries==null)callState.iceRestartTries=0;
+  if(callState.iceRestartTimer===undefined)callState.iceRestartTimer=null;
+  if(callState.lastIceRestartAt==null)callState.lastIceRestartAt=0;
+  if(callState.reconnecting==null)callState.reconnecting=false;
+  if(callState.disconnectedSince==null)callState.disconnectedSince=0;
+  if(callState.videoOverrideUntil==null)callState.videoOverrideUntil=0;
+  return callState;
+}
+function initialCallQualityLevel(){
+  /* Start low on an already-weak connection instead of bursting then
+     collapsing; the stats monitor steps back up when the network allows. */
+  try{
+    var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    if(c){
+      var t=c.effectiveType||"";
+      if(t==="slow-2g"||t==="2g")return 2;
+      if(c.saveData||t==="3g"||(c.downlink&&c.downlink<1))return 1;
+    }
+  }catch(e){}
+  return 0;
+}
+/* Opus tuning in the SDP: in-band FEC repairs lost packets, DTX stops
+   sending during silence, mono 40kbps max keeps voice clear on little data,
+   20ms packets keep delay low. Applied to both offer and answer. */
+function tuneCallSdp(sdp){
+  if(!sdp)return sdp;
+  var lines=String(sdp).split(/\r\n|\n/);
+  var opusPt=null,rtpIdx=-1,i,m;
+  for(i=0;i<lines.length;i++){
+    m=lines[i].match(/^a=rtpmap:(\d+) opus\/48000/i);
+    if(m){opusPt=m[1];rtpIdx=i;break;}
+  }
+  if(!opusPt)return sdp;
+  var wanted=[["minptime","10"],["useinbandfec","1"],["usedtx","1"],["stereo","0"],
+    ["sprop-stereo","0"],["maxaveragebitrate","40000"],["maxplaybackrate","48000"]];
+  var prefix="a=fmtp:"+opusPt+" ";
+  var fmtpIdx=-1;
+  for(i=0;i<lines.length;i++){if(lines[i].indexOf(prefix)===0){fmtpIdx=i;break;}}
+  var params={},order=[];
+  if(fmtpIdx>=0){
+    lines[fmtpIdx].slice(prefix.length).split(";").forEach(function(part){
+      var eq=part.indexOf("=");
+      if(eq>0){
+        var k=part.slice(0,eq).trim().toLowerCase();
+        if(!params.hasOwnProperty(k))order.push(k);
+        params[k]=part.slice(eq+1).trim();
+      }
+    });
+  }
+  wanted.forEach(function(pair){
+    if(!params.hasOwnProperty(pair[0]))order.push(pair[0]);
+    params[pair[0]]=pair[1];
+  });
+  var fmtpLine=prefix+order.map(function(k){return k+"="+params[k];}).join(";");
+  if(fmtpIdx>=0)lines[fmtpIdx]=fmtpLine;
+  else{lines.splice(rtpIdx+1,0,fmtpLine);fmtpIdx=rtpIdx+1;}
+  var ptimeIdx=-1;
+  for(i=0;i<lines.length;i++){if(/^a=ptime:/.test(lines[i])){ptimeIdx=i;break;}}
+  if(ptimeIdx>=0)lines[ptimeIdx]="a=ptime:20";
+  else lines.splice(fmtpIdx+1,0,"a=ptime:20");
+  var out=lines.join("\r\n");
+  if(out.slice(-2)!=="\r\n")out+="\r\n";
+  return out;
+}
+/* Prefer Opus for audio; VP8/H.264 for video (good compression, widely
+   hardware-accelerated). Auxiliary codecs (rtx/red/fec) are kept, not dropped. */
+function preferCallCodecs(pc){
+  if(!pc||!pc.getTransceivers||!window.RTCRtpSender||!RTCRtpSender.getCapabilities)return;
+  pc.getTransceivers().forEach(function(tr){
+    try{
+      if(!tr.setCodecPreferences)return;
+      var track=(tr.sender&&tr.sender.track)||(tr.receiver&&tr.receiver.track);
+      var kind=track?track.kind:"";
+      if(kind!=="audio"&&kind!=="video")return;
+      var caps=RTCRtpSender.getCapabilities(kind);
+      if(!caps||!caps.codecs||!caps.codecs.length)return;
+      var rank=function(c){
+        var mime=(c.mimeType||"").toLowerCase();
+        if(kind==="audio"){
+          if(mime==="audio/opus")return 0;
+          if(mime==="audio/red")return 1;
+          return 2;
+        }
+        if(mime==="video/vp8")return 0;
+        if(mime==="video/h264")return 1;
+        if(mime==="video/vp9")return 2;
+        if(mime==="video/av1")return 3;
+        return 4;
+      };
+      tr.setCodecPreferences(caps.codecs.slice().sort(function(a,b){return rank(a)-rank(b);}));
+    }catch(e){}
+  });
+}
+async function tuneCallSenders(){
+  if(!callState||!callState.pc)return;
+  ensureCallQualityState();
+  var lvl=CALL_QUALITY_LEVELS[callState.qualityLevel]||CALL_QUALITY_LEVELS[0];
+  var senders=[];
+  try{senders=callState.pc.getSenders();}catch(e){return;}
+  for(var i=0;i<senders.length;i++){
+    var sender=senders[i];
+    if(!sender.track)continue;
+    try{
+      var params=sender.getParameters();
+      if(!params.encodings||!params.encodings.length)params.encodings=[{}];
+      var enc=params.encodings[0];
+      if(sender.track.kind==="audio"){
+        enc.maxBitrate=lvl.audioBitrate;
+        enc.priority="high";enc.networkPriority="high";
+      }else if(sender.track.kind==="video"){
+        enc.maxBitrate=lvl.videoBitrate;
+        enc.maxFramerate=lvl.maxFramerate;
+        var w=0;
+        try{w=(sender.track.getSettings&&sender.track.getSettings().width)||0;}catch(e2){}
+        enc.scaleResolutionDownBy=w>lvl.targetWidth?Math.max(1,w/lvl.targetWidth):1;
+        enc.priority=callState.qualityLevel>=2?"low":"medium";
+        enc.networkPriority=callState.qualityLevel>=2?"low":"medium";
+        params.degradationPreference=callState.qualityLevel===0?"balanced":"maintain-framerate";
+      }
+      await sender.setParameters(params);
+    }catch(e){}
+  }
+}
+function broadcastMediaState(){
+  if(!callState)return;
+  broadcastSignal({type:"media-state",muted:!!callState.muted,
+    camOff:!!(callState.camOff||callState.autoAudioOnly),
+    autoAudioOnly:!!callState.autoAudioOnly});
+}
+function updateCallQualityUI(){
+  if(!callState)return;
+  ensureCallQualityState();
+  var lvl=CALL_QUALITY_LEVELS[callState.qualityLevel]||CALL_QUALITY_LEVELS[0];
+  var dot=document.getElementById("call-quality-dot");
+  var text=document.getElementById("call-quality-text");
+  var notice=document.getElementById("call-weak-notice");
+  if(dot)dot.className="cq-dot "+lvl.name;
+  if(text)text.textContent=lvl.label;
+  if(notice)notice.style.display=callState.autoAudioOnly?"block":"none";
+  var local=document.getElementById("call-local");
+  if(local&&callState.kind==="video")
+    local.style.display=(callState.camOff||callState.autoAudioOnly)?"none":"block";
+}
+function applyCallQuality(level){
+  if(!callState||callState.finished)return;
+  ensureCallQualityState();
+  level=Math.max(0,Math.min(3,level));
+  if(callState.kind!=="video")level=Math.min(level,2);
+  if(level===3&&now()<callState.videoOverrideUntil)level=2;
+  var prev=callState.qualityLevel;
+  callState.qualityLevel=level;
+  if(level===3&&callState.kind==="video"&&!callState.camOff&&!callState.autoAudioOnly){
+    /* Very weak network: pause my video so the voice gets the data. */
+    callState.autoAudioOnly=true;
+    if(callState.localStream)
+      callState.localStream.getVideoTracks().forEach(function(t){t.enabled=false;});
+    broadcastMediaState();
+  }else if(level<3&&callState.autoAudioOnly){
+    callState.autoAudioOnly=false;
+    if(callState.localStream)
+      callState.localStream.getVideoTracks().forEach(function(t){t.enabled=!callState.camOff;});
+    broadcastMediaState();
+  }
+  tuneCallSenders();
+  updateCallQualityUI();
+  if(prev!==level)refreshCallControls();
+}
+function resumeCallVideo(){
+  if(!callState||callState.kind!=="video")return;
+  ensureCallQualityState();
+  /* The user explicitly wants video back: respect it for a while, at the
+     lowest video quality, instead of pausing again straight away. */
+  callState.videoOverrideUntil=now()+120000;
+  callState.autoAudioOnly=false;
+  callState.camOff=false;
+  callState.weakStreak=0;
+  if(callState.qualityLevel>=3)callState.qualityLevel=2;
+  if(callState.localStream)
+    callState.localStream.getVideoTracks().forEach(function(t){t.enabled=true;});
+  broadcastMediaState();
+  tuneCallSenders();
+  updateCallQualityUI();
+  refreshCallControls();
+}
+function startCallQualityMonitor(){
+  if(!callState)return;
+  ensureCallQualityState();
+  if(callState.statsInt)return;
+  callState.statsInt=setInterval(function(){pollCallStats();},2500);
+  setTimeout(function(){pollCallStats();},1200);
+}
+async function pollCallStats(){
+  if(!callState||callState.finished||!callState.pc)return;
+  ensureCallQualityState();
+  if(callState.statsBusy)return;
+  if(callState.phase!=="active"&&callState.phase!=="connecting")return;
+  callState.statsBusy=true;
+  try{
+    var report=await callState.pc.getStats();
+    if(!callState||callState.finished)return;
+    var rtt=0,jitter=0,avail=0,fps=0,sent=0,lost=0,recv=0,recvLost=0;
+    report.forEach(function(st){
+      if(st.type==="candidate-pair"&&(st.state==="succeeded"||st.nominated)){
+        if(st.currentRoundTripTime)rtt=Math.max(rtt,st.currentRoundTripTime);
+        if(st.availableOutgoingBitrate)avail=Math.max(avail,st.availableOutgoingBitrate);
+      }else if(st.type==="remote-inbound-rtp"){
+        if(st.roundTripTime)rtt=Math.max(rtt,st.roundTripTime);
+        if(st.jitter)jitter=Math.max(jitter,st.jitter);
+        if(st.packetsLost!=null)lost+=Math.max(0,st.packetsLost);
+      }else if(st.type==="outbound-rtp"){
+        if(st.packetsSent)sent+=st.packetsSent;
+        if((st.kind==="video"||st.mediaType==="video")&&st.framesPerSecond)fps=st.framesPerSecond;
+      }else if(st.type==="inbound-rtp"){
+        if(st.jitter)jitter=Math.max(jitter,st.jitter);
+        if(st.packetsReceived)recv+=st.packetsReceived;
+        if(st.packetsLost!=null)recvLost+=Math.max(0,st.packetsLost);
+      }
+    });
+    var prev=callState.lastStats;
+    callState.lastStats={sent:sent,lost:lost,recv:recv,recvLost:recvLost};
+    if(!prev){callState.statsBusy=false;return;}
+    var sentDelta=Math.max(0,sent-prev.sent);
+    var lostDelta=Math.max(0,lost-prev.lost);
+    var recvDelta=Math.max(0,recv-prev.recv);
+    var recvLostDelta=Math.max(0,recvLost-prev.recvLost);
+    var lossRate=0;
+    if(sentDelta+lostDelta>=20)lossRate=Math.max(lossRate,lostDelta/(sentDelta+lostDelta));
+    if(recvDelta+recvLostDelta>=20)lossRate=Math.max(lossRate,recvLostDelta/(recvDelta+recvLostDelta));
+    var severe=(lossRate>=0.15||rtt>=1||(avail>0&&avail<90000));
+    var weak=(severe||lossRate>=0.08||rtt>=0.6||jitter>=0.08||(avail>0&&avail<180000));
+    var fair=(!weak&&(lossRate>=0.03||rtt>=0.35||jitter>=0.04||(avail>0&&avail<450000)));
+    if(!weak&&callState.kind==="video"&&!callState.camOff&&!callState.autoAudioOnly&&fps>0&&fps<8)fair=true;
+    var good=(!weak&&!fair&&lossRate<0.01&&rtt<0.25&&jitter<0.03&&(!avail||avail>700000));
+    var level=callState.qualityLevel;
+    if(weak){
+      callState.goodStreak=0;callState.fairStreak=0;
+      callState.weakStreak+=severe?2:1;
+      if(callState.weakStreak>=2){
+        callState.weakStreak=0;
+        var maxLevel=callState.kind==="video"?3:2;
+        if(level<maxLevel)applyCallQuality(Math.min(maxLevel,level+(severe?2:1)));
+      }
+    }else if(fair){
+      callState.goodStreak=0;callState.weakStreak=0;callState.fairStreak++;
+      if(level===0&&callState.fairStreak>=2){callState.fairStreak=0;applyCallQuality(1);}
+    }else if(good){
+      callState.weakStreak=0;callState.fairStreak=0;callState.goodStreak++;
+      if(level>0&&callState.goodStreak>=3){callState.goodStreak=0;applyCallQuality(level-1);}
+    }else{
+      /* In between: hold the current level instead of flapping. */
+      callState.goodStreak=0;callState.weakStreak=0;
+    }
+    updateCallQualityUI();
+  }catch(e){}
+  if(callState)callState.statsBusy=false;
+}
+/* ----- reconnection: ICE restart instead of dropping the call ----- */
+function giveUpCallReconnect(){
+  if(!callState||callState.finished)return;
+  var wasActive=callState.phase==="active";
+  if(callState.role==="caller")
+    logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)
+      +(wasActive?" dropped — weak network":" could not connect"));
+  finishCall({status:"failed",toastErr:true,
+    toastMsg:wasActive
+      ?"⚠️ Call dropped — network too weak. Try again on a better connection."
+      :"⚠️ Call could not connect. This can happen on strict Wi-Fi networks without a TURN relay — try mobile data or another network."});
+}
+function scheduleIceRestart(delayMs){
+  if(!callState)return;
+  ensureCallQualityState();
+  if(callState.iceRestartTimer)return;
+  callState.iceRestartTimer=setTimeout(function(){
+    if(callState)callState.iceRestartTimer=null;
+    attemptIceRestart();
+  },delayMs);
+}
+async function attemptIceRestart(){
+  if(!callState||callState.finished||!callState.pc)return;
+  ensureCallQualityState();
+  var pc=callState.pc;
+  var ice=pc.iceConnectionState||"";
+  var conn=pc.connectionState||"";
+  if(ice==="connected"||ice==="completed"||conn==="connected")return;
+  if(callState.disconnectedSince&&now()-callState.disconnectedSince>60000){
+    giveUpCallReconnect();return;
+  }
+  if(callState.role!=="caller"){
+    /* Only the caller re-offers (avoids glare); the callee asks it to. */
+    broadcastSignal({type:"ice-restart-request"});
+    scheduleIceRestart(6000);
+    return;
+  }
+  if(callState.iceRestartTries>=4){giveUpCallReconnect();return;}
+  if(callState.lastIceRestartAt&&now()-callState.lastIceRestartAt<6000){
+    scheduleIceRestart(6200-(now()-callState.lastIceRestartAt));return;
+  }
+  if(pc.signalingState!=="stable"){scheduleIceRestart(3000);return;}
+  callState.iceRestartTries++;
+  callState.lastIceRestartAt=now();
+  try{
+    var offer=await pc.createOffer({iceRestart:true,offerToReceiveAudio:true,
+      offerToReceiveVideo:callState.kind==="video"});
+    if(!callState||callState.finished||callState.pc!==pc)return;
+    offer.sdp=tuneCallSdp(offer.sdp);
+    await pc.setLocalDescription(offer);
+    broadcastSignal({type:"offer",sdp:pc.localDescription.sdp,iceRestart:true});
+  }catch(e){}
+  scheduleIceRestart(8000);
+}
+function handleCallConnectionState(pc){
+  if(!callState||callState.finished||callState.pc!==pc)return;
+  ensureCallQualityState();
+  var ice=pc.iceConnectionState||"";
+  var conn=pc.connectionState||"";
+  if(ice==="connected"||ice==="completed"||conn==="connected"){
+    var wasReconnecting=callState.reconnecting;
+    callState.reconnecting=false;
+    callState.disconnectedSince=0;
+    callState.iceRestartTries=0;
+    if(callState.iceRestartTimer){clearTimeout(callState.iceRestartTimer);callState.iceRestartTimer=null;}
+    markCallActive();
+    if(callState&&callState.phase==="active")setCallStatus("");
+    updateCallQualityUI();
+    if(wasReconnecting)toast("✅ Reconnected.");
+    return;
+  }
+  if(callState.phase==="ringing-out"||callState.phase==="ringing-in")return;
+  if(ice==="disconnected"||conn==="disconnected"){
+    if(!callState.disconnectedSince)callState.disconnectedSince=now();
+    callState.reconnecting=true;
+    setCallStatus("Reconnecting… check your internet");
+    updateCallQualityUI();
+    /* Give a brief drop a chance to heal itself, then ICE-restart. */
+    scheduleIceRestart(4000);
+  }else if(ice==="failed"||conn==="failed"){
+    if(!callState.disconnectedSince)callState.disconnectedSince=now();
+    callState.reconnecting=true;
+    setCallStatus("Reconnecting… check your internet");
+    updateCallQualityUI();
+    if(callState.iceRestartTimer){clearTimeout(callState.iceRestartTimer);callState.iceRestartTimer=null;}
+    scheduleIceRestart(600);
+  }
 }
 function waitForRowSync(rowId,timeoutMs){
   return new Promise(function(resolve){
@@ -4758,7 +5153,8 @@ function showIncomingCall(rec){
     kind:rec.kind==="video"?"video":"voice",role:"callee",phase:"ringing-in",
     pc:null,localStream:null,remoteStream:null,channel:null,muted:false,camOff:false,
     speakerOn:false,connectedAt:0,timerInt:null,pendingIce:[],remoteDesc:false,
-    logged:false,finished:false,recordSaved:true,ringExpiresAt:now()+remainMs,
+    logged:false,finished:false,recordSaved:true,qualityLevel:0,autoAudioOnly:false,
+    statsInt:null,iceRestartTries:0,reconnecting:false,ringExpiresAt:now()+remainMs,
     ringTimeout:setTimeout(function(){
       if(callState&&callState.phase==="ringing-in")
         finishCall({toastMsg:"📞 Missed "+callKindLabel(rec.kind)+" from "+(peer?peer.fullName:"a student")+"."});
@@ -4818,10 +5214,18 @@ function broadcastSignal(payload){
     payload:Object.assign({fromId:authUser.id,callId:callState.callId},payload||{})});}catch(e){}
 }
 function setupPeerConnection(){
-  var pc=new RTCPeerConnection({iceServers:CALL_ICE_SERVERS});
+  ensureCallQualityState();
+  callState.qualityLevel=initialCallQualityLevel();
+  var pc=new RTCPeerConnection({iceServers:CALL_ICE_SERVERS,
+    iceCandidatePoolSize:4,bundlePolicy:"max-bundle",rtcpMuxPolicy:"require"});
   callState.pc=pc;
   if(callState.localStream)
-    callState.localStream.getTracks().forEach(function(t){pc.addTrack(t,callState.localStream);});
+    callState.localStream.getTracks().forEach(function(t){
+      try{t.contentHint=t.kind==="audio"?"speech":"motion";}catch(e){}
+      pc.addTrack(t,callState.localStream);
+    });
+  preferCallCodecs(pc);
+  tuneCallSenders();
   pc.onicecandidate=function(e){
     if(e.candidate)broadcastSignal({type:"ice",candidate:e.candidate.toJSON?e.candidate.toJSON():e.candidate});
   };
@@ -4832,17 +5236,8 @@ function setupPeerConnection(){
       callState.remoteStream.addTrack(e.track);}
     attachCallStreams();markCallActive();
   };
-  pc.onconnectionstatechange=function(){
-    if(!callState||callState.finished||callState.pc!==pc)return;
-    if(pc.connectionState==="connected")markCallActive();
-    else if(pc.connectionState==="disconnected")setCallStatus("Reconnecting… check your internet");
-    else if(pc.connectionState==="failed"){
-      var wasCaller=callState.role==="caller";
-      if(wasCaller)logCallMessage((callState.kind==="video"?"🎥":"📞")+" "+callKindLabel(callState.kind)+" could not connect");
-      finishCall({status:"failed",toastErr:true,
-        toastMsg:"⚠️ Call could not connect. This can happen on strict Wi-Fi networks without a TURN relay — try mobile data or another network."});
-    }
-  };
+  pc.oniceconnectionstatechange=function(){handleCallConnectionState(pc);};
+  pc.onconnectionstatechange=function(){handleCallConnectionState(pc);};
   return pc;
 }
 async function flushPendingIce(){
@@ -4860,29 +5255,50 @@ async function onCallSignal(payload){
       /* Approval received — media/WebRTC starts only from here. */
       await beginCallerConnect();
     }else if(payload.type==="offer"&&callState.role==="callee"){
-      if(callState.remoteDesc)return;
+      /* Duplicate initial offers are ignored; ICE-restart offers are not. */
+      if(!callState.pc)return;
+      if(callState.remoteDesc&&!payload.iceRestart)return;
       await callState.pc.setRemoteDescription(new RTCSessionDescription({type:"offer",sdp:payload.sdp}));
       callState.remoteDesc=true;await flushPendingIce();
       var answer=await callState.pc.createAnswer();
+      answer.sdp=tuneCallSdp(answer.sdp);
       await callState.pc.setLocalDescription(answer);
       broadcastSignal({type:"answer",sdp:callState.pc.localDescription.sdp});
+      tuneCallSenders();
     }else if(payload.type==="answer"&&callState.role==="caller"){
+      if(!callState.pc||callState.pc.signalingState!=="have-local-offer")return;
       await callState.pc.setRemoteDescription(new RTCSessionDescription({type:"answer",sdp:payload.sdp}));
       callState.remoteDesc=true;await flushPendingIce();
+      tuneCallSenders();
+    }else if(payload.type==="ice-restart-request"&&callState.role==="caller"){
+      ensureCallQualityState();
+      if(!callState.lastIceRestartAt||now()-callState.lastIceRestartAt>6000)
+        attemptIceRestart();
     }else if(payload.type==="ice"&&payload.candidate){
       if(callState.remoteDesc&&callState.pc){
         try{await callState.pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}catch(e){}
       }else callState.pendingIce.push(payload.candidate);
     }else if(payload.type==="media-state"){
       var chipEl=document.getElementById("call-peer-state");
-      if(chipEl){var bits=[];if(payload.muted)bits.push("🔇 Muted");if(payload.camOff)bits.push("📷 Camera off");
+      if(chipEl){var bits=[];if(payload.muted)bits.push("🔇 Muted");
+        if(payload.autoAudioOnly)bits.push("📷 Video paused (weak network)");
+        else if(payload.camOff)bits.push("📷 Camera off");
         chipEl.textContent=bits.join(" · ");chipEl.style.display=bits.length?"block":"none";}
     }else if(payload.type==="hangup"){
       finishCall({toastMsg:"📞 Call ended."});
     }
   }catch(err){
-    if(callState&&!callState.finished)
-      finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ Call setup failed: "+((err&&err.message)||err)});
+    if(!callState||callState.finished)return;
+    if(payload.iceRestart||payload.type==="ice-restart-request"){
+      /* A failed restart attempt must not kill a live call — the restart
+         timer will try again, and only give up after repeated failure. */
+      ensureCallQualityState();
+      callState.reconnecting=true;
+      setCallStatus("Reconnecting… check your internet");
+      scheduleIceRestart(5000);
+      return;
+    }
+    finishCall({status:"failed",toastErr:true,toastMsg:"⚠️ Call setup failed: "+((err&&err.message)||err)});
   }
 }
 function markCallActive(){
@@ -4892,6 +5308,9 @@ function markCallActive(){
   if(callState.role==="caller")updateCallRecord(callState.callId,{status:"active",startedAt:callState.connectedAt});
   else updateCallRecord(callState.callId,{status:"active"});
   save();showCallUI();
+  startCallQualityMonitor();
+  tuneCallSenders();
+  updateCallQualityUI();
   if(callState.timerInt)clearInterval(callState.timerInt);
   callState.timerInt=setInterval(function(){
     var el=document.getElementById("call-timer");
@@ -4914,7 +5333,8 @@ async function startCall(peerId,kind){
   callState={callId:uid("call"),peerId:peerId,peerName:peer.fullName,kind:kind,role:"caller",
     phase:"ringing-out",pc:null,localStream:null,remoteStream:null,channel:null,muted:false,
     camOff:false,speakerOn:false,connectedAt:0,timerInt:null,pendingIce:[],remoteDesc:false,
-    logged:false,finished:false,recordSaved:false,ringTimeout:null,mediaStarted:false};
+    logged:false,finished:false,recordSaved:false,ringTimeout:null,mediaStarted:false,
+    qualityLevel:0,autoAudioOnly:false,statsInt:null,iceRestartTries:0,reconnecting:false};
   showCallUI();setCallStatus("Sending call request…");
   var rec={id:callState.callId,fromId:m.id,toId:peerId,kind:kind,status:"ringing",
     createdAt:now(),startedAt:null,endedAt:null,durationSec:0};
@@ -4971,6 +5391,7 @@ async function beginCallerConnect(){
   try{
     setupPeerConnection();
     var offer=await callState.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:callState.kind==="video"});
+    offer.sdp=tuneCallSdp(offer.sdp);
     await callState.pc.setLocalDescription(offer);
     broadcastSignal({type:"offer",sdp:callState.pc.localDescription.sdp});
     var offerTries=0;
@@ -5087,12 +5508,14 @@ function finishCall(opts){
   if(cs.ringTimeout)clearTimeout(cs.ringTimeout);
   if(cs.timerInt)clearInterval(cs.timerInt);
   if(cs.acceptRetry)clearInterval(cs.acceptRetry);
+  if(cs.statsInt)clearInterval(cs.statsInt);
+  if(cs.iceRestartTimer)clearTimeout(cs.iceRestartTimer);
   if(opts.status&&cs.recordSaved){
     updateCallRecord(cs.callId,{status:opts.status,endedAt:now(),
       durationSec:opts.durationSec!=null?opts.durationSec:(cs.connectedAt?Math.round((now()-cs.connectedAt)/1000):0)});
   }
   if(cs.localStream)cs.localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
-  if(cs.pc){try{cs.pc.onicecandidate=null;cs.pc.ontrack=null;cs.pc.onconnectionstatechange=null;cs.pc.close();}catch(e){}}
+  if(cs.pc){try{cs.pc.onicecandidate=null;cs.pc.ontrack=null;cs.pc.onconnectionstatechange=null;cs.pc.oniceconnectionstatechange=null;cs.pc.close();}catch(e){}}
   if(cs.channel&&sb){try{sb.removeChannel(cs.channel);}catch(e){}}
   callState=null;
   removeCallUI();
@@ -5104,16 +5527,22 @@ function toggleCallMute(){
   if(!callState||!callState.localStream)return;
   callState.muted=!callState.muted;
   callState.localStream.getAudioTracks().forEach(function(t){t.enabled=!callState.muted;});
-  broadcastSignal({type:"media-state",muted:callState.muted,camOff:callState.camOff});
+  broadcastMediaState();
   refreshCallControls();
 }
 function toggleCallCam(){
   if(!callState||!callState.localStream||callState.kind!=="video")return;
+  ensureCallQualityState();
+  if(callState.autoAudioOnly){resumeCallVideo();return;}
   callState.camOff=!callState.camOff;
   callState.localStream.getVideoTracks().forEach(function(t){t.enabled=!callState.camOff;});
-  broadcastSignal({type:"media-state",muted:callState.muted,camOff:callState.camOff});
-  var local=document.getElementById("call-local");
-  if(local)local.style.display=callState.camOff?"none":"block";
+  if(!callState.camOff&&callState.qualityLevel>=3){
+    callState.qualityLevel=2;
+    callState.videoOverrideUntil=now()+120000;
+  }
+  broadcastMediaState();
+  tuneCallSenders();
+  updateCallQualityUI();
   refreshCallControls();
 }
 async function toggleCallSpeaker(){
@@ -5145,16 +5574,22 @@ window.addEventListener("beforeunload",function(){
 /* ----- call overlay UI (separate from #app so re-renders never kill video) ----- */
 function setCallStatus(text){
   var el=document.getElementById("call-status");
-  if(el)el.textContent=text;
+  if(el){el.textContent=text;return;}
+  /* Active calls show the timer instead of #call-status; reconnect
+     messages go to their own line so they are actually visible. */
+  var r=document.getElementById("call-reconnect");
+  if(r){r.textContent=text||"";r.style.display=text?"block":"none";}
 }
 function attachCallStreams(){
   if(!callState)return;
   var remote=document.getElementById("call-remote");
+  if(remote){remote.muted=false;try{remote.volume=1;}catch(e){}}
   if(remote&&callState.remoteStream&&remote.srcObject!==callState.remoteStream){
     remote.srcObject=callState.remoteStream;
     var p=remote.play();if(p&&p.catch)p.catch(function(){});
   }
   var local=document.getElementById("call-local");
+  if(local){local.muted=true;try{local.volume=0;}catch(e){}}
   if(local&&callState.localStream&&local.srcObject!==callState.localStream){
     local.srcObject=callState.localStream;
     var p2=local.play();if(p2&&p2.catch)p2.catch(function(){});
@@ -5177,7 +5612,8 @@ function callControlsHtml(){
     return ctrl("call-end",'<span class="ph">📞</span>',"Cancel request","end");
   }
   var html=ctrl("call-mute",cs.muted?"🔇":"🎙️",cs.muted?"Unmute":"Mute",cs.muted?"off":"","call-mute-btn");
-  if(cs.kind==="video")html+=ctrl("call-cam",cs.camOff?"📷":"🎥",cs.camOff?"Camera on":"Camera off",cs.camOff?"off":"","call-cam-btn");
+  if(cs.kind==="video"){var camIsOff=cs.camOff||cs.autoAudioOnly;
+    html+=ctrl("call-cam",camIsOff?"📷":"🎥",camIsOff?"Camera on":"Camera off",camIsOff?"off":"","call-cam-btn");}
   if(cs.phase==="active")html+=ctrl("call-speaker",cs.speakerOn?"🔊":"🔈","Speaker",cs.speakerOn?"off":"","call-speaker-btn");
   html+=ctrl("call-end",'<span class="ph">📞</span>',cs.phase==="active"?"End call":"Cancel","end");
   return html;
@@ -5226,7 +5662,16 @@ function showCallUI(){
   +(cs.phase==="active"
       ?'<p class="call-status"><span id="call-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.kind==="video"?"🎥 Video call":"📞 Voice call")+'</p>'
       :'<p class="call-status" id="call-status">'+esc(statusText)+'</p>')
+  +(cs.phase==="active"
+      ?'<p class="call-quality" id="call-quality" role="status" aria-label="Connection quality"><span class="cq-dot '
+        +(CALL_QUALITY_LEVELS[cs.qualityLevel||0].name)+'" id="call-quality-dot"></span><span id="call-quality-text">'
+        +esc(CALL_QUALITY_LEVELS[cs.qualityLevel||0].label)+'</span></p>'
+      :"")
+  +'<p class="call-status" id="call-reconnect" style="display:none"></p>'
   +'<p class="call-status" id="call-peer-state" style="display:none"></p>'
+  +'<div class="call-weak" id="call-weak-notice" style="display:'+(cs.autoAudioOnly?"block":"none")+'">'
+  +'<p>Weak network — video paused so your voice stays clear.</p>'
+  +'<button type="button" class="call-weak-btn" data-act="call-video-on">Turn video back on</button></div>'
   +(cs.phase==="ringing-in"?'<p class="call-status" style="font-size:.85rem">The call will connect only after you approve it. When you approve, '+(cs.kind==="video"?"camera + mic":"mic")+' permission will be requested.</p>':"")
   +(cs.phase==="ringing-out"?'<p class="call-status" style="font-size:.85rem">The call will connect as soon as it is approved — until then your '+(cs.kind==="video"?"camera/mic":"mic")+' stays off.</p>':"")
   +'</div>'
@@ -5363,6 +5808,7 @@ document.addEventListener("click",function(e){
     case "call-mute":toggleCallMute();break;
     case "call-cam":toggleCallCam();break;
     case "call-speaker":toggleCallSpeaker();break;
+    case "call-video-on":resumeCallVideo();break;
     case "toggle-save":{
       var i=db.saved.findIndex(function(s){return s.userId===m.id&&s.targetId===id;});
       if(i!==-1){db.saved.splice(i,1);toast("Removed from saved profiles.");}
