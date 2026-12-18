@@ -761,6 +761,8 @@ body.chat-open .ai-fab{display:none!important}
 @media(min-width:768px){.call-overlay.swapped .call-remote{width:164px;height:219px}}
 .call-min-btn{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));left:1rem;z-index:6;width:46px;height:46px;min-height:46px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.32);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .call-min-btn:active{transform:scale(.94)}
+.call-pip-btn{left:4.7rem}
+.call-pip-btn.on{background:#f8fafc;color:#14171d}
 .call-float-bar,.call-float-avatar{display:none}
 /* Minimised call = floating window over the rest of the app (above the
    dock/chat, below the incoming-call banner). Same video elements, so
@@ -768,8 +770,12 @@ body.chat-open .ai-fab{display:none!important}
    the nearest edge. */
 .call-overlay.minimized{inset:auto;width:134px;height:180px;border-radius:18px;z-index:95;border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 44px rgba(0,0,0,.55);cursor:pointer;touch-action:none}
 .call-overlay.minimized.snapping{transition:left .25s ease,top .25s ease}
-.call-overlay.minimized .call-center,.call-overlay.minimized .call-controls,.call-overlay.minimized .call-min-btn,.call-overlay.minimized .call-shade{display:none}
+.call-overlay.minimized .call-center,.call-overlay.minimized .call-controls,.call-overlay.minimized .call-min-btn,.call-overlay.minimized .call-pip-btn,.call-overlay.minimized .call-shade{display:none}
 .call-overlay.minimized .call-local{display:none!important}
+/* Sharing from a voice call: the floating window shows my shared screen
+   (the remote element only carries audio then). */
+.call-overlay.minimized.sharing .call-local{display:block!important;top:0;right:0;width:100%;height:100%;border-radius:18px;border:0;z-index:1;cursor:pointer}
+.call-overlay.minimized.sharing.voice .call-float-avatar{display:none}
 .call-overlay.minimized .call-remote{top:0;right:0;width:100%;height:100%;border-radius:18px;border:0;z-index:1;cursor:pointer}
 .call-overlay.minimized.voice .call-float-avatar{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;display:block;line-height:0}
 .call-overlay.minimized .call-float-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:.35rem;padding:1.1rem .45rem .45rem;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 18px 18px}
@@ -789,13 +795,13 @@ body.pip-mode{background:#000}
 body.pip-mode #app,body.pip-mode #overlay,body.pip-mode #ptr-indicator,body.pip-mode .bottomnav,body.pip-mode .topbar,body.pip-mode .sidebar,body.pip-mode .call-banner{display:none!important}
 body.pip-mode #call-host .call-overlay{position:fixed;inset:0;width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none;background:#000;cursor:default}
 body.pip-mode #call-host .call-overlay #call-remote{top:0;right:0;width:100vw;height:100vh;border:0;border-radius:0;object-fit:cover;background:#000;z-index:1;cursor:default;opacity:1!important;pointer-events:none}
-body.pip-mode .call-local,body.pip-mode .call-center,body.pip-mode .call-controls,body.pip-mode .call-min-btn,body.pip-mode .call-float-bar,body.pip-mode .call-float-avatar,body.pip-mode .call-shade{display:none!important}
+body.pip-mode .call-local,body.pip-mode .call-center,body.pip-mode .call-controls,body.pip-mode .call-min-btn,body.pip-mode .call-pip-btn,body.pip-mode .call-float-bar,body.pip-mode .call-float-avatar,body.pip-mode .call-shade{display:none!important}
 /* WhatsApp-style tap on the main video to hide/show all call options. */
-.call-overlay .call-controls,.call-overlay .call-center,.call-overlay .call-min-btn{transition:opacity .3s ease,transform .3s ease}
-.call-overlay.controls-hidden .call-controls,.call-overlay.controls-hidden .call-center,.call-overlay.controls-hidden .call-min-btn{opacity:0;pointer-events:none}
+.call-overlay .call-controls,.call-overlay .call-center,.call-overlay .call-min-btn,.call-overlay .call-pip-btn{transition:opacity .3s ease,transform .3s ease}
+.call-overlay.controls-hidden .call-controls,.call-overlay.controls-hidden .call-center,.call-overlay.controls-hidden .call-min-btn,.call-overlay.controls-hidden .call-pip-btn{opacity:0;pointer-events:none}
 .call-overlay.controls-hidden .call-controls{transform:translateY(14px)}
-.call-overlay.controls-hidden .call-min-btn{transform:translateY(-8px)}
-@media(prefers-reduced-motion:reduce){.call-overlay .call-controls,.call-overlay .call-center,.call-overlay .call-min-btn{transition:none}}
+.call-overlay.controls-hidden .call-min-btn,.call-overlay.controls-hidden .call-pip-btn{transform:translateY(-8px)}
+@media(prefers-reduced-motion:reduce){.call-overlay .call-controls,.call-overlay .call-center,.call-overlay .call-min-btn,.call-overlay .call-pip-btn{transition:none}}
 .call-shade{position:absolute;inset:0;background:rgba(0,0,0,.22);z-index:1;pointer-events:none}
 .call-center{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;text-align:center;padding:2rem 1.2rem}
 .call-center.top{justify-content:flex-start;align-items:flex-start;text-align:left;padding:calc(1rem + env(safe-area-inset-top,0px)) 140px 1rem 4.4rem;gap:.2rem}
@@ -2863,14 +2869,16 @@ async function startChatCameraStream(facing,gen){
   }
   stopChatCameraTracks();
   camState.stream=stream;
-  camState.facing=facing;
+  var trackSettings={};
+  try{trackSettings=(stream.getVideoTracks()[0]||{}).getSettings?stream.getVideoTracks()[0].getSettings():{};}catch(e){}
+  camState.facing=trackSettings.facingMode||facing;
   var v=document.getElementById("cam-video");
   if(v){
     v.srcObject=stream;
-    v.classList.toggle("mirror",facing==="user");
+    v.classList.toggle("mirror",camState.facing==="user");
     try{await v.play();}catch(e){}
   }
-  setCamStatus(facing==="user"?"Front camera — tap the round button to take a photo.":"Rear camera — tap the round button to take a photo.");
+  setCamStatus(camState.facing==="user"?"Front camera — tap the round button to take a photo.":"Rear camera — tap the round button to take a photo.");
   return true;
 }
 function camErrorMessage(err){
@@ -2908,6 +2916,11 @@ async function openChatCamera(){
   }
 }
 async function flipChatCamera(){
+  if(!camState||camState.busy)return;
+  if(await countVideoInputs()===1){
+    setCamStatus("Only one camera was found on this device, so there is no front/back camera to switch to.");
+    return;
+  }
   if(!camState||camState.busy)return;
   var prev=camState.facing;
   var next=prev==="environment"?"user":"environment";
@@ -3237,7 +3250,7 @@ async function startVoiceNote(){
   }
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia
       ||typeof MediaRecorder==="undefined"){
-    toast("Voice notes cannot be recorded in this browser — please try Chrome or the app.",true);
+    toast("Voice notes cannot be recorded in this browser — please update your browser, or try Chrome or Safari.",true);
     return;
   }
   var stream;
@@ -4558,7 +4571,7 @@ function viewSettings(){
        ["How do I get the school verified badge?","Pick your school in the School Directory (or suggest it). An admin reviews it — the badge appears only after approval. Unverified entries are always marked."],
        ["Is my phone number public?","No. Phone numbers, emails and guardian contacts are never shown publicly. Messaging happens inside Skill Swap after a connection is accepted."],
        ["Where is my data stored?","Your account and shared Skill Swap data are stored in Supabase, so the same ID works on every phone. This browser keeps only your login session and appearance preferences."],
-       ["Voice & video calling?","Connected students can voice/video call from chat, profiles, sessions and the Learning Room. Calls need camera/mic permission and both students online in Skill Swap. On weak data the call automatically lowers video quality — and pauses video if needed — so the voice stays clear, and it tries to reconnect by itself if the network drops. On very strict networks (some office/college Wi-Fi) a call may still not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
+       ["Voice & video calling?","Connected students can voice/video call from chat, profiles, sessions and the Learning Room. Calls need camera/mic permission and both students online in Skill Swap. On weak data the call automatically lowers video quality — and pauses video if needed — so the voice stays clear, and it tries to reconnect by itself if the network drops. The website has the same call features as the app: minimise to a floating window, pop the call out over other tabs/apps, tap your own camera to make it full screen, flip front/back camera, tap the video to hide the buttons, and share your screen (Chrome/Edge on a computer; phone browsers do not allow screen sharing). On very strict networks (some office/college Wi-Fi) a call may still not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
       .map(function(f){return '<details class="card" style="padding:1rem"><summary class="bold" style="cursor:pointer">'+esc(f[0])+'</summary><p class="dim small" style="margin-top:.5rem">'+esc(f[1])+'</p></details>';}).join("")
     +'</div><form data-form="support" class="stack" style="gap:.8rem"><h4 class="black">Contact support</h4>'
     +'<textarea class="input" name="text" rows="3" placeholder="Describe your problem or question…" required></textarea>'
@@ -4856,7 +4869,7 @@ var CALL_ICE_SERVERS=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google
    data and keep working on very weak mobile data. A web app cannot use
    the cellular voice network itself — this is as close as data allows. */
 var CALL_QUALITY_LEVELS=[
-  {name:"good",label:"Good connection",audioBitrate:64000,videoBitrate:1400000,targetWidth:1280,maxFramerate:30},
+  {name:"good",label:"Good connection",audioBitrate:64000,videoBitrate:2200000,targetWidth:1280,maxFramerate:30},
   {name:"fair",label:"Fair connection",audioBitrate:48000,videoBitrate:600000,targetWidth:640,maxFramerate:20},
   {name:"weak",label:"Weak connection",audioBitrate:32000,videoBitrate:200000,targetWidth:320,maxFramerate:15},
   {name:"audio",label:"Weak connection · audio only",audioBitrate:32000,videoBitrate:80000,targetWidth:320,maxFramerate:10}
@@ -5059,7 +5072,7 @@ async function tuneCallSenders(){
         if(callState.sharing){
           /* Screen text must stay readable: resolution first, low fps,
              a bitrate floor even when the ladder steps down. */
-          enc.maxBitrate=Math.max(lvl.videoBitrate,callState.qualityLevel<=1?1500000:600000);
+          enc.maxBitrate=Math.max(lvl.videoBitrate,callState.qualityLevel<=1?2500000:800000);
           enc.maxFramerate=15;
           enc.scaleResolutionDownBy=w>1920?Math.max(1,w/1920):1;
           enc.priority="medium";enc.networkPriority="medium";
@@ -5105,7 +5118,7 @@ function applyCallQuality(level){
   if(!callState||callState.finished)return;
   ensureCallQualityState();
   level=Math.max(0,Math.min(3,level));
-  if(callState.kind!=="video")level=Math.min(level,2);
+  if(callState.kind!=="video"||callState.sharing)level=Math.min(level,2); /* sharing keeps its picture */
   if(level===3&&now()<callState.videoOverrideUntil)level=2;
   var prev=callState.qualityLevel;
   callState.qualityLevel=level;
@@ -5846,7 +5859,8 @@ function finishCall(opts){
   if(cs.channel&&sb){try{sb.removeChannel(cs.channel);}catch(e){}}
   callState=null;
   syncAndroidCallState();
-  try{if(document.pictureInPictureElement&&document.exitPictureInPicture)document.exitPictureInPicture().catch(function(){});}catch(e){}
+  try{exitWebPip();}catch(e){}
+  try{clearCallMediaSession();}catch(e){}
   removeCallUI();
   save();
   if(me())renderPreservingInput();
@@ -5987,6 +6001,7 @@ function showCallUI(){
     syncBodyScroll(); /* banner does not lock scroll — app stays usable */
     return;
   }
+  var wasPip=pipIsOn();
   var statusText={
     "ringing-in":"📞 Incoming "+callKindLabel(cs.kind)+" request",
     "ringing-out":"Request sent — waiting for "+cs.peerName.split(" ")[0]+" to approve…",
@@ -5997,10 +6012,14 @@ function showCallUI(){
   var showLocal=cs.kind==="video"||cs.sharing;
   var showCenter=cs.phase!=="active"||!showVideo;
   var floatStyle=(cs.minimized&&cs.floatPos)?' style="left:'+cs.floatPos.x+'px;top:'+cs.floatPos.y+'px"':"";
-  var html='<div class="call-overlay '+cs.kind+(cs.minimized?" minimized":"")+(cs.swapped?" swapped":"")+(cs.controlsHidden&&cs.phase==="active"&&!cs.minimized?" controls-hidden":"")+'"'+floatStyle+' data-act="call-expand" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
-  +'<video id="call-remote" class="call-remote" autoplay playsinline data-act="call-video-tap"'+(showVideo?' autopictureinpicture':"")+(!showVideo?' style="opacity:0;pointer-events:none"':"")+'></video>'
-  +(showLocal?'<div class="call-shade"></div><video id="call-local" class="call-local'+(!cs.sharing&&cs.facing!=="environment"?" mirror":"")+'" autoplay playsinline muted data-act="call-video-tap" title="'+(cs.sharing?"Your shared screen":"Tap to make your camera full screen")+'"'+(cs.camOff&&!cs.sharing?' style="display:none"':"")+'></video>':"")
-  +((cs.phase==="active"||cs.phase==="connecting")?'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimise call to floating window"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':"")
+  /* Auto-PiP goes on the element that actually carries picture: the
+     other person normally, my shared screen in a voice call. */
+  var pipOnLocal=!!(cs.sharing&&!cs.remoteVideo&&cs.kind!=="video");
+  var html='<div class="call-overlay '+cs.kind+(cs.sharing?" sharing":"")+(cs.minimized?" minimized":"")+(cs.swapped?" swapped":"")+(cs.controlsHidden&&cs.phase==="active"&&!cs.minimized?" controls-hidden":"")+'"'+floatStyle+' data-act="call-expand" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
+  +'<video id="call-remote" class="call-remote" autoplay playsinline data-act="call-video-tap"'+(showVideo&&!pipOnLocal?' autopictureinpicture':"")+(!showVideo?' style="opacity:0;pointer-events:none"':"")+'></video>'
+  +(showLocal?'<div class="call-shade"></div><video id="call-local" class="call-local'+(!cs.sharing&&cs.facing!=="environment"?" mirror":"")+'" autoplay playsinline muted data-act="call-video-tap"'+(pipOnLocal?' autopictureinpicture':"")+' title="'+(cs.sharing?"Your shared screen":"Tap to make your camera full screen")+'"'+(cs.camOff&&!cs.sharing?' style="display:none"':"")+'></video>':"")
+  +((cs.phase==="active"||cs.phase==="connecting")?'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimise call to floating window" title="Minimise to floating window"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':"")
+  +((cs.phase==="active"||cs.phase==="connecting")&&showVideo?'<button type="button" class="call-min-btn call-pip-btn'+(cs.pipOn?" on":"")+'" id="call-pip-btn" data-act="call-pip" aria-label="Pop out floating window" title="Pop out floating window (stays over other apps/tabs)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></button>':"")
   +(peer?'<span class="call-float-avatar">'+avatar(peer,56)+'</span>':"")
   +'<div class="call-float-bar"><span class="call-float-text"><span class="call-float-name">'+esc(cs.peerName)+'</span>'
   +'<span class="call-float-sub"><span id="call-float-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.sharing?"Sharing screen":cs.kind==="video"?"Video call":"Voice call")+'</span>'
@@ -6036,6 +6055,19 @@ function showCallUI(){
   else if(cs.phase==="active"||cs.phase==="connecting")pushCallHistory();
   syncBodyScroll();
   attachCallStreams();
+  setupCallMediaSession();
+  if(wasPip){
+    /* The re-render replaced the video element, which closes PiP —
+       pop the new element back out once it has picture. */
+    var pipEl=pipVideoEl();
+    if(pipEl){
+      var reenter=function(){
+        if(callState===cs&&!cs.finished)enterWebPip(true);
+      };
+      if(pipEl.readyState>=2)reenter();
+      else pipEl.addEventListener("loadeddata",reenter,{once:true});
+    }
+  }
   scheduleCallControlsHide();
 }
 /* ----- floating call window + tap-to-swap (WhatsApp style) -----
@@ -6198,35 +6230,188 @@ window.addEventListener("popstate",function(){
   if(!callState.minimized&&(callState.phase==="active"||callState.phase==="connecting"))
     minimiseCall();
 });
-/* Leaving the tab/app during a video call: try native Picture-in-Picture
-   where the browser allows it (feature-detected; Android WebView simply
-   skips it and the in-app floating window covers the rest). */
+/* ----- floating window outside the tab/app (Picture-in-Picture) -----
+   Website: browser PiP on the video that carries picture (the other
+   person, or my shared screen in a voice call), Safari's
+   webkit presentation mode, or Document PiP as a fallback. Leaving the
+   tab during a video call pops it out automatically (autopictureinpicture
+   + MediaSession enterpictureinpicture, which is what Chrome requires);
+   coming back to the tab puts it back. The pop-out button does the same
+   by hand. Where the browser has no PiP at all, the button minimises to
+   the in-page floating window and says so — never a dead button.
+   Android app: the native bridge's system PiP, as before. */
+var docPipWindow=null;
+function callHasPicture(){
+  return !!(callState&&!callState.finished
+    &&(callState.phase==="active"||callState.phase==="connecting")
+    &&(callState.kind==="video"||callState.sharing||callState.remoteVideo));
+}
+function streamHasLiveVideo(stream){
+  try{return !!(stream&&stream.getVideoTracks().some(function(t){return t.readyState==="live";}));}
+  catch(e){return false;}
+}
+function pipVideoEl(){
+  var remote=document.getElementById("call-remote");
+  var local=document.getElementById("call-local");
+  if(!callState)return remote||local;
+  if(remote&&streamHasLiveVideo(callState.remoteStream))return remote;
+  if(local&&(streamHasLiveVideo(callState.screenStream)||streamHasLiveVideo(callState.localStream)))return local;
+  return remote||local;
+}
+function webPipSupported(el){
+  if(!el)return false;
+  if(document.pictureInPictureEnabled&&el.requestPictureInPicture&&!el.disablePictureInPicture)return true;
+  if(el.webkitSupportsPresentationMode&&el.webkitSetPresentationMode){
+    try{return !!el.webkitSupportsPresentationMode("picture-in-picture");}catch(e){}
+  }
+  return false;
+}
+function pipIsOn(){
+  if(docPipWindow)return true;
+  if(document.pictureInPictureElement)return true;
+  var el=pipVideoEl();
+  return !!(el&&el.webkitPresentationMode==="picture-in-picture");
+}
+function syncPipButton(){
+  var on=pipIsOn();
+  if(callState)callState.pipOn=on;
+  var b=document.getElementById("call-pip-btn");
+  if(b)b.classList.toggle("on",on);
+}
+async function enterDocumentPip(){
+  var el=pipVideoEl();
+  if(!el||!el.srcObject||!window.documentPictureInPicture)return false;
+  var win=await window.documentPictureInPicture.requestWindow({width:360,height:240});
+  docPipWindow=win;
+  var doc=win.document;
+  doc.title="Skill Swap call";
+  doc.body.style.cssText="margin:0;background:#000;overflow:hidden";
+  var v=doc.createElement("video");
+  v.autoplay=true;v.playsInline=true;v.muted=true; /* sound stays on the main tab */
+  v.style.cssText="width:100vw;height:100vh;object-fit:cover;display:block";
+  v.srcObject=el.srcObject;
+  doc.body.appendChild(v);
+  var p=v.play();if(p&&p.catch)p.catch(function(){});
+  win.addEventListener("pagehide",function(){
+    if(docPipWindow===win)docPipWindow=null;
+    syncPipButton();
+  });
+  syncPipButton();
+  return true;
+}
+async function enterWebPip(auto){
+  if(!callHasPicture()||pipIsOn())return pipIsOn();
+  var el=pipVideoEl();
+  if(el&&el.readyState>=2&&webPipSupported(el)){
+    try{
+      if(el.requestPictureInPicture&&document.pictureInPictureEnabled){
+        await el.requestPictureInPicture();
+      }else{
+        el.webkitSetPresentationMode("picture-in-picture");
+      }
+      syncPipButton();
+      return true;
+    }catch(e){/* fall through to Document PiP / honest fallback */}
+  }
+  if(!auto&&window.documentPictureInPicture){
+    try{if(await enterDocumentPip())return true;}catch(e){}
+  }
+  if(auto&&callState&&el&&el.readyState>=2)callState.pipAutoFailed=true;
+  return false;
+}
+function exitWebPip(){
+  try{
+    if(docPipWindow){var w=docPipWindow;docPipWindow=null;w.close();}
+  }catch(e){}
+  try{
+    if(document.pictureInPictureElement&&document.exitPictureInPicture)
+      document.exitPictureInPicture().catch(function(){});
+  }catch(e){}
+  try{
+    var el=pipVideoEl();
+    if(el&&el.webkitPresentationMode==="picture-in-picture"&&el.webkitSetPresentationMode)
+      el.webkitSetPresentationMode("inline");
+  }catch(e){}
+  syncPipButton();
+}
+async function toggleCallPip(){
+  if(!callState||callState.finished)return;
+  var bridge=androidBridge();
+  if(bridge&&bridge.requestPip){
+    try{bridge.requestPip();return;}catch(e){}
+  }
+  if(pipIsOn()){exitWebPip();return;}
+  if(!callHasPicture()){
+    toast("The floating window works on video calls — start video or share your screen first.");
+    return;
+  }
+  var ok=await enterWebPip(false);
+  if(ok){toast("Floating window on — the call stays over other tabs/apps.");return;}
+  /* No browser PiP here (some mobile browsers): keep the call floating
+     inside Skill Swap instead, and say exactly that. */
+  minimiseCall();
+  toast("This browser does not support a floating window over other apps, so the call is floating inside Skill Swap instead. Drag it anywhere; tap it to open full screen.",true);
+}
+function setupCallMediaSession(){
+  try{
+    if(!navigator.mediaSession||!callHasPicture())return;
+    if(window.MediaMetadata){
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:callState.peerName||"Skill Swap call",
+        artist:(callState.sharing?"Sharing screen":callKindLabel(callState.kind))+" · Skill Swap"});
+    }
+    navigator.mediaSession.setActionHandler("enterpictureinpicture",function(){
+      enterWebPip(true);
+    });
+    try{navigator.mediaSession.setActionHandler("hangup",function(){endCurrentCall();});}catch(e){}
+  }catch(e){}
+}
+function clearCallMediaSession(){
+  try{
+    if(!navigator.mediaSession)return;
+    navigator.mediaSession.setActionHandler("enterpictureinpicture",null);
+    try{navigator.mediaSession.setActionHandler("hangup",null);}catch(e){}
+    navigator.mediaSession.metadata=null;
+  }catch(e){}
+}
+document.addEventListener("enterpictureinpicture",function(){syncPipButton();},true);
+document.addEventListener("leavepictureinpicture",function(){syncPipButton();},true);
+/* Leaving the tab/app during a video call pops the floating window out;
+   returning to the tab puts the call back full screen. */
 document.addEventListener("visibilitychange",function(){
   try{
     if(document.hidden){
-      if(callState&&callState.phase==="active"
-         &&(callState.kind==="video"||callState.sharing)){
+      if(callHasPicture()){
         var bridge=androidBridge();
         if(bridge&&bridge.requestPip){
           /* In the app: native PiP keeps the call floating over
              other apps, WhatsApp style. */
           try{bridge.requestPip();}catch(e){}
         }else{
-          var remote=document.getElementById("call-remote");
-          if(remote&&document.pictureInPictureEnabled&&remote.requestPictureInPicture
-             &&!document.pictureInPictureElement&&remote.readyState>=2){
-            var p=remote.requestPictureInPicture();
-            if(p&&p.catch)p.catch(function(){});
-          }
+          enterWebPip(true);
         }
       }
-    }else if(document.pictureInPictureElement&&document.exitPictureInPicture){
-      document.exitPictureInPicture().catch(function(){});
+    }else{
+      if(pipIsOn())exitWebPip();
+      if(callState&&callState.pipAutoFailed&&!callState.pipNoticeShown&&callHasPicture()){
+        callState.pipNoticeShown=true;
+        toast("This browser could not pop the call out over other apps. Use the pop-out button on the call screen, or minimise it to float inside Skill Swap.",true);
+      }
+      if(callState)callState.pipAutoFailed=false;
     }
   }catch(e){}
 });
 /* Flip between front and back camera mid-call: swap only the video
-   track on the live peer connection — audio and the call stay up. */
+   track on the live peer connection — audio and the call stay up.
+   On a computer with a single webcam there is nothing to flip to, so
+   say that plainly instead of pretending the back camera is on. */
+async function countVideoInputs(){
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return 0;
+    var devices=await navigator.mediaDevices.enumerateDevices();
+    return devices.filter(function(d){return d.kind==="videoinput";}).length;
+  }catch(e){return 0;}
+}
 async function flipCallCamera(){
   if(!callState||callState.finished||callState.kind!=="video"||!callState.localStream||callState.flipping)return;
   if(callState.sharing){toast("Stop sharing your screen to switch camera.");return;}
@@ -6237,30 +6422,57 @@ async function flipCallCamera(){
   var cs=callState;
   var current=cs.facing==="environment"?"environment":"user";
   var target=current==="environment"?"user":"environment";
+  var oldTrack=cs.localStream.getVideoTracks()[0]||null;
+  var oldDeviceId="";
+  try{oldDeviceId=(oldTrack&&oldTrack.getSettings&&oldTrack.getSettings().deviceId)||"";}catch(e){}
   function grab(facing){
     return navigator.mediaDevices.getUserMedia({audio:false,video:{
       facingMode:{ideal:facing},width:{ideal:1280,max:1920},height:{ideal:720,max:1920},
       frameRate:{ideal:30,max:30}}});
   }
   try{
-    var stream=null;
+    if(await countVideoInputs()===1){
+      toast("Only one camera was found on this device, so there is no front/back camera to switch to.",true);
+      return;
+    }
+    var stream=null,restored=false;
     try{stream=await grab(target);}
     catch(e1){
       /* Some phones refuse a second camera while the first is open:
          release the old one, then try again. */
       cs.localStream.getVideoTracks().forEach(function(t){try{t.stop();}catch(e){}});
       try{stream=await grab(target);}
-      catch(e2){stream=await grab(current);target=current;}
+      catch(e2){stream=await grab(current);target=current;restored=true;}
     }
     if(!callState||callState.finished||callState!==cs){
       stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});return;
     }
     var newTrack=stream.getVideoTracks()[0];
     if(!newTrack)throw new Error("no camera track");
-    var actual=(newTrack.getSettings&&newTrack.getSettings().facingMode)||null;
-    if(target!==current&&actual&&actual===current){
+    var settings=(newTrack.getSettings&&newTrack.getSettings())||{};
+    var actual=settings.facingMode||null;
+    var sameDevice=!!(oldDeviceId&&settings.deviceId&&settings.deviceId===oldDeviceId);
+    if(!restored&&target!==current&&(sameDevice||(actual&&actual===current))){
+      /* The browser handed back the same single camera. */
       newTrack.stop();
-      toast("Only one camera was found on this device.",true);
+      if(oldTrack&&oldTrack.readyState!=="live"){
+        /* We had to release it to try — bring it back. */
+        try{
+          var back=await grab(current);
+          var bt=back.getVideoTracks()[0];
+          if(bt){
+            bt.enabled=!cs.camOff&&!cs.autoAudioOnly;
+            if(cs.pc){
+              var s0=cs.pc.getSenders().find(function(x){return x.track&&x.track.kind==="video";});
+              if(s0)await s0.replaceTrack(bt);
+            }
+            cs.localStream.getVideoTracks().forEach(function(t){cs.localStream.removeTrack(t);});
+            cs.localStream.addTrack(bt);
+            attachCallStreams();
+          }
+        }catch(e3){}
+      }
+      toast("Only one camera was found on this device, so there is no front/back camera to switch to.",true);
       return;
     }
     try{newTrack.contentHint="motion";}catch(e){}
@@ -6270,8 +6482,7 @@ async function flipCallCamera(){
       if(sender)await sender.replaceTrack(newTrack);
     }
     cs.localStream.getVideoTracks().forEach(function(t){
-      cs.localStream.removeTrack(t);try{t.stop();}catch(e){}
-    });
+      cs.localStream.removeTrack(t);try{t.stop();}catch(e){}});
     cs.localStream.addTrack(newTrack);
     cs.facing=actual||target;
     var local=document.getElementById("call-local");
@@ -6281,8 +6492,28 @@ async function flipCallCamera(){
       var p=local.play();if(p&&p.catch)p.catch(function(){});
     }
     tuneCallSenders();
-    toast(cs.facing==="environment"?"📷 Back camera on.":"📷 Front camera on.");
+    if(restored)toast("Could not switch camera on this device — your camera is still on.",true);
+    else toast(cs.facing==="environment"?"📷 Back camera on.":"📷 Front camera on.");
   }catch(e){
+    /* Last resort: if the camera track died during the switch, restart it
+       so the call is never left with a frozen/black picture. */
+    try{
+      var live=cs.localStream&&cs.localStream.getVideoTracks().some(function(t){return t.readyState==="live";});
+      if(!live&&callState===cs&&!cs.finished){
+        var rec=await grab(current);
+        var rt=rec.getVideoTracks()[0];
+        if(rt){
+          rt.enabled=!cs.camOff&&!cs.autoAudioOnly;
+          if(cs.pc){
+            var s1=cs.pc.getSenders().find(function(x){return x.track&&x.track.kind==="video";});
+            if(s1)await s1.replaceTrack(rt);
+          }
+          cs.localStream.getVideoTracks().forEach(function(t){cs.localStream.removeTrack(t);});
+          cs.localStream.addTrack(rt);
+          attachCallStreams();
+        }
+      }
+    }catch(e4){}
     toast("Could not switch camera on this device.",true);
   }finally{
     if(callState===cs)cs.flipping=false;
@@ -6332,16 +6563,27 @@ async function startScreenShare(){
   if(!callState||callState.finished||callState.phase!=="active"||callState.sharing||callState.shareBusy)return;
   var bridge=androidBridge();
   if(!bridge&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){
-    toast("Screen sharing is not supported in this browser. Try Chrome on the Skill Swap website.",true);
+    /* No web equivalent exists in this browser (phone browsers do not
+       offer screen capture) — say where it does work, plainly. */
+    var ua=navigator.userAgent||"";
+    var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    toast(isIOS
+      ?"Screen sharing is not supported in iPhone/iPad browsers. Open Skill Swap in Chrome on a computer to share your screen."
+      :/Android/.test(ua)
+        ?"Screen sharing is not supported in this phone browser. Use the Skill Swap Android app, or Chrome on a computer, to share your screen."
+        :"Screen sharing is not supported in this browser. Try Chrome or Edge on the Skill Swap website.",true);
     return;
   }
   callState.shareBusy=true;
   var cs=callState;
+  var stream=null;
   try{
-    var stream=bridge
+    stream=bridge
       ?await startNativeScreenShare(cs,bridge)
       :await navigator.mediaDevices.getDisplayMedia({
-          video:{frameRate:{ideal:15,max:30}},audio:false});
+          video:{width:{ideal:1920},height:{ideal:1080},
+            frameRate:{ideal:15,max:30}},
+          audio:false,surfaceSwitching:"include"});
     if(!callState||callState.finished||callState!==cs){
       cleanupCanvasStream(stream);
       if(bridge){
@@ -6353,6 +6595,7 @@ async function startScreenShare(){
     await attachScreenStream(stream,cs);
     toast("🖥 You are sharing your screen.");
   }catch(e){
+    if(stream)cleanupCanvasStream(stream); /* never leave capture running */
     if(callState===cs){cs.sharing=false;cs.screenStream=null;cs.nativeSharing=false;}
     if(bridge&&ssNativeShare.active){
       ssNativeShare.stopping=true;ssNativeShare.active=false;
@@ -6360,7 +6603,7 @@ async function startScreenShare(){
     }
     ssNativeShare.active=false;
     if(!(e&&e.ssSilent))toast(e&&e.name==="NotAllowedError"
-      ?"Screen sharing was cancelled."
+      ?"Screen sharing was cancelled, or permission was denied."
       :(e&&e.ssMessage?e.ssMessage:"Could not start screen sharing on this device."),true);
     syncAndroidCallState();
   }finally{
@@ -6547,6 +6790,7 @@ document.addEventListener("click",function(e){
     case "call-speaker":toggleCallSpeaker();break;
     case "call-video-on":resumeCallVideo();break;
     case "call-minimise":minimiseCall();break;
+    case "call-pip":toggleCallPip();break;
     case "call-expand":
       if(callState&&callState.minimized)expandCall();
       else if(!(e.target.closest&&e.target.closest(".call-controls,button")))toggleCallControls();
