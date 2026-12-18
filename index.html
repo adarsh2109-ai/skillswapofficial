@@ -1114,6 +1114,38 @@ label.set-switch-row{cursor:pointer}
 .set-save{width:100%;min-height:3.25rem;font-size:1.02rem;border-radius:16px}
 @media(max-width:420px){.set-row{padding:.8rem .85rem}.set-row+.set-row::before{left:4.1rem}}
 
+/* --- App update prompt: non-blocking card above the dock --- */
+.upd-banner{
+  position:fixed;z-index:75;
+  left:.7rem;right:.7rem;
+  bottom:calc(5.9rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-width:30rem;margin:0 auto;
+  background:linear-gradient(135deg,rgba(37,99,235,.20),rgba(13,148,136,.14)),var(--surface);
+  border:1px solid var(--border-strong);border-radius:22px;
+  box-shadow:0 18px 42px rgba(2,8,23,.45),0 0 0 1px rgba(45,212,191,.10);
+  padding:1rem 1.05rem 1.05rem;
+  animation:updIn .34s cubic-bezier(.34,1.4,.64,1) both;
+}
+@media(min-width:1024px){.upd-banner{left:auto;right:1.4rem;margin:0;bottom:calc(1.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:24rem}}
+@keyframes updIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.upd-banner.hide{transition:opacity .22s ease,transform .22s ease;opacity:0;transform:translateY(14px);pointer-events:none}
+.upd-head{display:flex;align-items:flex-start;gap:.8rem}
+.upd-ic{width:44px;height:44px;flex:none;border-radius:14px;background:var(--grad);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(37,99,235,.4)}
+.upd-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.upd-title{font-weight:800;font-size:1.05rem;letter-spacing:-.01em;line-height:1.3}
+.upd-sub{color:var(--dim);font-size:.88rem;line-height:1.45;margin-top:.15rem;overflow-wrap:anywhere}
+.upd-notes{color:var(--dim);font-size:.85rem;line-height:1.45;margin-top:.45rem;overflow-wrap:anywhere}
+.upd-actions{display:flex;gap:.6rem;margin-top:.95rem}
+.upd-actions .btn{min-height:3rem;border-radius:999px;text-decoration:none}
+.upd-actions .upd-later{flex:0 0 auto;min-width:6.2rem}
+.upd-actions .upd-download{flex:1 1 auto}
+.set-row .upd-action{flex:none}
+.set-row .upd-action .btn{text-decoration:none;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.upd-banner{animation:none}.upd-banner.hide{transition:none}}
+:root[data-motion="reduced"] .upd-banner{animation:none}
+@media print{.upd-banner{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -5203,6 +5235,7 @@ function viewSettings(){
 
     +'<p class="set-group-title">About</p><div class="set-card">'
     +row("help","💬","Help & support","FAQs and contact support","teal")
+    +updateSettingsRowHtml()
     +'</div><div style="margin-top:.8rem">'+installSettingsCardHtml()+'</div>'
 
     +'<div class="set-card" style="margin-top:1.4rem">'
@@ -7438,6 +7471,9 @@ document.addEventListener("click",function(e){
   if(act==="drawer"){ui.drawer=!ui.drawer;render();return;}
   if(act==="close-modal"){closeModal();return;}
   if(act==="install-app"){promptInstallApp();return;}
+  if(act==="upd-later"){dismissAppUpdate();return;}
+  if(act==="upd-download"){noteAppUpdateDownload();return;} /* anchor still opens the APK */
+  if(act==="upd-check"){checkForAppUpdate({manual:true});return;}
   if(act==="ask-yes"){var fn=ui.askFn;closeModal();if(fn)fn();return;}
   if(act==="logout"){askBox("Log out?","You will be logged out of Skill Swap on this device.","🚪 Log out",function(){doLogout(false);});return;}
   if(act==="logout-all"){askBox("Log out from all devices?","Every signed-in session for your account will be ended, including this one.","Log out everywhere",function(){doLogout(true);});return;}
@@ -8631,6 +8667,277 @@ window.addEventListener("orientationchange",function(){try{syncBodyScroll();}cat
   },true);
 })();
 /* PTR-END */
+
+/* ---------- App update prompt ----------
+   On app open the website checks version.json on GitHub Pages
+   (cache-busted): {latestVersion, versionCode, apkUrl, notes,
+   forceUpdateForUnknown}. The installed version comes from the
+   native bridge window.SkillSwapAndroid.getAppVersion() /
+   getVersionCode() when the APK exposes it; versionCode wins when
+   both sides have one, otherwise the version names are compared
+   segment by segment (1.6 > 1.5, 1.10 > 1.9).
+   The banner shows only inside the Android app (bridge present, or
+   a SkillSwap user agent) — plain website visitors are never
+   nagged. Older APKs without the version bridge report no version,
+   so they are treated as "unknown" and get no banner unless
+   version.json sets forceUpdateForUnknown:true; Settings > About >
+   Check for updates still shows them the latest version + Download.
+   "Later" (or tapping Download) is remembered in localStorage with
+   the version + date: the banner stays away that day, returns the
+   next day, and returns immediately for an even newer version.
+   Any failure (offline, 404, bad JSON) is silent. */
+var UPDATE_VERSION_URL="https://adarsh2109-ai.github.io/skillswapofficial/version.json";
+var UPDATE_FALLBACK_APK_URL="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk";
+var UPDATE_DISMISS_KEY="skillswap_update_dismissed_v1";
+var updateState={status:"idle",info:null,lastCheckAt:0,checking:false,bannerFor:""};
+var updateBannerTimer=null;
+
+function updateBridge(){try{return window.SkillSwapAndroid||null;}catch(e){return null;}}
+function isInAndroidApp(){
+  if(updateBridge())return true;
+  try{return /skillswap/i.test(navigator.userAgent||"");}catch(e){return false;}
+}
+function cleanVersionName(v){
+  var s=String(v==null?"":v).trim().replace(/^v/i,"");
+  return /^\d+(\.\d+){0,3}$/.test(s)?s:"";
+}
+function cleanVersionCode(v){
+  var n=parseInt(v,10);
+  return (isFinite(n)&&n>0)?n:0;
+}
+function currentAppVersion(){
+  var b=updateBridge(),name="",code=0;
+  if(b){
+    try{if(typeof b.getAppVersion==="function")name=cleanVersionName(b.getAppVersion());}catch(e){}
+    try{if(typeof b.getVersionCode==="function")code=cleanVersionCode(b.getVersionCode());}catch(e){}
+    if(!name){try{name=cleanVersionName(b.appVersion);}catch(e2){}}
+    if(!code){try{code=cleanVersionCode(b.versionCode);}catch(e3){}}
+  }
+  return {name:name,code:code,known:!!(name||code),inApp:isInAndroidApp()};
+}
+function compareVersionNames(a,b){
+  var pa=String(a).split("."),pb=String(b).split("."),i,x,y;
+  for(i=0;i<Math.max(pa.length,pb.length);i++){
+    x=parseInt(pa[i]||"0",10)||0;y=parseInt(pb[i]||"0",10)||0;
+    if(x!==y)return x>y?1:-1;
+  }
+  return 0;
+}
+/* true = update available, false = same/older, null = cannot tell
+   (website, or an older APK that does not report its version). */
+function updateIsNewer(info,cur){
+  if(!info)return false;
+  if(info.versionCode&&cur.code)return info.versionCode>cur.code;
+  if(info.latestVersion&&cur.name)return compareVersionNames(info.latestVersion,cur.name)>0;
+  return null;
+}
+function latestVersionLabel(info){
+  return (info&&info.latestVersion)?("v"+info.latestVersion):"the new version";
+}
+function sanitizeUpdateInfo(data){
+  if(!data||typeof data!=="object")return null;
+  var latest=cleanVersionName(data.latestVersion||data.version);
+  var code=cleanVersionCode(data.versionCode);
+  if(!latest&&!code)return null;
+  var apk=String(data.apkUrl||"").trim();
+  try{
+    var u=new URL(apk);
+    if(u.protocol!=="https:"||!/\.apk$/i.test(u.pathname))apk=UPDATE_FALLBACK_APK_URL;
+  }catch(e){apk=UPDATE_FALLBACK_APK_URL;}
+  return {latestVersion:latest,versionCode:code,apkUrl:apk,
+    notes:String(data.notes||"").trim().slice(0,300),
+    forceUpdateForUnknown:data.forceUpdateForUnknown===true};
+}
+function updateVersionKey(info){
+  return info?(info.versionCode?("code:"+info.versionCode):("name:"+info.latestVersion)):"";
+}
+function updateTodayKey(){
+  var d=new Date();
+  function p(n){return (n<10?"0":"")+n;}
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function readUpdateDismissal(){
+  try{
+    var raw=localStorage.getItem(UPDATE_DISMISS_KEY);
+    if(!raw)return null;
+    var o=JSON.parse(raw);
+    return (o&&typeof o==="object")?o:null;
+  }catch(e){return null;}
+}
+function rememberUpdateDismissal(info){
+  if(!info)return;
+  try{localStorage.setItem(UPDATE_DISMISS_KEY,JSON.stringify({
+    version:info.latestVersion||"",versionCode:info.versionCode||0,
+    key:updateVersionKey(info),date:updateTodayKey()}));}catch(e){}
+}
+/* Dismissed today for this (or a newer) version: stay quiet until
+   tomorrow, or until an even newer version appears. */
+function updateDismissedToday(info){
+  var d=readUpdateDismissal();
+  if(!d||d.date!==updateTodayKey())return false;
+  if(d.key&&d.key===updateVersionKey(info))return true;
+  if(d.versionCode&&info.versionCode)return d.versionCode>=info.versionCode;
+  if(d.version&&info.latestVersion)return compareVersionNames(d.version,info.latestVersion)>=0;
+  return false;
+}
+function hideUpdateBanner(){
+  var el=document.getElementById("upd-banner");
+  updateState.bannerFor="";
+  if(!el)return;
+  el.classList.add("hide");
+  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},240);
+}
+function dismissAppUpdate(){
+  if(updateState.info)rememberUpdateDismissal(updateState.info);
+  hideUpdateBanner();
+}
+function noteAppUpdateDownload(){
+  /* Download tapped: do not nag again today for this version. The
+     anchor itself opens/downloads the APK. */
+  if(updateState.info)rememberUpdateDismissal(updateState.info);
+  hideUpdateBanner();
+}
+/* Never cover a call, modal, camera, splash or the typing box:
+   wait and retry a few times instead of interrupting. */
+function updateBannerBlocked(){
+  try{
+    if(document.querySelector("#overlay .modal-bg,.cam-overlay,.call-overlay,.call-banner,#offline-overlay"))return true;
+    var sp=document.getElementById("splash");
+    if(sp&&!sp.classList.contains("hide"))return true;
+    if(document.body.classList.contains("chat-open")||document.body.classList.contains("ai-open"))return true;
+    var a=document.activeElement;
+    if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"))return true;
+  }catch(e){}
+  return false;
+}
+function showUpdateBanner(info,cur,attempt){
+  attempt=attempt||0;
+  if(!info||updateDismissedToday(info))return;
+  if(document.getElementById("upd-banner"))return;
+  if(updateBannerBlocked()){
+    if(attempt<12){
+      clearTimeout(updateBannerTimer);
+      updateBannerTimer=setTimeout(function(){showUpdateBanner(info,cur,attempt+1);},2500);
+    }
+    return;
+  }
+  var sub="Skill Swap "+latestVersionLabel(info)+" is ready to download.";
+  if(cur&&cur.name)sub+=" You are on v"+cur.name+".";
+  var el=document.createElement("div");
+  el.id="upd-banner";el.className="upd-banner";
+  el.setAttribute("role","region");el.setAttribute("aria-label","App update available");
+  el.innerHTML='<div class="upd-head"><span class="upd-ic" aria-hidden="true">'
+    +'<svg viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg></span>'
+    +'<div style="flex:1;min-width:0"><p class="upd-title">New version available</p>'
+    +'<p class="upd-sub">'+esc(sub)+'</p>'
+    +(info.notes?'<p class="upd-notes">'+esc(info.notes)+'</p>':"")
+    +'</div></div>'
+    +'<div class="upd-actions"><button type="button" class="btn btn-o upd-later" data-act="upd-later">Later</button>'
+    +'<a class="btn btn-p upd-download" data-act="upd-download" href="'+esc(info.apkUrl)+'" download>Download update</a></div>';
+  document.body.appendChild(el);
+  updateState.bannerFor=updateVersionKey(info);
+}
+function updateSettingsRowHtml(){
+  var cur=currentAppVersion();
+  var info=updateState.info;
+  var newer=info?updateIsNewer(info,cur):null;
+  var currentLabel=cur.name?("v"+cur.name):(cur.inApp?"Older app":"Website");
+  var sub,action;
+  var checkBtn='<button type="button" class="btn btn-o btn-sm" data-act="upd-check">Check</button>';
+  var downloadBtn=info?('<a class="btn btn-p btn-sm" data-act="upd-download" href="'+esc(info.apkUrl)+'" download>Download</a>'):"";
+  if(updateState.checking){
+    sub="Current: "+currentLabel+" · Checking for updates…";
+    action='<button type="button" class="btn btn-o btn-sm" disabled>Checking…</button>';
+  }else if(info&&newer===true){
+    sub="Current: "+currentLabel+" · Latest: "+latestVersionLabel(info)+" — update available";
+    action=downloadBtn;
+  }else if(info&&newer===false){
+    sub="Current: "+currentLabel+" · Latest: "+latestVersionLabel(info)+" · You're up to date";
+    action=checkBtn;
+  }else if(info){
+    /* Website, or older app that cannot report its version. */
+    sub="Current: "+currentLabel+" · Latest app: "+latestVersionLabel(info);
+    action=downloadBtn;
+  }else if(updateState.status==="error"){
+    sub="Current: "+currentLabel+" · Couldn't check just now";
+    action=checkBtn;
+  }else{
+    sub="Current: "+currentLabel+" · Tap Check to see the latest app version";
+    action=checkBtn;
+    /* First time Settings opens, check quietly in the background. */
+    setTimeout(function(){if(updateState.status==="idle")checkForAppUpdate({});},0);
+  }
+  return '<div class="set-row" id="upd-settings-row"><span class="set-ic sky" aria-hidden="true">⬆️</span>'
+    +'<span class="sr-main"><span class="sr-title">Check for updates</span>'
+    +'<span class="sr-sub" style="display:block">'+esc(sub)+'</span></span>'
+    +'<span class="upd-action">'+action+'</span></div>';
+}
+function refreshUpdateSettingsRow(){
+  var el=document.getElementById("upd-settings-row");
+  if(el)el.outerHTML=updateSettingsRowHtml();
+}
+function checkForAppUpdate(opts){
+  opts=opts||{};
+  if(updateState.checking)return Promise.resolve(updateState.info);
+  if(typeof fetch!=="function"){
+    updateState.status="error";updateState.lastCheckAt=Date.now();
+    refreshUpdateSettingsRow();
+    if(opts.manual)toast("Couldn't check for updates. Check your connection and try again.",true);
+    return Promise.resolve(null);
+  }
+  updateState.checking=true;updateState.status="checking";updateState.lastCheckAt=Date.now();
+  refreshUpdateSettingsRow();
+  var request=fetch(UPDATE_VERSION_URL+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(res){
+      if(!res||!res.ok)throw new Error("version check failed");
+      return res.json();
+    })
+    .then(function(data){
+      var info=sanitizeUpdateInfo(data);
+      if(!info)throw new Error("bad version data");
+      return info;
+    });
+  var timedOut=new Promise(function(resolve,reject){
+    setTimeout(function(){reject(new Error("version check timeout"));},10000);
+  });
+  return Promise.race([request,timedOut]).then(function(info){
+    updateState.info=info;updateState.status="done";updateState.lastCheckAt=Date.now();
+    var cur=currentAppVersion();
+    var newer=updateIsNewer(info,cur);
+    if(opts.manual){
+      if(newer===true)toast("⬆️ New version "+latestVersionLabel(info)+" is available — tap Download to update.");
+      else if(newer===false)toast("✅ You're on the latest version ("+(cur.name?"v"+cur.name:latestVersionLabel(info))+").");
+      else toast("Latest app version is "+latestVersionLabel(info)+" — tap Download to get it.");
+    }else if(cur.inApp&&(newer===true||(newer===null&&info.forceUpdateForUnknown))){
+      showUpdateBanner(info,cur,0);
+    }
+    return info;
+  }).catch(function(){
+    /* Silent on open; only a manual check reports the failure. */
+    updateState.status="error";updateState.lastCheckAt=Date.now();
+    if(opts.manual)toast("Couldn't check for updates. Check your connection and try again.",true);
+    return null;
+  }).then(function(info){
+    updateState.checking=false;
+    refreshUpdateSettingsRow();
+    return info;
+  });
+}
+/* On app open: check once, shortly after first paint. Only the
+   Android app can get the banner; the website checks lazily from
+   Settings instead, so website visitors are never nagged. */
+setTimeout(function(){
+  if(isInAndroidApp()&&!updateState.lastCheckAt)checkForAppUpdate({});
+},1400);
+/* App resumed after half a day in the background counts as a fresh
+   open; the once-a-day dismissal rule still applies. */
+document.addEventListener("visibilitychange",function(){
+  try{
+    if(document.hidden||!isInAndroidApp())return;
+    if(Date.now()-updateState.lastCheckAt>12*60*60*1000)checkForAppUpdate({});
+  }catch(e){}
+});
+
 initApp();
 </script>
 </body>
