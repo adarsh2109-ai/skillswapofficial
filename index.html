@@ -1080,6 +1080,17 @@ function refreshCallWatcherRegistration(){
     if(res&&res.data&&res.data.session)registerCallWatcher(res.data.session);
   }).catch(function(){});
 }
+/* Returning to the app (focus / tab visible again): re-register so the
+   native watcher restarts if the phone killed it while we were away.
+   Throttled so rapid focus flips do not spam the bridge. */
+var lastCallWatcherReturnAt=0;
+function reregisterCallWatcherOnReturn(){
+  if(!authUser||!nativeBridge())return;
+  var t=Date.now();
+  if(t-lastCallWatcherReturnAt<10000)return;
+  lastCallWatcherReturnAt=t;
+  refreshCallWatcherRegistration();
+}
 function unregisterCallWatcher(){
   if(callWatcherTimer){clearInterval(callWatcherTimer);callWatcherTimer=null;}
   notifPermAskedFor="";
@@ -2046,11 +2057,12 @@ function snapshotChangedMeaningfully(next,prev){
   return false;
 }
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden)presenceGoOffline();else presenceGoOnline();
+  if(document.hidden)presenceGoOffline();
+  else{presenceGoOnline();reregisterCallWatcherOnReturn();refreshCallNotifCard();}
 });
 window.addEventListener("pagehide",function(){presenceGoOffline();});
 window.addEventListener("beforeunload",function(){presenceGoOffline();});
-window.addEventListener("pageshow",function(){presenceGoOnline();});
+window.addEventListener("pageshow",function(){presenceGoOnline();reregisterCallWatcherOnReturn();});
 document.addEventListener("freeze",function(){presenceGoOffline();});
 document.addEventListener("resume",function(){presenceGoOnline();});
 window.addEventListener("online",function(){presenceGoOnline();});
@@ -2196,6 +2208,8 @@ async function initApp(){
   });
   window.addEventListener("focus",function(){
     presenceGoOnline();
+    reregisterCallWatcherOnReturn();
+    refreshCallNotifCard();
     if(authUser&&now()-lastRemoteRefreshAt>15000)refreshRemoteData("focus");
   });
   window.addEventListener("online",function(){
@@ -4703,7 +4717,7 @@ function viewSettings(){
     +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Send to admin</button></form></div>';
   }
   return '<div class="view stack"><div class="spread"><h2 class="black" style="font-size:1.6rem">⚙️ Settings</h2>'
-  +'<button class="btn btn-red btn-sm" data-act="logout">🚪 Log out</button></div>'+installSettingsCardHtml()
+  +'<button class="btn btn-red btn-sm" data-act="logout">🚪 Log out</button></div>'+installSettingsCardHtml()+callNotificationsCardHtml()
   +'<div class="tabs" role="tablist" aria-label="Settings sections">'
   +tabs.map(function(t){return '<button class="tab'+(ui.settingsTab===t[0]?" active":"")+'" data-act="settings-tab" data-tab="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>'
   +((ui.settingsTab==="security"||ui.settingsTab==="help")
@@ -6811,6 +6825,33 @@ document.addEventListener("click",function(e){
   if(act==="drawer"){ui.drawer=!ui.drawer;render();return;}
   if(act==="close-modal"){closeModal();return;}
   if(act==="install-app"){promptInstallApp();return;}
+  if(act==="call-notif-test"){
+    var tb=nativeBridge();
+    if(tb&&typeof tb.testCallNotification==="function"){
+      try{tb.testCallNotification();}catch(e){}
+      toast("Test ring in 5 seconds — press Home now to see it outside the app.");
+    }else toast("Update the app to v1.3 to test call notifications.",true);
+    return;}
+  if(act==="call-notif-allow"){
+    var ab=nativeBridge();if(!ab)return;
+    var ast=callWatcherStatus();
+    /* If notifications are already off, Android may not show the
+       permission dialog again — send the user to system settings. */
+    if(ast&&ast.notificationsAllowed===false&&typeof ab.openNotificationSettings==="function"){
+      try{ab.openNotificationSettings();}catch(e){}
+    }else if(typeof ab.requestNotificationPermission==="function"){
+      try{ab.requestNotificationPermission();}catch(e){}
+    }else if(typeof ab.openNotificationSettings==="function"){
+      try{ab.openNotificationSettings();}catch(e){}
+    }
+    return;}
+  if(act==="call-notif-battery"){
+    var bb=nativeBridge();
+    if(bb&&typeof bb.requestBatteryExemption==="function"){
+      try{bb.requestBatteryExemption();}catch(e){}
+      toast("Allow Skill Swap to run in the background so calls keep ringing.");
+    }else toast("Update the app to v1.3 for this setting.",true);
+    return;}
   if(act==="ask-yes"){var fn=ui.askFn;closeModal();if(fn)fn();return;}
   if(act==="logout"){askBox("Log out?","You will be logged out of Skill Swap on this device.","🚪 Log out",function(){doLogout(false);});return;}
   if(act==="logout-all"){askBox("Log out from all devices?","Every signed-in session for your account will be ended, including this one.","Log out everywhere",function(){doLogout(true);});return;}
@@ -7534,6 +7575,62 @@ function installSettingsCardHtml(){
     +'<h3 class="black">Turn Skill Swap into an app</h3>'
     +'<p class="dim small">A Skill Swap icon will appear on your home screen and the app will open full-screen — login, chat and video calls all work the same. Send the link to friends and they can install it in one tap too.</p></div>'
     +installBtnHtml()+'</div></div>';
+}
+/* ---------- Call notifications card (Settings) ----------
+   In the Android app this shows the native call-watcher status and the
+   fixes for the two things that stop outside-app ringing: notification
+   permission and battery restriction. Older APKs lack some bridge
+   methods, so every call is guarded and buttons only appear when the
+   app supports them. On the website there is no bridge: the card says
+   so honestly and offers the APK download instead of dead buttons. */
+function callWatcherStatus(){
+  var b=nativeBridge();
+  if(!b||typeof b.getCallWatcherStatus!=="function")return null;
+  try{
+    var raw=b.getCallWatcherStatus();
+    if(!raw)return null;
+    var st=(typeof raw==="string")?JSON.parse(raw):raw;
+    return (st&&typeof st==="object")?st:null;
+  }catch(e){return null;}
+}
+function callNotificationsCardInnerHtml(){
+  var b=nativeBridge();
+  var head='<div class="row" style="align-items:center"><span style="font-size:1.4rem" aria-hidden="true">📞</span><div style="flex:1;min-width:200px">'
+    +'<h3 class="black" style="font-size:1rem">Call notifications</h3>';
+  if(!b){
+    return head+'<p class="dim small">Call ringing outside the app works in the Android app — incoming calls ring like WhatsApp even when Skill Swap is closed. In Chrome, calls ring here while Skill Swap is open.</p></div>'
+      +'<a class="btn btn-o btn-sm" href="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk" download>📱 Download Android App</a></div>';
+  }
+  var st=callWatcherStatus();
+  var lines;
+  if(!st){
+    lines='<p class="dim small">Update the app to v1.3 to see call notification status.</p>';
+  }else{
+    lines='<p class="small">Call ringing outside app: <b>'+((st.enabled&&st.running)?"On":"Off")+'</b></p>'
+      +'<p class="small">Notifications: <b>'+(st.notificationsAllowed?"Allowed":"Not allowed")+'</b></p>'
+      +'<p class="small">Background battery: <b>'+(st.batteryExempt?"Unrestricted":"Restricted (may stop call ringing)")+'</b></p>'
+      +(st.lastError?'<p class="dim small">Last error: '+esc(String(st.lastError))+'</p>':"");
+  }
+  var btns="";
+  if(typeof b.testCallNotification==="function")
+    btns+='<button type="button" class="btn btn-p btn-sm" data-act="call-notif-test">Test call notification</button>';
+  if((typeof b.requestNotificationPermission==="function"||typeof b.openNotificationSettings==="function")
+      &&!(st&&st.notificationsAllowed))
+    btns+='<button type="button" class="btn btn-o btn-sm" data-act="call-notif-allow">Allow notifications</button>';
+  if(typeof b.requestBatteryExemption==="function"&&!(st&&st.batteryExempt))
+    btns+='<button type="button" class="btn btn-o btn-sm" data-act="call-notif-battery">Allow background running</button>';
+  return head+'<p class="dim small">Incoming calls ring outside the app, like WhatsApp, when these are on.</p></div></div>'
+    +'<div class="stack" style="gap:.3rem;margin-top:.7rem">'+lines+'</div>'
+    +(btns?'<div class="row" style="margin-top:.8rem">'+btns+'</div>':"");
+}
+function callNotificationsCardHtml(){
+  return '<div class="card" id="call-notif-card">'+callNotificationsCardInnerHtml()+'</div>';
+}
+/* After returning from system settings, refresh just this card so the
+   status lines are current without wiping unsaved Settings edits. */
+function refreshCallNotifCard(){
+  var card=document.getElementById("call-notif-card");
+  if(card)card.innerHTML=callNotificationsCardInnerHtml();
 }
 function showInstallHelp(){
   openModal('<h3 class="black" style="font-size:1.3rem">📱 Install the Skill Swap app</h3>'
