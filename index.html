@@ -1177,11 +1177,9 @@ var callState = null; /* active/ringing WebRTC call (see call engine) */
 /* ---------- Android app bridge (APK v1.1+) ----------
    The native app injects window.SkillSwapAndroid with setCallActive,
    requestPip, startScreenShare and stopScreenShare, and calls back into
-   the __ss* globals defined here. APK v1.2+ adds the incoming-call
-   watcher (registerCallWatcher / unregisterCallWatcher /
-   setIncomingRinging / requestNotificationPermission) so a call rings
-   as a system notification outside the app, like WhatsApp. On the
-   website/Chrome none of this exists and the browser paths
+   the __ss* globals defined here. Incoming calls ring only inside
+   the app, on the Approve/Reject banner. On the website/Chrome none
+   of this exists and the browser paths
    (getDisplayMedia, video PiP) are used; every bridge call below is a
    no-op there. */
 var hasAndroidBridge = !!(window.SkillSwapAndroid && window.SkillSwapAndroid.startScreenShare);
@@ -1203,130 +1201,17 @@ function syncAndroidCallState(){
   try{b.setCallActive(active,video);}catch(e){}
 }
 syncAndroidCallState(); /* on load: tell the app no call is running */
-/* ---------- Android incoming-call notifications (APK v1.2+) ----------
-   While logged in, the native watcher polls the calls records with the
-   session tokens we hand it, so an incoming call shows as a system
-   notification even when the app is closed. We re-register on login,
-   on every token refresh and every 20 minutes so the watcher never
-   holds a stale token, and unregister on logout. setIncomingRinging
-   tells native the in-app banner is up (so it does not double-notify);
-   it is cleared whenever ringing ends for any reason. */
-var callWatcherTimer=null;
-var notifPermAskedFor="";
-var pendingNativeAnswer=null; /* {callId,queuedAt}: Answer tapped on the system notification */
-function nativeBridge(){
-  try{return window.SkillSwapAndroid||null;}catch(e){return null;}
-}
-function registerCallWatcher(session){
-  var b=nativeBridge();
-  if(!b||!b.registerCallWatcher)return;
-  if(!session||!session.user||!session.access_token)return;
-  var profile=db?userById(session.user.id):null;
-  var meta=session.user.user_metadata||{};
-  var displayName=(profile&&profile.fullName)||meta.full_name||meta.name||"";
-  try{
-    b.registerCallWatcher(session.user.id,displayName,SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY,session.access_token,session.refresh_token||"");
-  }catch(e){}
-  if(!callWatcherTimer){
-    callWatcherTimer=setInterval(function(){
-      if(authUser)refreshCallWatcherRegistration();
-    },20*60*1000);
-  }
-  /* System notification permission: ask once per login, app only. */
-  if(b.requestNotificationPermission&&notifPermAskedFor!==session.user.id){
-    notifPermAskedFor=session.user.id;
-    try{b.requestNotificationPermission();}catch(e){}
-  }
-}
-function refreshCallWatcherRegistration(){
-  if(!sb||!nativeBridge())return;
-  sb.auth.getSession().then(function(res){
-    if(res&&res.data&&res.data.session)registerCallWatcher(res.data.session);
-  }).catch(function(){});
-}
-/* Returning to the app (focus / tab visible again): re-register so the
-   native watcher restarts if the phone killed it while we were away.
-   Throttled so rapid focus flips do not spam the bridge. */
-var lastCallWatcherReturnAt=0;
-function reregisterCallWatcherOnReturn(){
-  if(!authUser||!nativeBridge())return;
-  var t=Date.now();
-  if(t-lastCallWatcherReturnAt<10000)return;
-  lastCallWatcherReturnAt=t;
-  refreshCallWatcherRegistration();
-}
-function unregisterCallWatcher(){
-  if(callWatcherTimer){clearInterval(callWatcherTimer);callWatcherTimer=null;}
-  notifPermAskedFor="";
-  pendingNativeAnswer=null;
-  setIncomingRingingNative("");
-  var b=nativeBridge();
-  if(b&&b.unregisterCallWatcher){try{b.unregisterCallWatcher();}catch(e){}}
-}
-function setIncomingRingingNative(callId){
-  var b=nativeBridge();
-  if(b&&b.setIncomingRinging){try{b.setIncomingRinging(callId||"");}catch(e){}}
-}
-/* Answer tapped on the Android system notification. The app may have
-   been closed, so the session/profile/call record might not be loaded
-   yet: queue the answer and retry after auth load and after every
-   remote refresh / checkIncomingCallsFromDb. The queue is dropped
-   after 60s or once the call is no longer ringing. */
-window.__ssNativeAnswerCall=function(callId){
-  try{
-    if(!callId)return;
-    pendingNativeAnswer={callId:String(callId),queuedAt:now()};
-    tryNativeAnswer();
-  }catch(e){}
-};
-function tryNativeAnswer(){
-  if(!pendingNativeAnswer)return;
-  if(now()-pendingNativeAnswer.queuedAt>60000){pendingNativeAnswer=null;return;}
-  var callId=pendingNativeAnswer.callId;
-  if(callState&&callState.callId===callId&&callState.role==="callee"
-      &&(callState.phase==="connecting"||callState.phase==="active")){
-    pendingNativeAnswer=null;return; /* accept already started */
-  }
-  if(callState&&callState.callId===callId&&callState.role==="callee"
-      &&callState.phase==="ringing-in"){
-    acceptCall(callId);
-    /* acceptCall flips phase to "connecting" synchronously, before its
-       first await. Only drop the queued answer once accept actually
-       started; if it returned early, stay queued and retry within 60s. */
-    if(callState&&callState.callId===callId
-        &&(callState.phase==="connecting"||callState.phase==="active"))
-      pendingNativeAnswer=null;
-    return;
-  }
-  if(callState)return; /* busy with another call; stays queued until it expires */
-  if(!authUser||!db||!db.calls)return; /* not loaded yet; retried after auth/refresh */
-  var m=me();if(!m)return;
-  var rec=db.calls.find(function(c){return c.id===callId;});
-  if(!rec)return; /* call record not synced yet; retried after refresh */
-  if(rec.toId!==m.id||!isFreshRinging(rec)){pendingNativeAnswer=null;return;}
-  /* Cold open from the system notification: the record is here and still
-     ringing, but showIncomingCall() may not have run yet, so there is no
-     callState for acceptCall() to join. Create the incoming-call state
-     first, then accept. showIncomingCall() itself retries
-     tryNativeAnswer(), which may already accept and clear the queue. */
-  showIncomingCall(rec);
-  if(!pendingNativeAnswer)return; /* inner retry accepted it */
-  if(callState&&callState.callId===callId
-      &&(callState.phase==="connecting"||callState.phase==="active")){
-    pendingNativeAnswer=null;return;
-  }
-  if(callState&&callState.callId===callId&&callState.role==="callee"
-      &&callState.phase==="ringing-in"){
-    acceptCall(callId);
-    if(callState&&callState.callId===callId
-        &&(callState.phase==="connecting"||callState.phase==="active"))
-      pendingNativeAnswer=null;
-  }
-  /* Otherwise the answer stays queued and is retried after the next
-     auth/refresh/incoming-check, until the 60s window above expires. */
-}
-
+/* ---------- Legacy Android call watcher: switched off ----------
+   Incoming calls ring only inside the app (Approve/Reject banner) —
+   never in the notification centre. Older installed apps may still
+   run the background watcher service with its persistent "Ready for
+   calls" notification, so on load we ask the native bridge once to
+   stop it. Guarded try/catch; a no-op on the website. */
+try{
+  var legacyCallBridge=window.SkillSwapAndroid;
+  if(legacyCallBridge&&typeof legacyCallBridge.unregisterCallWatcher==="function")
+    legacyCallBridge.unregisterCallWatcher();
+}catch(e){}
 /* PiP window buttons (mute / end call) in the native app. */
 window.__ssNativeMute=function(){try{toggleCallMute();}catch(e){}};
 window.__ssNativeEndCall=function(){try{endCurrentCall();}catch(e){}};
@@ -2305,12 +2190,12 @@ function snapshotChangedMeaningfully(next,prev){
 }
 document.addEventListener("visibilitychange",function(){
   if(document.hidden)presenceGoOffline();
-  else{presenceGoOnline();reregisterCallWatcherOnReturn();refreshCallNotifCard();
+  else{presenceGoOnline();
     if(authUser&&now()-lastRemoteRefreshAt>15000)refreshRemoteData("visible");}
 });
 window.addEventListener("pagehide",function(){presenceGoOffline();});
 window.addEventListener("beforeunload",function(){presenceGoOffline();});
-window.addEventListener("pageshow",function(){presenceGoOnline();reregisterCallWatcherOnReturn();});
+window.addEventListener("pageshow",function(){presenceGoOnline();});
 document.addEventListener("freeze",function(){presenceGoOffline();});
 document.addEventListener("resume",function(){presenceGoOnline();});
 window.addEventListener("online",function(){presenceGoOnline();});
@@ -2395,9 +2280,8 @@ function friendlyAuthError(err){
 async function handleAuthSession(session){
   if(!session||!session.user)return;
   if(session.access_token)presenceAccessToken=session.access_token;
-  registerCallWatcher(session);
   var uidValue=session.user.id;
-  if(authLoadedFor===uidValue&&myProfile()){authUser=session.user;tryNativeAnswer();return;}
+  if(authLoadedFor===uidValue&&myProfile()){authUser=session.user;return;}
   if(authLoadingPromise&&authUser&&authUser.id===uidValue)return authLoadingPromise;
   authUser=session.user;
   if(!recoveryMode){ui.view="loading";render();}
@@ -2407,8 +2291,6 @@ async function handleAuthSession(session){
       authLoadedFor=uidValue;
       startRealtimeAndPolling();
       startPresence();
-      refreshCallWatcherRegistration(); /* re-register with loaded profile name + fresh tokens */
-      tryNativeAnswer(); /* app may have opened straight from a call notification */
       if(recoveryMode){ui.view="reset-password";render();return;}
       if(ui.profileSetup){ui.view="profile-setup";render();return;}
       var profile=myProfile();
@@ -2444,9 +2326,7 @@ async function initApp(){
       handleAuthSession(session);
     }else if(event==="TOKEN_REFRESHED"&&session){
       if(session.access_token)presenceAccessToken=session.access_token;
-      registerCallWatcher(session);
     }else if(event==="SIGNED_OUT"){
-      unregisterCallWatcher();
       stopPresence();presenceAccessToken="";
       authUser=null;authLoadedFor="";db=emptyDb();remoteSnapshot={};ui.profileSetup=null;stopRealtimeAndPolling();
       setSyncStatus("idle","");
@@ -2456,8 +2336,6 @@ async function initApp(){
   });
   window.addEventListener("focus",function(){
     presenceGoOnline();
-    reregisterCallWatcherOnReturn();
-    refreshCallNotifCard();
     if(authUser&&now()-lastRemoteRefreshAt>15000)refreshRemoteData("focus");
   });
   window.addEventListener("online",function(){
@@ -5274,11 +5152,10 @@ function viewSchools(){
 
 /* ---------- settings: professional grouped screen ----------
    Grouped menu (Account / Notifications / Appearance / Privacy /
-   Calls / About) with icon rows, subtitles and chevrons; tapping a
-   row opens that section as a clean sub-panel with a back button.
-   Every existing setting, form field name and action is preserved,
-   including the Call notifications card (Test call notification)
-   and the Android App download card. */
+   About) with icon rows, subtitles and chevrons; tapping a row opens
+   that section as a clean sub-panel with a back button. Every
+   existing setting, form field name and action is preserved,
+   including the Android App download card. */
 function viewSettings(){
   var m=me();var p=m.prefs;
   function row(tab,icon,title,sub,tone){
@@ -5323,8 +5200,6 @@ function viewSettings(){
     +'<p class="set-group-title">Privacy</p><div class="set-card">'
     +row("privacy","🔒","Profile & privacy","Who can see your profile, school and online status")
     +'</div>'
-
-    +'<p class="set-group-title">Calls</p>'+callNotificationsCardHtml()
 
     +'<p class="set-group-title">About</p><div class="set-card">'
     +row("help","💬","Help & support","FAQs and contact support","teal")
@@ -5387,7 +5262,6 @@ function viewSettings(){
     +sw("emailNotifs","📧","Email notifications","Preference only — notification emails are not sent yet",p.emailNotifs,"teal")
     +'</div>'
     +field("Session reminder",selectInput("sessionReminder",["15 minutes before","1 hour before","1 day before","No reminder"],p.sessionReminder))
-    +'<p class="set-group-title" style="margin-top:.4rem">Calls</p>'+callNotificationsCardHtml()
     +'</div>';
   }else if(ui.settingsTab==="learning"){
     body='<div class="stack" style="gap:1rem">'
@@ -5510,7 +5384,6 @@ function viewAdmin(){
 function validPassword(pw){return pw.length>=8&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
 async function doLogout(allDevices){
   if(callState)finishCall({});
-  unregisterCallWatcher();
   presenceLoggingOut=true;stopPresence();
   var profile=myProfile();
   try{
@@ -6344,9 +6217,7 @@ function showIncomingCall(rec){
         finishCall({toastMsg:"📞 Missed "+callKindLabel(rec.kind)+" from "+(peer?peer.fullName:"a student")+"."});
     },remainMs)};
   showCallUI();startRingtone(true);
-  setIncomingRingingNative(rec.id);
   renderPreservingInput();
-  tryNativeAnswer(); /* Answer may already have been tapped on the system notification */
 }
 function checkIncomingCallsFromDb(){
   var m=me();if(!m||!db.calls)return;
@@ -6355,11 +6226,10 @@ function checkIncomingCallsFromDb(){
       &&(!callState||callState.callId!==c.id);})
     .forEach(function(c){c.status="missed";c.endedAt=now();
       notify(c.toId,"📞 Missed "+callKindLabel(c.kind)+" from "+m.fullName+".",{kind:"call",refId:c.id});save();});
-  if(callState){syncCallStateFromDb();tryNativeAnswer();return;}
+  if(callState){syncCallStateFromDb();return;}
   var ringing=db.calls.filter(function(c){return c.toId===m.id&&isFreshRinging(c)&&!isBlocked(m.id,c.fromId);})
     .sort(function(a,b){return b.createdAt-a.createdAt;})[0];
   if(ringing)showIncomingCall(ringing);
-  tryNativeAnswer();
 }
 function syncCallStateFromDb(){
   if(!callState||callState.finished)return;
@@ -6637,7 +6507,7 @@ async function acceptCall(callId){
   if(callState.phase==="connecting"||callState.phase==="active")return;
   stopRingtone();
   if(callState.ringTimeout){clearTimeout(callState.ringTimeout);callState.ringTimeout=null;}
-  callState.phase="connecting";showCallUI();syncAndroidCallState();setIncomingRingingNative("");
+  callState.phase="connecting";showCallUI();syncAndroidCallState();
   setCallStatus(callState.kind==="video"?"Joining… allow camera & mic":"Joining… allow microphone");
   try{
     callState.localStream=await getCallMedia(callState.kind);
@@ -6684,7 +6554,6 @@ function rejectCall(callId){
     rec.status="rejected";rec.endedAt=now();
     notify(rec.fromId,"📞 "+m.fullName+" declined your "+callKindLabel(rec.kind)+".",{kind:"call",refId:callId});
     sendPersonalSignal(rec.fromId,{type:"rejected",callId:callId});
-    setIncomingRingingNative("");
     save();render();toast("Call declined.");
   }else{toast("This call is no longer ringing.",true);render();}
 }
@@ -6748,7 +6617,6 @@ function finishCall(opts){
   if(cs.channel&&sb){try{sb.removeChannel(cs.channel);}catch(e){}}
   callState=null;
   syncAndroidCallState();
-  setIncomingRingingNative("");
   try{exitWebPip();}catch(e){}
   try{clearCallMediaSession();}catch(e){}
   removeCallUI();
@@ -7570,33 +7438,6 @@ document.addEventListener("click",function(e){
   if(act==="drawer"){ui.drawer=!ui.drawer;render();return;}
   if(act==="close-modal"){closeModal();return;}
   if(act==="install-app"){promptInstallApp();return;}
-  if(act==="call-notif-test"){
-    var tb=nativeBridge();
-    if(tb&&typeof tb.testCallNotification==="function"){
-      try{tb.testCallNotification();}catch(e){}
-      toast("Test ring in 5 seconds — press Home now to see it outside the app.");
-    }else toast("Update the app to v1.3 to test call notifications.",true);
-    return;}
-  if(act==="call-notif-allow"){
-    var ab=nativeBridge();if(!ab)return;
-    var ast=callWatcherStatus();
-    /* If notifications are already off, Android may not show the
-       permission dialog again — send the user to system settings. */
-    if(ast&&ast.notificationsAllowed===false&&typeof ab.openNotificationSettings==="function"){
-      try{ab.openNotificationSettings();}catch(e){}
-    }else if(typeof ab.requestNotificationPermission==="function"){
-      try{ab.requestNotificationPermission();}catch(e){}
-    }else if(typeof ab.openNotificationSettings==="function"){
-      try{ab.openNotificationSettings();}catch(e){}
-    }
-    return;}
-  if(act==="call-notif-battery"){
-    var bb=nativeBridge();
-    if(bb&&typeof bb.requestBatteryExemption==="function"){
-      try{bb.requestBatteryExemption();}catch(e){}
-      toast("Allow Skill Swap to run in the background so calls keep ringing.");
-    }else toast("Update the app to v1.3 for this setting.",true);
-    return;}
   if(act==="ask-yes"){var fn=ui.askFn;closeModal();if(fn)fn();return;}
   if(act==="logout"){askBox("Log out?","You will be logged out of Skill Swap on this device.","🚪 Log out",function(){doLogout(false);});return;}
   if(act==="logout-all"){askBox("Log out from all devices?","Every signed-in session for your account will be ended, including this one.","Log out everywhere",function(){doLogout(true);});return;}
@@ -8494,62 +8335,6 @@ function installSettingsCardHtml(){
     +'<h3 class="black">Turn Skill Swap into an app</h3>'
     +'<p class="dim small">A Skill Swap icon will appear on your home screen and the app will open full-screen — login, chat and video calls all work the same. Send the link to friends and they can install it in one tap too.</p></div>'
     +installBtnHtml()+'</div></div>';
-}
-/* ---------- Call notifications card (Settings) ----------
-   In the Android app this shows the native call-watcher status and the
-   fixes for the two things that stop outside-app ringing: notification
-   permission and battery restriction. Older APKs lack some bridge
-   methods, so every call is guarded and buttons only appear when the
-   app supports them. On the website there is no bridge: the card says
-   so honestly and offers the APK download instead of dead buttons. */
-function callWatcherStatus(){
-  var b=nativeBridge();
-  if(!b||typeof b.getCallWatcherStatus!=="function")return null;
-  try{
-    var raw=b.getCallWatcherStatus();
-    if(!raw)return null;
-    var st=(typeof raw==="string")?JSON.parse(raw):raw;
-    return (st&&typeof st==="object")?st:null;
-  }catch(e){return null;}
-}
-function callNotificationsCardInnerHtml(){
-  var b=nativeBridge();
-  var head='<div class="row" style="align-items:center"><span style="font-size:1.4rem" aria-hidden="true">📞</span><div style="flex:1;min-width:200px">'
-    +'<h3 class="black" style="font-size:1rem">Call notifications</h3>';
-  if(!b){
-    return head+'<p class="dim small">Call ringing outside the app works in the Android app — incoming calls ring like WhatsApp even when Skill Swap is closed. In Chrome, calls ring here while Skill Swap is open.</p></div>'
-      +'<a class="btn btn-o btn-sm" href="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk" download>📱 Download Android App</a></div>';
-  }
-  var st=callWatcherStatus();
-  var lines;
-  if(!st){
-    lines='<p class="dim small">Update the app to v1.3 to see call notification status.</p>';
-  }else{
-    lines='<p class="small">Call ringing outside app: <b>'+((st.enabled&&st.running)?"On":"Off")+'</b></p>'
-      +'<p class="small">Notifications: <b>'+(st.notificationsAllowed?"Allowed":"Not allowed")+'</b></p>'
-      +'<p class="small">Background battery: <b>'+(st.batteryExempt?"Unrestricted":"Restricted (may stop call ringing)")+'</b></p>'
-      +(st.lastError?'<p class="dim small">Last error: '+esc(String(st.lastError))+'</p>':"");
-  }
-  var btns="";
-  if(typeof b.testCallNotification==="function")
-    btns+='<button type="button" class="btn btn-p btn-sm" data-act="call-notif-test">Test call notification</button>';
-  if((typeof b.requestNotificationPermission==="function"||typeof b.openNotificationSettings==="function")
-      &&!(st&&st.notificationsAllowed))
-    btns+='<button type="button" class="btn btn-o btn-sm" data-act="call-notif-allow">Allow notifications</button>';
-  if(typeof b.requestBatteryExemption==="function"&&!(st&&st.batteryExempt))
-    btns+='<button type="button" class="btn btn-o btn-sm" data-act="call-notif-battery">Allow background running</button>';
-  return head+'<p class="dim small">Incoming calls ring outside the app, like WhatsApp, when these are on.</p></div></div>'
-    +'<div class="stack" style="gap:.3rem;margin-top:.7rem">'+lines+'</div>'
-    +(btns?'<div class="row" style="margin-top:.8rem">'+btns+'</div>':"");
-}
-function callNotificationsCardHtml(){
-  return '<div class="card" id="call-notif-card">'+callNotificationsCardInnerHtml()+'</div>';
-}
-/* After returning from system settings, refresh just this card so the
-   status lines are current without wiping unsaved Settings edits. */
-function refreshCallNotifCard(){
-  var card=document.getElementById("call-notif-card");
-  if(card)card.innerHTML=callNotificationsCardInnerHtml();
 }
 function showInstallHelp(){
   openModal('<h3 class="black" style="font-size:1.3rem">📱 Install the Skill Swap app</h3>'
