@@ -341,7 +341,7 @@ section[id]{scroll-margin-top:5.5rem}
 @media(min-width:640px){.landing-head{margin:0 -1.5rem;padding-left:1.5rem;padding-right:1.5rem}}
 .hero-h{font-size:clamp(1.9rem,5vw,2.85rem);font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .stat-num{font-size:1.6rem;font-weight:700;line-height:1.15}
-.view{animation:fadeIn .2s ease both;padding-top:1.25rem}
+.view{animation:fadeIn .2s ease backwards;padding-top:1.25rem}
 .view.view-noanim{animation:none}
 
 /* ---------- Modals, toasts, states ---------- */
@@ -602,6 +602,16 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .ig-head-btn{width:42px;height:42px;min-height:42px;border:0;background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;flex:none}
 .ig-head-btn svg{width:26px;height:26px}
 .ig-head-btn:hover{background:var(--surface2)}
+/* Voice + video call pair: wherever one call button appears, the other
+   sits right beside it - phone in teal, video camera in blue. */
+.cr-call{width:38px;height:38px;min-height:38px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;flex:none}
+.cr-call svg{width:23px;height:23px}
+.cr-call:hover{background:var(--surface2)}
+.btn:not(.btn-p).call-voice-btn,.ig-head-btn.call-voice-btn,.cr-call.call-voice-btn{color:var(--teal-500)}
+.btn:not(.btn-p).call-video-btn,.ig-head-btn.call-video-btn,.cr-call.call-video-btn{color:var(--accent-500)}
+.btn:not(.btn-p).call-voice-btn:hover:not(:disabled){background:var(--teal-soft)}
+.btn:not(.btn-p).call-video-btn:hover:not(:disabled){background:var(--accent-soft)}
+@media(max-width:420px){.cr-call{width:36px;height:36px;min-height:36px}.cr-call svg{width:22px;height:22px}}
 .chat-back svg{width:28px;height:28px}
 /* Messages: grouped Instagram bubbles */
 .chat-body{gap:2px;padding:.9rem .8rem .5rem}
@@ -782,6 +792,9 @@ body.chat-open .ai-fab{display:none!important}
      the visual viewport) does the pane shrink so the bar rides up
      above the keyboard; closing it returns the bar to the bottom. */
   .chat-pane,.ai-pane{position:fixed;inset:0;z-index:90;width:auto;height:auto;min-height:0;max-height:none;border-radius:0;border:0;max-width:none;margin:0}
+  /* No view-enter transform while a full-screen pane is open: even
+     mid-animation it would trap the fixed pane inside .view. */
+  body.chat-open .view,body.ai-open .view{animation:none}
   body.kb-open .chat-pane,body.kb-open .ai-pane{top:var(--vv-top,0px);bottom:auto;height:var(--vvh,100dvh)}
   .chat-head{flex:none;padding-top:calc(.5rem + env(safe-area-inset-top,0px))}
   .chat-back{display:inline-flex}
@@ -841,6 +854,9 @@ body.chat-open .ai-fab{display:none!important}
 .call-overlay.minimized.sharing.voice .call-float-avatar{display:none}
 .call-overlay.minimized .call-remote{top:0;right:0;width:100%;height:100%;border-radius:18px;border:0;z-index:1;cursor:pointer}
 .call-overlay.minimized.voice .call-float-avatar{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;display:block;line-height:0}
+/* Minimized while waiting/connecting: no video picture yet, so the
+   avatar fills the floating window for video calls too. */
+.call-overlay.minimized.phase-ringing-out .call-float-avatar,.call-overlay.minimized.phase-connecting .call-float-avatar{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;display:block;line-height:0}
 .call-overlay.minimized .call-float-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:.35rem;padding:1.1rem .45rem .45rem;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 18px 18px}
 .call-float-text{flex:1;min-width:0;line-height:1.25}
 .call-float-name{display:block;font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1204,7 +1220,11 @@ button,input,select,textarea{font-family:var(--font)}
 .page-head .btn{flex:none;margin-top:.15rem}
 @media(max-width:640px){.page-title{font-size:1.48rem}.page-sub{font-size:.9rem}}
 .sec-title{font-size:1.14rem}
-.view{animation:viewIn .32s var(--ease) both;padding-top:1.35rem}
+/* Fill backwards, never both: a forwards fill keeps the final
+   transform as an identity matrix forever, which makes .view the
+   containing block for fixed children — the full-screen chat/AI
+   pane then collapses to the view's height instead of the screen. */
+.view{animation:viewIn .32s var(--ease) backwards;padding-top:1.35rem}
 @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* --- Cards: one elevation, hairline border, gentle press --- */
@@ -1615,7 +1635,7 @@ function syncAndroidCallState(){
   if(!b||!b.setCallActive)return;
   var cs=callState;
   var active=!!(cs&&!cs.finished&&(cs.phase==="active"||cs.phase==="connecting"));
-  var video=!!(active&&(cs.kind==="video"||cs.sharing));
+  var video=!!(active&&(cs.kind==="video"||cs.sharing||cs.remoteVideo));
   try{b.setCallActive(active,video);}catch(e){}
 }
 syncAndroidCallState(); /* on load: tell the app no call is running */
@@ -2207,9 +2227,13 @@ function computeSyncDiff(){
 }
 function setSyncStatus(status,message){
   syncStatus=status;syncMessage=message||"";
-  var el=document.getElementById("sync-indicator");
-  if(el){el.className="syncpill "+(status==="saved"?"ok":status==="error"||status==="offline"?"err":status==="syncing"||status==="loading"?"busy":"");
-    el.innerHTML=syncIndicatorInner();el.title=syncMessage||syncIndicatorLabel();}
+  /* Several pills can be on screen at once (topbar + Admin panel,
+     landing header + hero) — update every one, by class not id. */
+  document.querySelectorAll(".syncpill").forEach(function(el){
+    el.className="syncpill "+(status==="saved"?"ok":status==="error"||status==="offline"?"err":status==="syncing"||status==="loading"?"busy":"");
+    el.innerHTML=syncIndicatorInner();el.title=syncMessage||syncIndicatorLabel();
+    el.setAttribute("aria-label",syncIndicatorLabel());
+  });
 }
 function syncIndicatorLabel(){
   if(syncStatus==="loading")return "Loading shared data…";
@@ -2224,7 +2248,7 @@ function syncIndicatorInner(){
   return '<span aria-hidden="true">'+ic(icon)+'</span><span class="sync-text">'+esc(syncIndicatorLabel())+'</span>';
 }
 function syncIndicatorHtml(){
-  return '<button type="button" id="sync-indicator" class="syncpill '+(syncStatus==="saved"?"ok":syncStatus==="error"||syncStatus==="offline"?"err":syncStatus==="syncing"||syncStatus==="loading"?"busy":"")
+  return '<button type="button" class="syncpill '+(syncStatus==="saved"?"ok":syncStatus==="error"||syncStatus==="offline"?"err":syncStatus==="syncing"||syncStatus==="loading"?"busy":"")
     +'" data-act="sync-retry" title="'+esc(syncMessage||syncIndicatorLabel())+'" aria-label="'+esc(syncIndicatorLabel())+'">'+syncIndicatorInner()+'</button>';
 }
 function scheduleSync(){
@@ -2932,13 +2956,38 @@ function pageHead(title,sub,action,cls){
   return '<div class="page-head'+(cls?" "+cls:"")+'"><div class="ph-main"><h2 class="page-title">'+esc(title)+'</h2>'
     +(sub?'<p class="page-sub">'+sub+'</p>':"")+'</div>'+(action||"")+'</div>';
 }
+/* Voice + video call buttons, always as a pair: every place that can
+ start a voice call can start a video call from the same spot, through
+ the same approval-first WebRTC flow (startCall). Variants only change
+ the button style to fit the surface - the pair never splits. */
+function callPairHtml(u,variant){
+  if(!u)return "";
+  var name=esc(u.fullName||"");
+  var voiceAria=' aria-label="Voice call '+name+'" title="Voice call"';
+  var videoAria=' aria-label="Video call '+name+'" title="Video call"';
+  if(variant==="head")
+    return '<button type="button" class="ig-head-btn call-voice-btn" data-act="call-voice" data-id="'+u.id+'"'+voiceAria+'>'+igIcon("phone")+'</button>'
+      +'<button type="button" class="ig-head-btn call-video-btn" data-act="call-video" data-id="'+u.id+'"'+videoAria+'>'+igIcon("video")+'</button>';
+  if(variant==="row")
+    return '<button type="button" class="cr-call call-voice-btn" data-act="call-voice" data-id="'+u.id+'"'+voiceAria+'>'+igIcon("phone")+'</button>'
+      +'<button type="button" class="cr-call call-video-btn" data-act="call-video" data-id="'+u.id+'"'+videoAria+'>'+igIcon("video")+'</button>';
+  if(variant==="learning")
+    return '<button type="button" class="btn btn-p btn-sm call-video-btn" data-act="call-video" data-id="'+u.id+'"'+videoAria+'>'+ic("video")+' Video call</button>'
+      +'<button type="button" class="btn btn-g btn-sm call-voice-btn" data-act="call-voice" data-id="'+u.id+'"'+voiceAria+'>'+ic("phone")+' Voice call</button>';
+  var size=variant==="label-lg"?"":" btn-sm";
+  if(variant==="label"||variant==="label-lg")
+    return '<button type="button" class="btn btn-g'+size+' call-voice-btn" data-act="call-voice" data-id="'+u.id+'"'+voiceAria+'>'+ic("phone")+' Voice call</button>'
+      +'<button type="button" class="btn btn-g'+size+' call-video-btn" data-act="call-video" data-id="'+u.id+'"'+videoAria+'>'+ic("video")+' Video call</button>';
+  return '<button type="button" class="btn btn-g btn-sm call-voice-btn" data-act="call-voice" data-id="'+u.id+'"'+voiceAria+'>'+ic("phone")+'</button>'
+    +'<button type="button" class="btn btn-g btn-sm call-video-btn" data-act="call-video" data-id="'+u.id+'"'+videoAria+'>'+ic("video")+'</button>';
+}
 function profileCard(u,opts){
   opts=opts||{};var m=me();var rating=ratingOf(u.id);
   var actions="";
   if(m&&m.id!==u.id){
     actions='<div class="row" style="margin-top:.9rem">'
       +'<button class="btn btn-p btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button>'
-      +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button><button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+u.id+'" aria-label="Voice call '+esc(u.fullName)+'">'+ic("phone")+'</button><button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'" aria-label="Video call '+esc(u.fullName)+'">'+ic("video")+'</button>'
+      +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button> '+callPairHtml(u,"icon")+' '
         :connBetween(m.id,u.id)&&connBetween(m.id,u.id).status==="pending"?'<button class="btn btn-o btn-sm" disabled>Request pending</button>'
         :'<button class="btn btn-g btn-sm" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Connect</button>')
       +'<button class="btn btn-o btn-sm" data-act="toggle-save" data-id="'+u.id+'" aria-label="Save profile">'+(isSaved(m.id,u.id)?ic("bookmark","ic-fill")+" Saved":ic("bookmark")+" Save")+'</button></div>';
@@ -3209,7 +3258,7 @@ function sessionCard(sess,m){
   if(sess.status==="pending"&&sess.teacherId===m.id)acts+='<button class="btn btn-green btn-sm" data-act="session-accept" data-id="'+sess.id+'">Accept</button><button class="btn btn-red btn-sm" data-act="session-decline" data-id="'+sess.id+'">Decline</button>';
   if(sess.status==="pending"||sess.status==="accepted")acts+='<button class="btn btn-o btn-sm" data-act="session-cancel" data-id="'+sess.id+'">Cancel</button>';
   if(sess.status==="accepted")acts+='<button class="btn btn-p btn-sm" data-act="open-learning" data-id="'+sess.id+'">'+ic("book")+' Learning Room</button>'
-    +(other?'<button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+other.id+'" aria-label="Voice call '+esc(other.fullName)+'">'+ic("phone")+' Voice call</button><button class="btn btn-g btn-sm" data-act="call-video" data-id="'+other.id+'" aria-label="Video call '+esc(other.fullName)+'">'+ic("video")+' Video call</button>':"")
+     +(other?callPairHtml(other,"label"):"")
     +'<button class="btn btn-green btn-sm" data-act="session-complete" data-id="'+sess.id+'">Mark completed</button>';
   if(sess.status==="completed"){
     acts+='<button class="btn btn-o btn-sm" data-act="open-learning" data-id="'+sess.id+'">'+ic("book")+' Learning Room</button>';
@@ -3304,7 +3353,7 @@ function viewMatches(){
     +(info.theyTeachMe.length?'<p class="small" style="margin-top:.6rem">'+ic("target")+' Can teach you: <b>'+info.theyTeachMe.map(function(s){return esc(s.skillName);}).join(", ")+'</b></p>':"")
     +(info.iTeachThem.length?'<p class="small" style="margin-top:.3rem">'+ic("users")+' You can teach them: <b>'+info.iTeachThem.map(function(w){return esc(w.skillName);}).join(", ")+'</b></p>':"")
     +'<div class="row" style="margin-top:.9rem"><button class="btn btn-p btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button>'
-    +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button>'
+    +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button>'+callPairHtml(u,"icon")
       :connBetween(m.id,u.id)&&connBetween(m.id,u.id).status==="pending"?'<button class="btn btn-o btn-sm" disabled>Request pending</button>'
       :'<button class="btn btn-g btn-sm" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Send Learning Request</button>')
     +'<button class="btn btn-o btn-sm" data-act="toggle-fav" data-id="'+u.id+'">'+(db.favTeachers.some(function(f){return f.userId===m.id&&f.teacherId===u.id;})?ic("star","ic-fill")+" Favourite":ic("star")+" Favourite teacher")+'</button></div></article>';
@@ -3347,7 +3396,7 @@ function viewStudent(){
   +(u.bio?'<p style="margin-top:.6rem">'+esc(u.bio)+'</p>':"")
   +'<p class="dim small" style="margin-top:.5rem">'+ic("calendar")+' Available: '+esc(u.availableDays||"—")+' · '+esc(u.availableTime||"—")+'</p></div></div>'
   +'<div class="row" style="margin-top:1.1rem">'
-  +(isConnected(m.id,u.id)?'<button class="btn btn-p" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button><button class="btn btn-g" data-act="call-voice" data-id="'+u.id+'">'+ic("phone")+' Voice call</button><button class="btn btn-g" data-act="call-video" data-id="'+u.id+'">'+ic("video")+' Video call</button>'
+  +(isConnected(m.id,u.id)?'<button class="btn btn-p" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button> '+callPairHtml(u,"label-lg")+' '
     :conn&&conn.status==="pending"?'<button class="btn btn-o" disabled>'+ic("hourglass")+' Request pending</button>'
     :'<button class="btn btn-p" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Connect</button>')
   +'<button class="btn btn-g" data-act="toggle-follow" data-id="'+u.id+'">'+(isFollowing(m.id,u.id)?ic("check")+" Following":ic("plus")+" Follow")+'</button>'
@@ -4797,7 +4846,7 @@ function viewMessages(){
       :last.type==="image"?""+(last.caption||"Photo")
       :last.type==="file"?""+((last.attachment&&last.attachment.name)||"File")+(last.caption?" · "+last.caption:"")
       :last.text):"";
-    var preview=last?((last.replyToId&&!last.deletedForAll?"↩ ":"")+lastText):"Tap to start chatting";
+    var preview=last?((last.fromId===m.id&&!last.deletedForAll?"You: ":"")+(last.replyToId&&!last.deletedForAll?"↩ ":"")+lastText):"Tap to start chatting";
     var ring=unread||(isUserOnline(u)&&u.privacy&&u.privacy.showOnline);
     return '<div class="chat-row'+(chat&&chat.id===id?" active":"")+'">'
     +'<button type="button" class="cr-open" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+(unread?", "+unread+" unread":"")+'">'
@@ -4808,7 +4857,8 @@ function viewMessages(){
     +'</span></span>'
     +(unread?'<span class="cr-dot" aria-hidden="true"></span>':"")
     +'</button>'
-    +'<button type="button" class="cr-cam" data-act="open-chat-camera" data-id="'+id+'" aria-label="Send a photo to '+esc(u.fullName)+'">'+igIcon("camera")+'</button></div>';}).join("")
+    +callPairHtml(u,"row")
+    +'<button type="button" class="cr-cam" data-act="open-chat-camera" data-id="'+id+'" aria-label="Send a photo to '+esc(u.fullName)+'" title="Send a photo">'+igIcon("camera")+'</button></div>';}).join("")
     +showMoreBtn("chats",shownIds.length,ids.length,"chats")
     :(q?'<p class="empty">No chats match “'+esc(ui.chatSearch)+'”.</p>'
       :emptyState("message","No conversations yet","Connect with a student from Explore or Smart Matches, then message, voice call or video call them here.",emptyBtn("explore","Explore students",true)+emptyBtn("matches","Smart Matches")));
@@ -4874,8 +4924,7 @@ function viewMessages(){
     +'<div class="chat-head"><button class="ig-head-btn chat-back" data-act="chat-back" aria-label="Back to chat list">'+igIcon("back")+'</button>'
     +avatar(chat,36)
     +'<button class="ch-main" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile"><span class="ch-name">'+esc(chat.fullName)+'</span><br><span class="ch-sub" id="chat-presence">'+(isTypingPeer(chat.id)?'<span class="typing-text">'+typingLabel(typingKindOf(chat.id))+typingDotsHtml()+'</span>':igPresence(chat))+'</span></button>'
-    +'<button class="ig-head-btn" data-act="call-voice" data-id="'+chat.id+'" aria-label="Voice call '+esc(chat.fullName)+'">'+igIcon("phone")+'</button>'
-    +'<button class="ig-head-btn" data-act="call-video" data-id="'+chat.id+'" aria-label="Video call '+esc(chat.fullName)+'">'+igIcon("video")+'</button>'
+    +callPairHtml(chat,"head")
     +'<button class="ig-head-btn" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile">'+igIcon("info")+'</button></div>'
     +'<div class="chatlog chat-body" id="chatlog">'+bodyHtml+'</div>'
     +replyBarHtml(m,chat)
@@ -4988,8 +5037,7 @@ function viewRequests(){
     history.push({ts:c.createdAt,html:reqCardHtml("users",u,c.status==="accepted"?"Connected":"Connection declined",
       (c.fromId===m.id?"You sent this request":"They sent this request")+" · "+fmtDate(c.createdAt),
       c.status==="accepted"?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button>'
-        +'<button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+u.id+'" aria-label="Voice call">'+ic("phone")+'</button>'
-        +'<button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'" aria-label="Video call">'+ic("video")+'</button>':"")});
+        +callPairHtml(u,"icon"):"")});
   });
   db.sessions.filter(function(x){return (x.studentId===m.id||x.teacherId===m.id)&&x.status!=="pending";}).forEach(function(x){
     var u=userById(x.studentId===m.id?x.teacherId:x.studentId);if(!u)return;
@@ -4997,7 +5045,7 @@ function viewRequests(){
     history.push({ts:x.createdAt,html:reqCardHtml("calendar",u,label,
       "<b>"+esc(x.skillName)+"</b> · "+esc(x.date)+" · "+esc(x.time)+" · "+x.duration+" min",
       x.status==="accepted"?'<button class="btn btn-p btn-sm" data-act="open-learning" data-id="'+x.id+'">'+ic("book")+' Learning Room</button>'
-        +'<button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'">'+ic("video")+' Video call</button>':"")});
+        +callPairHtml(u,"label"):"")});
   });
   (db.calls||[]).filter(function(c){return (c.fromId===m.id||c.toId===m.id)&&!isFreshRinging(c);}).forEach(function(c){
     var u=userById(c.fromId===m.id?c.toId:c.fromId);if(!u)return;
@@ -5010,8 +5058,7 @@ function viewRequests(){
       accepted:(c.kind==="video"?"Video":"Voice")+" call",active:(c.kind==="video"?"Video":"Voice")+" call"}[st]||st;
     history.push({ts:c.createdAt,html:reqCardHtml(c.kind==="video"?"video":"phone",u,label,
       (c.fromId===m.id?"Outgoing":"Incoming")+" · "+fmtDate(c.createdAt)+" · "+fmtTime(c.createdAt),
-      isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+u.id+'">'+ic("phone")+' Call back</button>'
-        +'<button class="btn btn-g btn-sm" data-act="call-video" data-id="'+u.id+'">'+ic("video")+' Video</button>'
+      isConnected(m.id,u.id)?callPairHtml(u,"label")
         +'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button>':"")});
   });
   history.sort(function(a,b){return b.ts-a.ts;});
@@ -5097,7 +5144,8 @@ function viewPaid(){
       +'<p style="margin-top:.7rem"><span class="price-num">₹'+x.price+'</span> <span class="dim small">/ hour after the free first class</span></p>'
       +'<p class="dim small" style="margin-top:.25rem">'+onlineText(u)+'</p>'
       +'<div class="row" style="margin-top:.8rem"><button class="btn btn-p btn-sm" data-act="book-teacher" data-id="'+u.id+'" data-skill="'+x.id+'">Book free first class</button>'
-      +'<button class="btn btn-g btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button></div></article>';}).join("")+'</div>'
+      +'<button class="btn btn-g btn-sm" data-act="view-student" data-id="'+u.id+'">View Profile</button>'
+      +(isConnected(m.id,u.id)?callPairHtml(u,"icon"):"")+'</div></article>';}).join("")+'</div>'
     :emptyState("card","No paid teachers yet","When students add a paid skill, they will appear here. Free skill exchange is open right now.",emptyBtn("explore","Explore free exchange",true)))+'</div>'
   +'<div><h3 class="sec-title" style="margin-bottom:.8rem">Transaction history (test mode)</h3>'
   +(myTxns.length?'<div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead><tbody>'
@@ -5116,7 +5164,7 @@ function viewLearning(){
   +'<p class="dim small">With <b>'+esc(other?other.fullName:"Student")+'</b>'+' · '+ic("calendar")+' '+esc(sess.date)+' · '+ic("clock")+' '+esc(sess.time)+' · '+sess.duration+' min · Status: '+esc(sess.status)+'</p>'
   +'<p class="noticebox small">'+ic("video")+' <b>Live class call:</b> start a voice or video call with your partner right here — camera/mic permission will be asked when the call starts. Shared notes below stay saved for both of you.</p>'
   +'<div class="row">'
-  +(other?'<button class="btn btn-p btn-sm" data-act="call-video" data-id="'+other.id+'">'+ic("video")+' Video call</button><button class="btn btn-g btn-sm" data-act="call-voice" data-id="'+other.id+'">'+ic("phone")+' Voice call</button>':"")
+  +(other?callPairHtml(other,"learning"):"")
   +'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+(other?other.id:'')+'">'+ic("message")+' Message partner</button>'
   +(sess.status==="accepted"?(myConfirm?'<span class="chip green">'+ic("checkCircle")+' You confirmed completion</span>':'<button class="btn btn-green btn-sm" data-act="learning-confirm" data-id="'+sess.id+'">'+ic("checkCircle")+' Confirm session completed</button>'):"")
   +(sess.status==="completed"?chipI("grad","Session completed","blue"):"")+'</div>'
@@ -5588,7 +5636,7 @@ function aiGenerate(kind,question){
              "You're welcome, "+firstName+"! Ask me anytime — finding a teacher, building a roadmap, or practice questions.");
   if(has("who are you","tum kaun","aap kaun","your name","tumhara naam","kya kar sakte","what can you do","help me","madad"))
     return L("Main Skill Swap ka AI Learning Assistant hoon Main tumhare real profile aur app ke real teachers se jawab deta hoon — kuch bana-banaaya nahi.\n\nMain ye kar sakta hoon:\n• Tumhare liye teacher recommend karna\n• Learning roadmap banana\n• Skill gaps dhundhna\n• Practice questions dena\n• Kisi skill ke teacher batana — bas bolo “Mujhe Coding sikhna hai”",
-             "I'm Skill Swap's AI Learning Assistant I answer from your real profile and the app's real teachers — nothing made up.\n\nI can:\n• Recommend teachers for you\n• Build your learning roadmap\n• Find your skill gaps\n• Give practice questions\n• Find teachers for any skill — just ask “Who can teach me Coding?”");
+             "I'm Skill Swap's AI Learning Assistant. I answer from your real profile and the app's real teachers — nothing made up.\n\nI can:\n• Recommend teachers for you\n• Build your learning roadmap\n• Find your skill gaps\n• Give practice questions\n• Find teachers for any skill — just ask “Who can teach me Coding?”");
   if(has("my skill","meri skill","mere skill","my profile","mera profile","main kya sikha","what do i teach","what can i teach","mere points","my xp","mera xp"))
     return L("Tumhara profile, "+firstName+":\n• Student ID: "+m.studentCode+"\n• Sikha sakte ho: "+(mine.map(function(s){return s.skillName;}).join(", ")||"abhi kuch nahi — Edit Profile mein skill add karo")+"\n• Sikhna chahte ho: "+(wants.map(function(w){return w.skillName;}).join(", ")||"abhi kuch nahi — Edit Profile mein add karo")+"\n• XP: "+(m.xp||0)+"",
              "Your profile, "+firstName+":\n• Student ID: "+m.studentCode+"\n• You can teach: "+(mine.map(function(s){return s.skillName;}).join(", ")||"nothing yet — add a skill in Edit Profile")+"\n• You want to learn: "+(wants.map(function(w){return w.skillName;}).join(", ")||"nothing yet — add one in Edit Profile")+"\n• XP: "+(m.xp||0)+"");
@@ -5622,9 +5670,14 @@ function aiGenerate(kind,question){
   if(!wantedSkill){
     for(var si=0;si<synonyms.length&&!wantedSkill;si++){
       if(synonyms[si][1].some(function(w){return q.indexOf(w)!==-1;})){
-        var canon=synonyms[si][0];
-        wantedSkill=allSkills.find(function(s){return s.toLowerCase().indexOf(canon)!==-1;})
-          ||canon.replace(/\b\w/g,function(c){return c.toUpperCase();});
+        var canon=synonyms[si][0],words=synonyms[si][1];
+        /* Match the listed skill by ANY synonym word, not just the
+           canon name: "maths" must find a "Mathematics" skill
+           (contains "math"), "coding" a "Programming" skill, etc. */
+        wantedSkill=allSkills.find(function(s){
+          var sl=s.toLowerCase();
+          return sl.indexOf(canon)!==-1||words.some(function(w){return w.length>=4&&sl.indexOf(w)!==-1;});
+        })||canon.replace(/\b\w/g,function(c){return c.toUpperCase();});
       }
     }
   }
@@ -5633,8 +5686,8 @@ function aiGenerate(kind,question){
     if(t2.length)
       return L(wantedSkill+" ke liye ye students sikha sakte hain:\n"+t2.map(function(u){return "• "+u.fullName+" ("+u.studentCode+")";}).join("\n")+"\n\nExplore mein “"+wantedSkill+"” search karke pehli class FREE book karo",
                "For "+wantedSkill+", these students can teach you:\n"+t2.map(function(u){return "• "+u.fullName+" ("+u.studentCode+")";}).join("\n")+"\n\nOpen Explore, search “"+wantedSkill+"” and book your FREE first class");
-    return L(wantedSkill+" ka teacher abhi app mein nahi hai Do kaam karo: (1) Edit Profile mein “Skills I Want to Learn” mein "+wantedSkill+" add karo, taaki teacher aate hi Smart Matches mein dikhe. (2) Smart Matches mein wishlist mein daal do.\n\nAbhi app mein ye skills available hain: "+(allSkills.slice(0,8).join(", ")||"abhi koi skill listed nahi hai"),
-             "No "+wantedSkill+" teacher is in the app yet Do two things: (1) Add "+wantedSkill+" under “Skills I Want to Learn” in Edit Profile, so Smart Matches finds a teacher the moment one joins. (2) Add it to your wishlist in Smart Matches.\n\nSkills available in the app right now: "+(allSkills.slice(0,8).join(", ")||"none listed yet"));
+    return L(wantedSkill+" ka teacher abhi app mein nahi hai. Do kaam karo: (1) Edit Profile mein “Skills I Want to Learn” mein "+wantedSkill+" add karo, taaki teacher aate hi Smart Matches mein dikhe. (2) Smart Matches mein wishlist mein daal do.\n\nAbhi app mein ye skills available hain: "+(allSkills.slice(0,8).join(", ")||"abhi koi skill listed nahi hai"),
+             "No "+wantedSkill+" teacher is in the app yet. Do two things: (1) Add "+wantedSkill+" under “Skills I Want to Learn” in Edit Profile, so Smart Matches finds a teacher the moment one joins. (2) Add it to your wishlist in Smart Matches.\n\nSkills available in the app right now: "+(allSkills.slice(0,8).join(", ")||"none listed yet"));
   }
   if(has("free","muft","मुफ़्त","bina paise","bina paisa"))
     return L("Free seekhne ke 2 tareeke hain:\n1. Skill Exchange — jo tumhe aata hai wo sikhao, jo sikhna hai wo seekho, ₹0.\n2. First Class FREE — har naye teacher ke saath, har skill ki pehli paid class free hai.\n\nSmart Matches mein Perfect Skill Match dekho — wo bilkul free exchange hota hai.",
@@ -5643,29 +5696,29 @@ function aiGenerate(kind,question){
     return L("Paid Learning mein teacher apni hourly price khud set karta hai. Book karne se pehle tumhe poora breakup dikhta hai — price, platform fee aur teacher ko kitna milega. Aur yaad rakho: har naye teacher ke saath pehli class FREE hai\n\nAbhi payments test mode mein hain — asli paisa nahi kat-ta.",
              "In Paid Learning, each teacher sets their own hourly price. Before you book you see the full breakup — price, platform fee and what the teacher earns. And your first class with every new teacher is FREE\n\nPayments are in test mode right now — no real money moves.");
   if(has("book","session kaise","class kaise","class book","join kaise","class leni","class lena"))
-    return L("Class book karna easy hai:\n1. Explore mein skill ya teacher search karo\n2. Teacher ki profile kholo\n3. Paid Learning (pehli class FREE ) ya Skill Exchange (₹0) chuno\n4. Date aur time select karke book karo\n\nBooked classes Sessions mein dikhengi.",
+    return L("Class book karna easy hai:\n1. Explore mein skill ya teacher search karo\n2. Teacher ki profile kholo\n3. Paid Learning (pehli class FREE) ya Skill Exchange (₹0) chuno\n4. Date aur time select karke book karo\n\nBooked classes Sessions mein dikhengi.",
              "Booking a class is easy:\n1. Search a skill or teacher in Explore\n2. Open the teacher's profile\n3. Choose Paid Learning (first class FREE ) or Skill Exchange (₹0)\n4. Pick a date and time, then book\n\nYour booked classes appear in Sessions.");
   if(has("certificate","प्रमाण","certif"))
-    return L("Ek hi skill ke 3 sessions complete karo, certificate apne aap ban jayega Usme unique ID (SS-CERT-…) hogi jo My Certificates mein koi bhi verify kar sakta hai.",
-             "Complete 3 sessions of the same skill and a certificate is issued automatically It carries a unique ID (SS-CERT-…) that anyone can verify in My Certificates.");
+    return L("Ek hi skill ke 3 sessions complete karo, certificate apne aap ban jayega. Usme unique ID (SS-CERT-…) hogi jo My Certificates mein koi bhi verify kar sakta hai.",
+             "Complete 3 sessions of the same skill and a certificate is issued automatically. It carries a unique ID (SS-CERT-…) that anyone can verify in My Certificates.");
   if(has("match","matching"))
-    return L("Smart Matches tumhari “Skills I Know” ko dusre students ki wanted skills se, aur unki teachable skills ko tumhari wanted list se milata hai. Jab dono taraf se match ho jaye to Perfect Skill Match banta hai — bilkul free exchange",
-             "Smart Matches compares your Skills I Know with other students' wanted skills, and their teachable skills with your wanted list. When both directions line up you get a Perfect Skill Match — a completely free exchange");
+    return L("Smart Matches tumhari “Skills I Know” ko dusre students ki wanted skills se, aur unki teachable skills ko tumhari wanted list se milata hai. Jab dono taraf se match ho jaye to Perfect Skill Match banta hai — bilkul free exchange.",
+             "Smart Matches compares your Skills I Know with other students' wanted skills, and their teachable skills with your wanted list. When both directions line up you get a Perfect Skill Match — a completely free exchange.");
   if(has("xp","points","badge","level up","streak"))
-    return L("XP kamane ke tareeke\n• Skill add karo: +10 XP\n• Community post: +10 XP\n• Session complete karo: +50 XP (student aur teacher dono ko)\n• Certificate kamao: +100 XP\n\nTumhare abhi "+(m.xp||0)+" XP hain. Badges My Profile → Achievements mein dikhte hain.",
+    return L("XP kamane ke tareeke:\n• Skill add karo: +10 XP\n• Community post: +10 XP\n• Session complete karo: +50 XP (student aur teacher dono ko)\n• Certificate kamao: +100 XP\n\nTumhare abhi "+(m.xp||0)+" XP hain. Badges My Profile → Achievements mein dikhte hain.",
              "Ways to earn XP\n• Add a skill: +10 XP\n• Community post: +10 XP\n• Complete a session: +50 XP (student and teacher both)\n• Earn a certificate: +100 XP\n\nYou have "+(m.xp||0)+" XP right now. Badges live in My Profile → Achievements.");
   if(has("leaderboard","rank","top student","sabse upar"))
     return L("Leaderboard mein XP ke hisaab se top students dikhte hain Session complete karke aur skill add karke XP badhao, rank apne aap upar jayegi. Tumhare abhi "+(m.xp||0)+" XP hain.",
-             "The Leaderboard ranks students by XP Complete sessions and add skills to climb it. You have "+(m.xp||0)+" XP right now.");
+             "The Leaderboard ranks students by XP. Complete sessions and add skills to climb it. You have "+(m.xp||0)+" XP right now.");
   if(has("request","connect kaise","connect kar","dost bana","friend"))
     return L("Kisi student se connect karne ke liye uski profile par Connect dabao Request accept hote hi Messages mein chat khul jayegi. Tumhe aayi hui requests Requests panel mein dikhti hain — wahan se Approve ya Decline karo.",
-             "Tap Connect on a student's profile to send a learning request Once it's accepted, chat opens in Messages. Requests sent to you appear in the Requests panel, where you can Approve or Decline.");
+             "Tap Connect on a student's profile to send a learning request. Once it's accepted, chat opens in Messages. Requests sent to you appear in the Requests panel, where you can Approve or Decline.");
   if(has("message","chat kaise","baat kaise","msg"))
     return L("Chat sirf connected students ke beech hoti hai Pehle Connect request bhejo, accept hone par Messages mein chat khulegi — wahan photo, file, voice note aur call sab hai.",
-             "Chat works between connected students Send a Connect request first; once accepted, the chat opens in Messages — with photos, files, voice notes and calls.");
+             "Chat works between connected students. Send a Connect request first; once accepted, the chat opens in Messages — with photos, files, voice notes and calls.");
   if(has("call","video call","voice call"))
-    return L("Connected student ke saath chat kholo aur upar voice ya video call button dabao. Call tabhi connect hogi jab dusra student Approve karega — usse pehle camera/mic band rehta hai.",
-             "Open the chat with a connected student and tap for a voice call or for video. The call connects only after the other student approves it — camera/mic stay off until then.");
+    return L("Jaha voice call ka button hai wahi paas mein video call ka button bhi hai — chat ke upar, chat list, profile, Matches, Connections, Sessions, Requests aur Learning Room mein. Voice call chalte hue bhi call screen par Video on dabakar camera chalu kar sakte ho. Call tabhi connect hogi jab dusra student Approve karega — usse pehle camera/mic band rehta hai.",
+             "Wherever there is a voice call button, the video call button sits right beside it - in the chat header, chat list, profiles, Matches, Connections, Sessions, Requests and the Learning Room. During a voice call you can also tap Video on to turn your camera on without hanging up. The call connects only after the other student approves it - camera/mic stay off until then.");
   if(has("password","login nahi","log in nahi","forgot","bhool gaya","bhool gayi"))
     return L("Password bhool gaye? Login page par “Forgot password” se reset link email par aayega Password badalna hai to Settings → Security → Change password. Login hamesha email se hota hai, username se nahi.",
              "Forgot your password? Use “Forgot password” on the login page and a reset link is emailed to you To change it, go to Settings → Security → Change password. Login always uses your email, not your username.");
@@ -5896,7 +5949,7 @@ function viewSettings(){
        ["How do I get the school verified badge?","Pick your school in the School Directory (or suggest it). An admin reviews it — the badge appears only after approval. Unverified entries are always marked."],
        ["Is my phone number public?","No. Phone numbers, emails and guardian contacts are never shown publicly. Messaging happens inside Skill Swap after a connection is accepted."],
        ["Where is my data stored?","Your account and shared Skill Swap data are stored in Supabase, so the same ID works on every phone. This browser keeps only your login session and appearance preferences."],
-       ["Voice & video calling?","Connected students can voice/video call from chat, profiles, sessions and the Learning Room. Calls need camera/mic permission and both students online in Skill Swap. On weak data the call automatically lowers video quality — and pauses video if needed — so the voice stays clear, and it tries to reconnect by itself if the network drops. The website has the same call features as the app: minimise to a floating window, pop the call out over other tabs/apps, tap your own camera to make it full screen, flip front/back camera, tap the video to hide the buttons, and share your screen (Chrome/Edge on a computer; phone browsers do not allow screen sharing). On very strict networks (some office/college Wi-Fi) a call may still not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
+       ["Voice & video calling?","Connected students can voice/video call from the chat header, chat list, student profiles and cards, Smart Matches, Connections, Sessions, Requests, Paid Learning and the Learning Room - wherever the voice call button is, the video call button is right beside it, and during a voice call the Video on button turns your camera on without hanging up. Calls need camera/mic permission and both students online in Skill Swap. On weak data the call automatically lowers video quality — and pauses video if needed — so the voice stays clear, and it tries to reconnect by itself if the network drops. The website has the same call features as the app: minimise to a floating window, pop the call out over other tabs/apps, tap your own camera to make it full screen, flip front/back camera, tap the video to hide the buttons, and share your screen (Chrome/Edge on a computer; phone browsers do not allow screen sharing). On very strict networks (some office/college Wi-Fi) a call may still not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
       .map(function(f){return '<details class="card" style="padding:1rem"><summary class="bold" style="cursor:pointer">'+esc(f[0])+'</summary><p class="dim small" style="margin-top:.5rem">'+esc(f[1])+'</p></details>';}).join("")
     +'</div><form data-form="support" class="stack" style="gap:.8rem"><h4 class="black">Contact support</h4>'
     +'<textarea class="input" name="text" rows="3" placeholder="Describe your problem or question…" required></textarea>'
@@ -6184,7 +6237,7 @@ try{window.addEventListener("resize",function(){
 });}catch(e){}
 
 function go(view){
-  try{if(callState&&!callState.minimized&&(callState.phase==="active"||callState.phase==="connecting"))minimiseCall();}catch(e){}
+  try{if(callState&&!callState.minimized&&callState.phase!=="ringing-in")minimiseCall();}catch(e){}
   if(view==="ai"){openAiChat();return;}
   if(view!=="messages"){
     try{sendTyping(false);}catch(e){}
@@ -6627,6 +6680,7 @@ function broadcastMediaState(){
   broadcastSignal({type:"media-state",muted:!!callState.muted,
     camOff:!!(callState.camOff||callState.autoAudioOnly),
     autoAudioOnly:!!callState.autoAudioOnly,
+    videoOn:!!(callState.kind==="video"&&!callState.camOff&&!callState.autoAudioOnly),
     sharing:!!callState.sharing});
 }
 function updateCallQualityUI(){
@@ -7139,6 +7193,7 @@ async function onCallSignal(payload){
       var chipEl=document.getElementById("call-peer-state");
       if(chipEl){var bits=[];if(payload.muted)bits.push("Muted");
         if(payload.sharing)bits.push("Sharing screen");
+        else if(payload.videoOn&&callState.kind!=="video")bits.push("Video on");
         else if(payload.autoAudioOnly)bits.push("Video paused (weak network)");
         else if(payload.camOff)bits.push("Camera off");
         chipEl.textContent=bits.join(" · ");chipEl.style.display=bits.length?"block":"none";}
@@ -7420,6 +7475,70 @@ function toggleCallCam(){
   updateCallQualityUI();
   refreshCallControls();
 }
+/* Upgrade a live voice call to video from the call screen itself:
+ capture the camera, add (or reuse) the video sender and renegotiate
+ over the same signaling channel - the same mechanism screen sharing
+ uses in a voice call. The other side already shows incoming video
+ (remoteVideo in ontrack) and can turn their own camera on the same
+ way. From here the call behaves exactly like a video call: flip,
+ camera off, quality ladder and PiP all apply. */
+async function upgradeCallToVideo(){
+  if(!callState||callState.finished||callState.kind==="video"
+    ||callState.phase!=="active"||callState.videoBusy)return;
+  if(callState.sharing){toast("Stop sharing your screen first, then turn video on.");return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast("Camera is not supported on this device or browser.",true);return;}
+  var cs=callState;cs.videoBusy=true;refreshCallControls();
+  var stream=null,track=null;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{
+      facingMode:{ideal:"user"},width:{ideal:1280,max:1920},
+      height:{ideal:720,max:1920},frameRate:{ideal:30,max:30}}});
+    if(!callState||callState!==cs||cs.finished){
+      stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});return;}
+    track=stream.getVideoTracks()[0];
+    if(!track)throw new Error("no camera track");
+    try{track.contentHint="motion";}catch(e){}
+    if(!cs.localStream)cs.localStream=new MediaStream();
+    cs.localStream.getVideoTracks().forEach(function(t){
+      cs.localStream.removeTrack(t);try{t.stop();}catch(e){}});
+    cs.localStream.addTrack(track);
+    cs.kind="video";cs.camOff=false;cs.autoAudioOnly=false;cs.facing="user";
+    ensureCallQualityState();
+    if(cs.qualityLevel>=3){cs.qualityLevel=2;cs.videoOverrideUntil=now()+120000;}
+    var sender=callVideoSender();
+    if(sender&&cs.pc){
+      await sender.replaceTrack(track);
+      var tr=cs.pc.getTransceivers().find(function(t){return t.sender===sender;});
+      if(tr&&(tr.direction==="recvonly"||tr.direction==="inactive")){
+        tr.direction="sendrecv";await renegotiateCall();}
+    }else if(cs.pc){
+      cs.pc.addTrack(track,cs.localStream);
+      await renegotiateCall();
+    }
+    updateCallRecord(cs.callId,{kind:"video"});save();
+    broadcastMediaState();syncAndroidCallState();
+    showCallUI();updateCallQualityUI();tuneCallSenders();
+    toast("Video is on - your partner can see you now.");
+  }catch(err){
+    /* Roll back to a plain voice call; never leave the camera running. */
+    if(track){
+      if(cs.localStream)try{cs.localStream.removeTrack(track);}catch(e){}
+      try{track.stop();}catch(e){}
+    }
+    if(stream)stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
+    if(callState===cs&&!cs.finished){
+      cs.kind="voice";
+      var s2=callVideoSender();
+      if(s2)try{await s2.replaceTrack(null);}catch(e){}
+      broadcastMediaState();syncAndroidCallState();
+      showCallUI();updateCallQualityUI();
+      toast(mediaErrorMessage(err,"video"),true);
+    }
+  }finally{
+    if(callState===cs){cs.videoBusy=false;refreshCallControls();}
+  }
+}
 async function toggleCallSpeaker(){
   if(!callState)return;
   var remote=document.getElementById("call-remote");
@@ -7479,7 +7598,7 @@ function callControlsHtml(){
   var cs=callState;
   function ctrl(act,icon,label,cls,id){
     return '<span class="call-ctrl"><button class="call-btn '+(cls||"")+'" '+(id?'id="'+id+'" ':"")
-      +'data-act="'+act+'" aria-label="'+esc(label)+'">'+(icon.charAt(0)==="<"?icon:ic(icon))+'</button>'
+      +'data-act="'+act+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+(icon.charAt(0)==="<"?icon:ic(icon))+'</button>'
       +'<span class="call-btn-label">'+esc(label)+'</span></span>';
   }
   if(cs.phase==="ringing-in"){
@@ -7491,6 +7610,10 @@ function callControlsHtml(){
     return ctrl("call-end",'<span class="ph">'+ic("phone")+'</span>',"Cancel request","end");
   }
   var html=ctrl("call-mute",cs.muted?"micOff":"mic",cs.muted?"Unmute":"Mute",cs.muted?"off":"","call-mute-btn");
+  /* Voice call: turn the camera on from the same call screen - the
+     call upgrades to video in place, no need to hang up and redial. */
+  if(cs.kind!=="video"&&cs.phase==="active"&&!cs.sharing)
+    html+=ctrl("call-video-upgrade","video",cs.videoBusy?"Starting":"Video on","","call-video-upgrade-btn");
   if(cs.kind==="video"){var camIsOff=cs.camOff||cs.autoAudioOnly;
     html+=ctrl("call-flip","refresh","Flip camera","","call-flip-btn");
     html+=ctrl("call-cam",camIsOff?"camera":"video",camIsOff?"Camera on":"Camera off",camIsOff?"off":"","call-cam-btn");}
@@ -7545,17 +7668,26 @@ function showCallUI(){
   /* Auto-PiP goes on the element that actually carries picture: the
  other person normally, my shared screen in a voice call. */
   var pipOnLocal=!!(cs.sharing&&!cs.remoteVideo&&cs.kind!=="video");
-  var html='<div class="call-overlay '+cs.kind+(cs.sharing?" sharing":"")+(cs.minimized?" minimized":"")+(cs.swapped?" swapped":"")+(cs.controlsHidden&&cs.phase==="active"&&!cs.minimized?" controls-hidden":"")+'"'+floatStyle+' data-act="call-expand" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
+  var html='<div class="call-overlay '+cs.kind+' phase-'+cs.phase+(cs.sharing?" sharing":"")+(cs.minimized?" minimized":"")+(cs.swapped?" swapped":"")+(cs.controlsHidden&&cs.phase==="active"&&!cs.minimized?" controls-hidden":"")+'"'+floatStyle+' data-act="call-expand" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
   +'<video id="call-remote" class="call-remote" autoplay playsinline data-act="call-video-tap"'+(showVideo&&!pipOnLocal?' autopictureinpicture':"")+(!showVideo?' style="opacity:0;pointer-events:none"':"")+'></video>'
   +(showLocal?'<div class="call-shade"></div><video id="call-local" class="call-local'+(!cs.sharing&&cs.facing!=="environment"?" mirror":"")+'" autoplay playsinline muted data-act="call-video-tap"'+(pipOnLocal?' autopictureinpicture':"")+' title="'+(cs.sharing?"Your shared screen":"Tap to make your camera full screen")+'"'+(cs.camOff&&!cs.sharing?' style="display:none"':"")+'></video>':"")
-  +((cs.phase==="active"||cs.phase==="connecting")?'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimise call to floating window" title="Minimise to floating window"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':"")
+  /* Minimize is available in EVERY full-screen call state — waiting
+     for approval, connecting and active voice/video — so the user
+     can always shrink the call to the floating window and keep
+     using the app while the request/call continues. */
+  +'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimize call" title="Minimize"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
   +((cs.phase==="active"||cs.phase==="connecting")&&showVideo?'<button type="button" class="call-min-btn call-pip-btn'+(cs.pipOn?" on":"")+'" id="call-pip-btn" data-act="call-pip" aria-label="Pop out floating window" title="Pop out floating window (stays over other apps/tabs)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></button>':"")
   +(peer?'<span class="call-float-avatar">'+avatar(peer,56)+'</span>':"")
   +'<div class="call-float-bar"><span class="call-float-text"><span class="call-float-name">'+esc(cs.peerName)+'</span>'
-  +'<span class="call-float-sub"><span id="call-float-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.sharing?"Sharing screen":cs.kind==="video"?"Video call":"Voice call")+'</span>'
+  +(cs.phase==="ringing-out"
+    ?'<span class="call-float-sub">Waiting for approval…</span>'
+    :cs.phase==="connecting"
+    ?'<span class="call-float-sub">Connecting…</span>'
+    :'<span class="call-float-sub"><span id="call-float-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.sharing?"Sharing screen":cs.kind==="video"?"Video call":"Voice call")+'</span>')
   +'<span class="call-float-sub" id="call-float-status" style="display:none"></span></span>'
-  +'<button type="button" class="call-float-btn'+(cs.muted?" off":"")+'" id="call-float-mute" data-act="call-mute" aria-label="'+(cs.muted?"Unmute":"Mute")+'">'+ic(cs.muted?"micOff":"mic")+'</button>'
-  +'<button type="button" class="call-float-btn end" data-act="call-end" aria-label="End call"><span class="ph">'+ic("phone")+'</span></button></div>'
+  /* No mic exists while waiting for approval — no mute button then. */
+  +(cs.phase==="ringing-out"?"":'<button type="button" class="call-float-btn'+(cs.muted?" off":"")+'" id="call-float-mute" data-act="call-mute" aria-label="'+(cs.muted?"Unmute":"Mute")+'">'+ic(cs.muted?"micOff":"mic")+'</button>')
+  +'<button type="button" class="call-float-btn end" data-act="call-end" aria-label="'+(cs.phase==="ringing-out"?"Cancel request":"End call")+'"><span class="ph">'+ic("phone")+'</span></button></div>'
   +'<div class="call-center'+(cs.phase==="active"&&showVideo?" top":"")+'">'
   +(showCenter&&peer?'<span class="call-avatar-wrap">'+avatar(peer,110)+'</span>':"")
   +'<p class="call-name">'+esc(cs.peerName)+'</p>'
@@ -7582,7 +7714,7 @@ function showCallUI(){
   host.innerHTML=html;
   bindCallFloatDrag(host);
   if(cs.minimized)positionCallFloat(false);
-  else if(cs.phase==="active"||cs.phase==="connecting")pushCallHistory();
+  else pushCallHistory(); /* back press minimises, even while waiting */
   syncBodyScroll();
   attachCallStreams();
   setupCallMediaSession();
@@ -7623,7 +7755,7 @@ function positionCallFloat(snap){
 }
 function minimiseCall(){
   if(!callState||callState.finished||callState.minimized)return;
-  if(callState.phase!=="active"&&callState.phase!=="connecting")return;
+  if(callState.phase==="ringing-in")return; /* incoming = banner, already small */
   callState.minimized=true;
   clearCallControlsTimer();
   callState.controlsHidden=false;
@@ -7757,7 +7889,7 @@ function pushCallHistory(){
 window.addEventListener("popstate",function(){
   if(!callState)return;
   callState.historyPushed=false;
-  if(!callState.minimized&&(callState.phase==="active"||callState.phase==="connecting"))
+  if(!callState.minimized&&callState.phase!=="ringing-in")
     minimiseCall();
 });
 /* ----- floating window outside the tab/app (Picture-in-Picture) -----
@@ -8325,6 +8457,7 @@ document.addEventListener("click",function(e){
     case "call-end":endCurrentCall();break;
     case "call-mute":toggleCallMute();break;
     case "call-cam":toggleCallCam();break;
+    case "call-video-upgrade":upgradeCallToVideo();break;
     case "call-speaker":toggleCallSpeaker();break;
     case "call-video-on":resumeCallVideo();break;
     case "call-minimise":minimiseCall();break;
