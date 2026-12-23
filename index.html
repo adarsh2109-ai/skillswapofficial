@@ -826,20 +826,32 @@ body.chat-open .ai-fab{display:none!important}
   background:#0b0d11;
   display:flex;flex-direction:column;overflow:hidden;
 }
-.call-remote{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover;background:#05080f;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease}
-.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:pointer;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease}
+.call-remote{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover;background:#05080f;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease,transform .35s ease}
+.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease,transform .35s ease,box-shadow .2s ease}
 .call-local.mirror{transform:scaleX(-1)}
 @media(min-width:768px){.call-local{width:164px;height:219px}}
+/* Drag the small self-view anywhere on the call screen (WhatsApp
+   style): it follows the finger, stays inside the safe area above
+   the call controls, and snaps to the nearest edge/corner on
+   release. A plain tap still swaps it full screen (below). The
+   dragged position is a transform offset from the top-right anchor,
+   kept in callState.selfPos so re-renders and swaps preserve it.
+   Minimize/PiP buttons sit above it (z-index 6), so it never
+   blocks them. */
+.call-overlay.self-dragging .call-local,.call-overlay.self-dragging.swapped .call-remote{transition:none;cursor:grabbing;z-index:7;box-shadow:0 16px 38px rgba(0,0,0,.55)}
 /* Tap the small self-view: own camera goes full screen, the other
    person becomes the small window (WhatsApp style). Tap it again to swap back. */
-.call-overlay.swapped .call-local{top:0;right:0;width:100%;height:100%;border-radius:0;border:0;z-index:1;cursor:default}
-.call-overlay.swapped .call-remote{top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;cursor:pointer}
+.call-overlay.swapped .call-local{top:0;right:0;width:100%;height:100%;border-radius:0;border:0;z-index:1;cursor:default;touch-action:auto}
+.call-overlay.swapped .call-remote{top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform}
 @media(min-width:768px){.call-overlay.swapped .call-remote{width:164px;height:219px}}
 .call-min-btn{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));left:1rem;z-index:6;width:46px;height:46px;min-height:46px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.32);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .call-min-btn:active{transform:scale(.94)}
 .call-pip-btn{left:4.7rem}
 .call-pip-btn.on{background:#f8fafc;color:#14171d}
-.call-float-bar,.call-float-avatar{display:none}
+.call-float-bar,.call-float-avatar,.call-float-self{display:none}
+.call-float-self{flex-direction:column;align-items:center;gap:2px;line-height:1}
+.call-float-self .avatar{box-shadow:0 0 0 2px rgba(11,13,17,.85)}
+.call-float-self-label{font-size:.62rem;font-weight:700;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:1px 6px}
 /* Minimised call = floating window over the rest of the app (above the
    dock/chat, below the incoming-call banner). Same video elements, so
    the call never drops while it floats. Drag it anywhere; it snaps to
@@ -847,13 +859,33 @@ body.chat-open .ai-fab{display:none!important}
 .call-overlay.minimized{inset:auto;width:134px;height:180px;border-radius:18px;z-index:95;border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 44px rgba(0,0,0,.55);cursor:pointer;touch-action:none}
 .call-overlay.minimized.snapping{transition:left .25s ease,top .25s ease}
 .call-overlay.minimized .call-center,.call-overlay.minimized .call-controls,.call-overlay.minimized .call-min-btn,.call-overlay.minimized .call-pip-btn,.call-overlay.minimized .call-shade{display:none}
-.call-overlay.minimized .call-local{display:none!important}
-/* Sharing from a voice call: the floating window shows my shared screen
-   (the remote element only carries audio then). */
-.call-overlay.minimized.sharing .call-local{display:block!important;top:0;right:0;width:100%;height:100%;border-radius:18px;border:0;z-index:1;cursor:pointer}
-.call-overlay.minimized.sharing.voice .call-float-avatar{display:none}
+.call-overlay.minimized .call-local{display:none}
+/* Both faces in the floating window: the other person full-bleed,
+   my own camera (or shared screen) as a small tile in the corner.
+   Fixed corner here — dragging anywhere moves the whole window,
+   tap restores full screen. Camera off / still waiting for
+   approval: my avatar takes the corner instead of a black tile. */
+.call-overlay.minimized.video .call-local,
+.call-overlay.minimized.sharing.remote-video .call-local{display:block;top:6px;right:6px;width:44px;height:59px;border-radius:9px;border:1px solid rgba(255,255,255,.45);z-index:4;cursor:pointer}
+.call-overlay.minimized.cam-off:not(.sharing) .call-local,
+.call-overlay.minimized.phase-ringing-out .call-local{display:none!important}
+/* Sharing from a voice call with no incoming video: the floating
+   window shows my shared screen full-bleed (the remote element
+   only carries audio then). */
+.call-overlay.minimized.sharing.voice:not(.remote-video) .call-local{display:block!important;top:0;right:0;width:100%;height:100%;border-radius:18px;border:0;z-index:1;cursor:pointer}
 .call-overlay.minimized .call-remote{top:0;right:0;width:100%;height:100%;border-radius:18px;border:0;z-index:1;cursor:pointer}
-.call-overlay.minimized.voice .call-float-avatar{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;display:block;line-height:0}
+/* Cancel any dragged self-view offset while minimised (restored
+   on expand), but keep the front camera mirrored. */
+.call-overlay.minimized .call-remote,.call-overlay.minimized .call-local{transform:none!important}
+.call-overlay.minimized .call-local.mirror{transform:scaleX(-1)!important}
+.call-overlay.minimized.voice:not(.remote-video):not(.sharing) .call-float-avatar{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;display:block;line-height:0}
+/* Voice call / waiting: both avatars — theirs big, mine overlapping
+   with a "You" label. Their video on but my camera off: my avatar
+   sits in the corner where the self tile would be. */
+.call-overlay.minimized.voice:not(.remote-video):not(.sharing) .call-float-self,
+.call-overlay.minimized.phase-ringing-out .call-float-self{position:absolute;top:52px;left:calc(50% + 14px);z-index:3;display:flex}
+.call-overlay.minimized.voice.remote-video:not(.sharing) .call-float-self,
+.call-overlay.minimized.video.cam-off:not(.sharing) .call-float-self{position:absolute;top:6px;right:6px;z-index:4;display:flex}
 /* Minimized while waiting/connecting: no video picture yet, so the
    avatar fills the floating window for video calls too. */
 .call-overlay.minimized.phase-ringing-out .call-float-avatar,.call-overlay.minimized.phase-connecting .call-float-avatar{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:2;display:block;line-height:0}
@@ -868,13 +900,36 @@ body.chat-open .ai-fab{display:none!important}
 .call-float-btn:active{transform:scale(.92)}
 @media(max-width:420px){.call-controls{gap:.55rem .7rem;padding-left:.5rem;padding-right:.5rem}.call-btn{width:54px;height:54px;min-height:54px}.call-btn-label{font-size:.66rem}}
 @media(prefers-reduced-motion:reduce){.call-remote,.call-local,.call-overlay.minimized.snapping{transition:none}}
-/* Android app Picture-in-Picture: only the remote video fills the small
-   floating window over other apps; everything else is hidden. */
+/* Android app Picture-in-Picture: the WebView itself shrinks into
+   the floating window over other apps, so this layout IS the PiP
+   content — the other person full-bleed with my own camera as a
+   small tile in the corner, both faces visible. Call controls are
+   hidden (the native PiP buttons handle mute/end). Voice calls
+   show both avatars and the name/timer bar instead. */
 body.pip-mode{background:#000}
 body.pip-mode #app,body.pip-mode #overlay,body.pip-mode #ptr-indicator,body.pip-mode .bottomnav,body.pip-mode .topbar,body.pip-mode .sidebar,body.pip-mode .call-banner{display:none!important}
 body.pip-mode #call-host .call-overlay{position:fixed;inset:0;width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none;background:#000;cursor:default}
-body.pip-mode #call-host .call-overlay #call-remote{top:0;right:0;width:100vw;height:100vh;border:0;border-radius:0;object-fit:cover;background:#000;z-index:1;cursor:default;opacity:1!important;pointer-events:none}
-body.pip-mode .call-local,body.pip-mode .call-center,body.pip-mode .call-controls,body.pip-mode .call-min-btn,body.pip-mode .call-pip-btn,body.pip-mode .call-float-bar,body.pip-mode .call-float-avatar,body.pip-mode .call-shade{display:none!important}
+body.pip-mode #call-host .call-overlay #call-remote{top:0;right:0;width:100vw;height:100vh;border:0;border-radius:0;object-fit:cover;background:#000;z-index:1;cursor:default;opacity:1!important;pointer-events:none;transform:none!important}
+body.pip-mode .call-center,body.pip-mode .call-controls,body.pip-mode .call-min-btn,body.pip-mode .call-pip-btn,body.pip-mode .call-shade{display:none!important}
+body.pip-mode #call-host .call-overlay #call-local{display:none!important;pointer-events:none;transform:none!important}
+body.pip-mode #call-host .call-overlay.video #call-local,
+body.pip-mode #call-host .call-overlay.sharing.remote-video #call-local{display:block!important;position:absolute;top:4%;right:4%;width:27%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.45);z-index:4;background:#1a1e26}
+body.pip-mode #call-host .call-overlay #call-local.mirror{transform:scaleX(-1)!important}
+body.pip-mode #call-host .call-overlay.cam-off:not(.sharing) #call-local,
+body.pip-mode #call-host .call-overlay.phase-ringing-out #call-local{display:none!important}
+/* Sharing from a voice call, no incoming video: my shared screen
+   fills the PiP window. */
+body.pip-mode #call-host .call-overlay.sharing.voice:not(.remote-video) #call-local{display:block!important;top:0;right:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;border:0;z-index:2}
+body.pip-mode .call-float-bar,body.pip-mode .call-float-avatar{display:none}
+body.pip-mode .call-overlay.voice:not(.remote-video):not(.sharing) .call-float-avatar,
+body.pip-mode .call-overlay.phase-ringing-out .call-float-avatar,
+body.pip-mode .call-overlay.phase-connecting.voice .call-float-avatar{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);z-index:2;display:block;line-height:0}
+body.pip-mode .call-overlay.voice:not(.remote-video):not(.sharing) .call-float-self,
+body.pip-mode .call-overlay.phase-ringing-out .call-float-self{position:absolute;top:calc(36% + 34px);left:calc(50% + 18px);z-index:3;display:flex}
+body.pip-mode .call-overlay.voice.remote-video:not(.sharing) .call-float-self,
+body.pip-mode .call-overlay.video.cam-off:not(.sharing) .call-float-self{position:absolute;top:4%;right:4%;z-index:4;display:flex}
+body.pip-mode .call-overlay.voice:not(.remote-video):not(.sharing) .call-float-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:.35rem;padding:1.1rem .6rem .6rem;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+body.pip-mode .call-float-bar .call-float-btn{display:none}
 /* WhatsApp-style tap on the main video to hide/show all call options. */
 .call-overlay .call-controls,.call-overlay .call-center,.call-overlay .call-min-btn,.call-overlay .call-pip-btn{transition:opacity .3s ease,transform .3s ease}
 .call-overlay.controls-hidden .call-controls,.call-overlay.controls-hidden .call-center,.call-overlay.controls-hidden .call-min-btn,.call-overlay.controls-hidden .call-pip-btn{opacity:0;pointer-events:none}
@@ -1653,7 +1708,10 @@ try{
 /* PiP window buttons (mute / end call) in the native app. */
 window.__ssNativeMute=function(){try{toggleCallMute();}catch(e){}};
 window.__ssNativeEndCall=function(){try{endCurrentCall();}catch(e){}};
-/* Native Picture-in-Picture entered/left: show only the remote video. */
+/* Native Picture-in-Picture entered/left: body.pip-mode switches
+   the page to the PiP layout — remote video full-bleed with the
+   self-view tile (or both avatars on a voice call) in the corner,
+   so both faces stay visible in the floating window. */
 window.__ssPipChanged=function(inPip){
   try{
     if(inPip){
@@ -6696,6 +6754,10 @@ function updateCallQualityUI(){
   var local=document.getElementById("call-local");
   if(local)
     local.style.display=(callState.sharing||!(callState.camOff||callState.autoAudioOnly))?"block":"none";
+  /* Floating/PiP layout swaps the self tile for my avatar when
+     the camera is off or paused for weak network. */
+  var ov=callOverlayEl();
+  if(ov)ov.classList.toggle("cam-off",!!(callState.camOff||callState.autoAudioOnly));
 }
 function applyCallQuality(level){
   if(!callState||callState.finished)return;
@@ -7592,6 +7654,9 @@ function attachCallStreams(){
     var p2=local.play();if(p2&&p2.catch)p2.catch(function(){});
   }
   if(local)local.classList.toggle("mirror",!callState.sharing&&callState.facing!=="environment");
+  /* Restore the dragged self-view position after every re-render
+     (video turned on mid-voice-call, screen share, expand, …). */
+  applySelfTilePos(true);
 }
 function callControlsHtml(){
   if(!callState)return "";
@@ -7668,9 +7733,9 @@ function showCallUI(){
   /* Auto-PiP goes on the element that actually carries picture: the
  other person normally, my shared screen in a voice call. */
   var pipOnLocal=!!(cs.sharing&&!cs.remoteVideo&&cs.kind!=="video");
-  var html='<div class="call-overlay '+cs.kind+' phase-'+cs.phase+(cs.sharing?" sharing":"")+(cs.minimized?" minimized":"")+(cs.swapped?" swapped":"")+(cs.controlsHidden&&cs.phase==="active"&&!cs.minimized?" controls-hidden":"")+'"'+floatStyle+' data-act="call-expand" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
+  var html='<div class="call-overlay '+cs.kind+' phase-'+cs.phase+(cs.sharing?" sharing":"")+(cs.remoteVideo?" remote-video":"")+((cs.camOff||cs.autoAudioOnly)?" cam-off":"")+(cs.minimized?" minimized":"")+(cs.swapped?" swapped":"")+(cs.controlsHidden&&cs.phase==="active"&&!cs.minimized?" controls-hidden":"")+'"'+floatStyle+' data-act="call-expand" role="dialog" aria-modal="true" aria-label="'+esc(callKindLabel(cs.kind))+' with '+esc(cs.peerName)+'">'
   +'<video id="call-remote" class="call-remote" autoplay playsinline data-act="call-video-tap"'+(showVideo&&!pipOnLocal?' autopictureinpicture':"")+(!showVideo?' style="opacity:0;pointer-events:none"':"")+'></video>'
-  +(showLocal?'<div class="call-shade"></div><video id="call-local" class="call-local'+(!cs.sharing&&cs.facing!=="environment"?" mirror":"")+'" autoplay playsinline muted data-act="call-video-tap"'+(pipOnLocal?' autopictureinpicture':"")+' title="'+(cs.sharing?"Your shared screen":"Tap to make your camera full screen")+'"'+(cs.camOff&&!cs.sharing?' style="display:none"':"")+'></video>':"")
+  +(showLocal?'<div class="call-shade"></div><video id="call-local" class="call-local'+(!cs.sharing&&cs.facing!=="environment"?" mirror":"")+'" autoplay playsinline muted data-act="call-video-tap"'+(pipOnLocal?' autopictureinpicture':"")+' title="'+(cs.sharing?"Drag to move · Tap to make your shared screen full screen":"Drag to move · Tap to make your camera full screen")+'"'+(cs.camOff&&!cs.sharing?' style="display:none"':"")+'></video>':"")
   /* Minimize is available in EVERY full-screen call state — waiting
      for approval, connecting and active voice/video — so the user
      can always shrink the call to the floating window and keep
@@ -7678,6 +7743,9 @@ function showCallUI(){
   +'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimize call" title="Minimize"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
   +((cs.phase==="active"||cs.phase==="connecting")&&showVideo?'<button type="button" class="call-min-btn call-pip-btn'+(cs.pipOn?" on":"")+'" id="call-pip-btn" data-act="call-pip" aria-label="Pop out floating window" title="Pop out floating window (stays over other apps/tabs)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></button>':"")
   +(peer?'<span class="call-float-avatar">'+avatar(peer,56)+'</span>':"")
+  /* My own avatar for the floating/PiP window when there is no
+     self video to show (voice call, camera off, waiting). */
+  +(me()?'<span class="call-float-self" role="img" aria-label="You">'+avatar(me(),34)+'<span class="call-float-self-label">You</span></span>':"")
   +'<div class="call-float-bar"><span class="call-float-text"><span class="call-float-name">'+esc(cs.peerName)+'</span>'
   +(cs.phase==="ringing-out"
     ?'<span class="call-float-sub">Waiting for approval…</span>'
@@ -7735,8 +7803,71 @@ function showCallUI(){
 /* ----- floating call window + tap-to-swap (WhatsApp style) -----
  Minimising only restyles the SAME overlay/video elements, so the
  WebRTC peer connection and tracks keep running untouched. */
-var lastCallFloatPos=null,floatDrag=null,floatSuppressClickUntil=0;
+var lastCallFloatPos=null,floatDrag=null,floatSuppressClickUntil=0,selfDrag=null;
 function callOverlayEl(){return document.querySelector("#call-host .call-overlay");}
+/* ----- draggable self-view tile (WhatsApp style) -----
+ The small tile (own camera / shared screen, or the other person
+ once swapped) can be dragged anywhere on the call screen. Its
+ place is kept in callState.selfPos {x,y,sx,sy} for the whole call:
+ x/y are the tile's top-left inside the overlay, sx/sy remember a
+ snapped edge (-1 left/top, 1 right/bottom, 0 free) so rotation
+ and resize re-snap it. It is rendered as a transform offset from
+ the tile's default top-right anchor, so the existing swap
+ animation (width/height/top/right) still works untouched. */
+function selfTileSize(){ /* matches the .call-local CSS sizes */
+  return window.innerWidth>=768?{w:164,h:219}:{w:104,h:139};
+}
+function selfTileBounds(ov,el,anchorY){
+  var size=selfTileSize(),w=size.w,h=size.h;
+  var ow=ov.clientWidth||window.innerWidth,oh=ov.clientHeight||window.innerHeight;
+  /* Keep the tile clear of the call controls at the bottom, even
+     while they are auto-hidden, so it can never cover End call. */
+  var controls=ov.querySelector(".call-controls");
+  var reserve=(controls&&controls.offsetHeight)?controls.offsetHeight+6:12;
+  var minX=12,maxX=Math.max(minX,ow-w-12);
+  var minY=Math.max(8,(anchorY||16)-4); /* safe-area top row */
+  var maxY=Math.max(minY,oh-h-reserve);
+  return {minX:minX,maxX:maxX,minY:minY,maxY:maxY,ow:ow,oh:oh,w:w,h:h};
+}
+function setSelfTileTransform(el,dx,dy,instant){
+  if(instant)el.style.transition="none";
+  var mirror=el.classList.contains("mirror");
+  el.style.transform=((dx||dy)?"translate("+Math.round(dx)+"px,"+Math.round(dy)+"px)":"")
+    +(mirror?((dx||dy)?" ":"")+"scaleX(-1)":"");
+  el.dataset.selfDx=dx;el.dataset.selfDy=dy;
+  if(instant){void el.offsetWidth;el.style.transition="";}
+}
+function applySelfTilePos(instant){
+  var ov=callOverlayEl();
+  if(!ov||!callState||callState.finished||callState.minimized)return;
+  if(callState.kind!=="video"&&!callState.sharing)return;
+  if(document.body.classList.contains("pip-mode"))return;
+  var small=document.getElementById(callState.swapped?"call-remote":"call-local");
+  var big=document.getElementById(callState.swapped?"call-local":"call-remote");
+  if(big){setSelfTileTransform(big,0,0,instant);big.removeAttribute("title");}
+  if(!small)return;
+  small.title=callState.swapped
+    ?"Drag to move · Tap to swap back"
+    :(callState.sharing
+      ?"Drag to move · Tap to make your shared screen full screen"
+      :"Drag to move · Tap to make your camera full screen");
+  var pos=callState.selfPos;
+  if(!pos){setSelfTileTransform(small,0,0,instant);return;}
+  /* Anchor = the tile's default top-right spot, computed (not
+     measured) so applying mid-swap, while the tile is still
+     animating from full screen, lands in the right place. */
+  var size=selfTileSize();
+  var minBtn=ov.querySelector(".call-min-btn");
+  var safeTop=minBtn?Math.max(0,minBtn.offsetTop-13):0;
+  var anchorX=(ov.clientWidth||window.innerWidth)-16-size.w;
+  var anchorY=16+safeTop;
+  var b=selfTileBounds(ov,small,anchorY);
+  if(pos.sx<0)pos.x=b.minX;else if(pos.sx>0)pos.x=b.maxX;
+  if(pos.sy<0)pos.y=b.minY;else if(pos.sy>0)pos.y=b.maxY;
+  pos.x=Math.max(b.minX,Math.min(pos.x,b.maxX));
+  pos.y=Math.max(b.minY,Math.min(pos.y,b.maxY));
+  setSelfTileTransform(small,pos.x-anchorX,pos.y-anchorY,instant);
+}
 function clampCallFloat(x,y,snap){
   var w=134,h=180,m=10;
   x=Math.max(m,Math.min(x,window.innerWidth-w-m));
@@ -7820,6 +7951,7 @@ function unswapCall(){
   if(!callState||!callState.swapped)return;
   callState.swapped=false;
   var ov=callOverlayEl();if(ov)ov.classList.remove("swapped");
+  applySelfTilePos(false); /* self-view returns to its dragged spot */
 }
 function tapCallVideo(el){
   if(!callState||callState.finished)return;
@@ -7833,6 +7965,8 @@ function tapCallVideo(el){
   if(el.id===smallId&&(callState.kind==="video"||callState.sharing)){
     callState.swapped=!callState.swapped;
     var ov=callOverlayEl();if(ov)ov.classList.toggle("swapped",callState.swapped);
+    /* The small window keeps the dragged position across the swap. */
+    applySelfTilePos(false);
     scheduleCallControlsHide();
     return;
   }
@@ -7843,11 +7977,71 @@ function bindCallFloatDrag(host){
   host.dataset.floatBound="1";
   host.addEventListener("pointerdown",function(e){
     var ov=callOverlayEl();
-    if(!ov||!ov.classList.contains("minimized"))return;
-    if(e.target.closest&&e.target.closest("button"))return;
-    floatDrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,
-      ox:ov.offsetLeft,oy:ov.offsetTop,moved:false};
+    if(!ov)return;
+    if(ov.classList.contains("minimized")){
+      if(e.target.closest&&e.target.closest("button"))return;
+      floatDrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,
+        ox:ov.offsetLeft,oy:ov.offsetTop,moved:false};
+      return;
+    }
+    /* Full-screen call: dragging the small self-view tile moves it.
+       A press that does not travel stays a tap (swap full screen),
+       handled by the existing click handler. */
+    if(selfDrag||!callState||callState.finished)return;
+    if(callState.kind!=="video"&&!callState.sharing)return;
+    if(document.body.classList.contains("pip-mode"))return;
+    if(e.button!==undefined&&e.button>0)return;
+    var smallId=callState.swapped?"call-remote":"call-local";
+    var el=(e.target.closest)?e.target.closest("#call-local,#call-remote"):null;
+    if(!el||el.id!==smallId)return;
+    var ovR=ov.getBoundingClientRect(),r=el.getBoundingClientRect();
+    selfDrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,el:el,
+      startX:r.left-ovR.left,startY:r.top-ovR.top,
+      anchorX:(r.left-ovR.left)-(parseFloat(el.dataset.selfDx||"0")||0),
+      anchorY:(r.top-ovR.top)-(parseFloat(el.dataset.selfDy||"0")||0),
+      moved:false};
+    try{el.setPointerCapture(e.pointerId);}catch(err){}
   });
+  window.addEventListener("pointermove",function(e){
+    if(!selfDrag||e.pointerId!==selfDrag.id)return;
+    var ov=callOverlayEl();
+    if(!ov||!callState||!selfDrag.el.isConnected){selfDrag=null;return;}
+    var dx=e.clientX-selfDrag.sx,dy=e.clientY-selfDrag.sy;
+    if(!selfDrag.moved&&Math.hypot(dx,dy)<7)return; /* still a tap */
+    if(!selfDrag.moved){
+      selfDrag.moved=true;
+      ov.classList.add("self-dragging");
+      clearCallControlsTimer(); /* controls stay as they are mid-drag */
+    }
+    var b=selfTileBounds(ov,selfDrag.el,selfDrag.anchorY);
+    var x=Math.max(b.minX,Math.min(selfDrag.startX+dx,b.maxX));
+    var y=Math.max(b.minY,Math.min(selfDrag.startY+dy,b.maxY));
+    callState.selfPos={x:x,y:y,sx:0,sy:0};
+    setSelfTileTransform(selfDrag.el,x-selfDrag.anchorX,y-selfDrag.anchorY,false);
+  },{passive:true});
+  function endSelfDrag(e){
+    if(!selfDrag||e.pointerId!==selfDrag.id)return;
+    var drag=selfDrag;selfDrag=null;
+    if(!drag.moved)return; /* plain tap: click handler swaps it */
+    /* A real drag must not also trigger the tap-to-swap click. */
+    floatSuppressClickUntil=Date.now()+400;
+    var ov=callOverlayEl();
+    if(ov)ov.classList.remove("self-dragging");
+    if(!ov||!callState||!callState.selfPos)return;
+    var b=selfTileBounds(ov,drag.el,drag.anchorY);
+    var pos=callState.selfPos;
+    /* Snap gently to the nearest side edge; near the top/bottom
+       it settles into that corner, WhatsApp style. */
+    pos.sx=(pos.x+b.w/2<b.ow/2)?-1:1;
+    pos.x=(pos.sx<0)?b.minX:b.maxX;
+    if(pos.y-b.minY<56){pos.y=b.minY;pos.sy=-1;}
+    else if(b.maxY-pos.y<56){pos.y=b.maxY;pos.sy=1;}
+    else pos.sy=0;
+    applySelfTilePos(false);
+    scheduleCallControlsHide(); /* auto-hide behaviour preserved */
+  }
+  window.addEventListener("pointerup",endSelfDrag);
+  window.addEventListener("pointercancel",endSelfDrag);
   window.addEventListener("pointermove",function(e){
     if(!floatDrag||e.pointerId!==floatDrag.id)return;
     var ov=callOverlayEl();if(!ov){floatDrag=null;return;}
@@ -7873,7 +8067,9 @@ function bindCallFloatDrag(host){
   window.addEventListener("pointerup",endDrag);
   window.addEventListener("pointercancel",endDrag);
   window.addEventListener("resize",function(){
-    if(callState&&callState.minimized)positionCallFloat(true);
+    if(!callState)return;
+    if(callState.minimized)positionCallFloat(true);
+    else applySelfTilePos(true); /* keep tile snapped inside on rotate */
   },{passive:true});
 }
 /* Back button/gesture on the full call screen minimises it instead of
@@ -8150,6 +8346,7 @@ async function flipCallCamera(){
     var local=document.getElementById("call-local");
     if(local){
       local.classList.toggle("mirror",cs.facing!=="environment");
+      applySelfTilePos(true); /* keep dragged spot, refresh mirroring */
       if(local.srcObject!==cs.localStream)local.srcObject=cs.localStream;
       var p=local.play();if(p&&p.catch)p.catch(function(){});
     }
