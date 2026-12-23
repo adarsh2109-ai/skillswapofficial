@@ -827,7 +827,7 @@ body.chat-open .ai-fab{display:none!important}
   display:flex;flex-direction:column;overflow:hidden;
 }
 .call-remote{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover;background:#05080f;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease,transform .35s ease}
-.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease,transform .35s ease,box-shadow .2s ease}
+.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease,transform .35s ease,box-shadow .2s ease}
 .call-local.mirror{transform:scaleX(-1)}
 @media(min-width:768px){.call-local{width:164px;height:219px}}
 /* Drag the small self-view anywhere on the call screen (WhatsApp
@@ -838,11 +838,11 @@ body.chat-open .ai-fab{display:none!important}
    kept in callState.selfPos so re-renders and swaps preserve it.
    Minimize/PiP buttons sit above it (z-index 6), so it never
    blocks them. */
-.call-overlay.self-dragging .call-local,.call-overlay.self-dragging.swapped .call-remote{transition:none;cursor:grabbing;z-index:7;box-shadow:0 16px 38px rgba(0,0,0,.55)}
+.call-overlay.self-dragging .call-local,.call-overlay.self-dragging.swapped .call-remote{transition:none;cursor:grabbing;z-index:7;box-shadow:0 10px 24px rgba(0,0,0,.5);will-change:transform}
 /* Tap the small self-view: own camera goes full screen, the other
    person becomes the small window (WhatsApp style). Tap it again to swap back. */
 .call-overlay.swapped .call-local{top:0;right:0;width:100%;height:100%;border-radius:0;border:0;z-index:1;cursor:default;touch-action:auto}
-.call-overlay.swapped .call-remote{top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform}
+.call-overlay.swapped .call-remote{top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(min-width:768px){.call-overlay.swapped .call-remote{width:164px;height:219px}}
 .call-min-btn{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));left:1rem;z-index:6;width:46px;height:46px;min-height:46px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.32);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .call-min-btn:active{transform:scale(.94)}
@@ -856,8 +856,19 @@ body.chat-open .ai-fab{display:none!important}
    dock/chat, below the incoming-call banner). Same video elements, so
    the call never drops while it floats. Drag it anywhere; it snaps to
    the nearest edge. */
-.call-overlay.minimized{inset:auto;width:134px;height:180px;border-radius:18px;z-index:95;border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 44px rgba(0,0,0,.55);cursor:pointer;touch-action:none}
-.call-overlay.minimized.snapping{transition:left .25s ease,top .25s ease}
+.call-overlay.minimized{inset:auto;width:134px;height:180px;border-radius:18px;z-index:95;border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 24px rgba(0,0,0,.45);cursor:pointer;touch-action:none;contain:layout}
+/* Dragging/snapping the floating window moves it with transform
+   only (compositor), never left/top (layout + video re-scale on
+   every pointer move). will-change exists only mid-drag. */
+.call-overlay.minimized.snapping{transition:transform .22s ease}
+.call-overlay.minimized.float-dragging{will-change:transform;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+/* Minimise/expand/PiP must snap instantly: animating width/height/
+   top/right of two live videos re-layouts and re-scales both
+   pictures every frame for .35s — that was the floating lag.
+   The swap animation in full screen keeps its transition. */
+.call-overlay.minimized .call-remote,.call-overlay.minimized .call-local,
+.call-overlay.no-anim .call-remote,.call-overlay.no-anim .call-local{transition:none!important;will-change:auto}
+.call-overlay.minimized .call-local{box-shadow:none}
 .call-overlay.minimized .call-center,.call-overlay.minimized .call-controls,.call-overlay.minimized .call-min-btn,.call-overlay.minimized .call-pip-btn,.call-overlay.minimized .call-shade{display:none}
 .call-overlay.minimized .call-local{display:none}
 /* Both faces in the floating window: the other person full-bleed,
@@ -908,7 +919,8 @@ body.chat-open .ai-fab{display:none!important}
    show both avatars and the name/timer bar instead. */
 body.pip-mode{background:#000}
 body.pip-mode #app,body.pip-mode #overlay,body.pip-mode #ptr-indicator,body.pip-mode .bottomnav,body.pip-mode .topbar,body.pip-mode .sidebar,body.pip-mode .call-banner{display:none!important}
-body.pip-mode #call-host .call-overlay{position:fixed;inset:0;width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none;background:#000;cursor:default}
+body.pip-mode #call-host .call-overlay{position:fixed;inset:0;width:100vw;height:100vh;border:0;border-radius:0;box-shadow:none;background:#000;cursor:default;contain:layout paint}
+body.pip-mode #call-host .call-overlay #call-remote,body.pip-mode #call-host .call-overlay #call-local{transition:none!important;will-change:auto;box-shadow:none}
 body.pip-mode #call-host .call-overlay #call-remote{top:0;right:0;width:100vw;height:100vh;border:0;border-radius:0;object-fit:cover;background:#000;z-index:1;cursor:default;opacity:1!important;pointer-events:none;transform:none!important}
 body.pip-mode .call-center,body.pip-mode .call-controls,body.pip-mode .call-min-btn,body.pip-mode .call-pip-btn,body.pip-mode .call-shade{display:none!important}
 body.pip-mode #call-host .call-overlay #call-local{display:none!important;pointer-events:none;transform:none!important}
@@ -930,6 +942,27 @@ body.pip-mode .call-overlay.voice.remote-video:not(.sharing) .call-float-self,
 body.pip-mode .call-overlay.video.cam-off:not(.sharing) .call-float-self{position:absolute;top:4%;right:4%;z-index:4;display:flex}
 body.pip-mode .call-overlay.voice:not(.remote-video):not(.sharing) .call-float-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:.35rem;padding:1.1rem .6rem .6rem;background:linear-gradient(transparent,rgba(0,0,0,.72))}
 body.pip-mode .call-float-bar .call-float-btn{display:none}
+/* ---------- Call floating (minimised window / PiP): calm the app
+   behind it ----------
+   Two live videos are already decoding + compositing. While the
+   call floats, the page behind drops its expensive paint work:
+   backdrop blurs (re-blurred every frame the window moves over
+   the dock/topbar; the backgrounds are ~94% opaque, so nothing
+   visibly changes), dock bounce/glow, the whole-view enter
+   animation that every background re-render replays, permanent
+   will-change layers, and infinite pulse/shine animations.
+   Everything returns the moment the call is full screen or ends
+   (body.call-floating is synced in JS). */
+body.call-floating .bottomnav,body.call-floating .topbar,body.call-floating .chat-head,body.call-floating .landing-head{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.call-floating .view{animation:none}
+body.call-floating .bottomnav button .ic,body.call-floating .navitem .nic,body.call-floating .navitem>span:first-child,body.call-floating .dock-pill{will-change:auto}
+body.call-floating .bottomnav button.active .ic{filter:none;box-shadow:0 5px 14px rgba(37,99,235,.4)}
+body.call-floating .dock-pill{box-shadow:0 4px 12px rgba(37,99,235,.4)}
+body.call-floating .bottomnav button.dock-pop .ic,body.call-floating .bottomnav button.dock-pop .lb,
+body.call-floating .bottomnav button.dock-pop::before,body.call-floating .bottomnav button.dock-pop::after,
+body.call-floating .navitem.dock-pop .nic,body.call-floating .navitem.dock-pop>span:first-child,
+body.call-floating .navitem.dock-pop::after{animation:none}
+body.call-floating .skel::after,body.call-floating .tdots i,body.call-floating .typing-bubble span,body.call-floating .rec-dot{animation-play-state:paused}
 /* WhatsApp-style tap on the main video to hide/show all call options. */
 .call-overlay .call-controls,.call-overlay .call-center,.call-overlay .call-min-btn,.call-overlay .call-pip-btn{transition:opacity .3s ease,transform .3s ease}
 .call-overlay.controls-hidden .call-controls,.call-overlay.controls-hidden .call-center,.call-overlay.controls-hidden .call-min-btn,.call-overlay.controls-hidden .call-pip-btn{opacity:0;pointer-events:none}
@@ -1694,6 +1727,23 @@ function syncAndroidCallState(){
   try{b.setCallActive(active,video);}catch(e){}
 }
 syncAndroidCallState(); /* on load: tell the app no call is running */
+/* Floating call = minimised in-app window, native PiP, or web PiP.
+   body.call-floating calms the app behind the two live videos
+   (see the CSS block) and background work checks callIsFloating()
+   to throttle itself. Deferred background renders flush as soon
+   as the PiP window closes. */
+function callIsFloating(){
+  return document.body.classList.contains("pip-mode")
+    ||!!(callState&&callState.minimized)
+    ||(typeof pipIsOn==="function"&&pipIsOn());
+}
+function syncCallFloating(){
+  document.body.classList.toggle("call-floating",callIsFloating());
+  if(!document.body.classList.contains("pip-mode")
+     &&typeof softRenderDeferred!=="undefined"&&softRenderDeferred){
+    softRenderDeferred=false;scheduleSoftRender();
+  }
+}
 /* ---------- Legacy Android call watcher: switched off ----------
  Incoming calls ring only inside the app (Approve/Reject banner) —
  never in the notification centre. Older installed apps may still
@@ -1714,11 +1764,15 @@ window.__ssNativeEndCall=function(){try{endCurrentCall();}catch(e){}};
    so both faces stay visible in the floating window. */
 window.__ssPipChanged=function(inPip){
   try{
+    /* no-anim: entering/leaving PiP resizes both live videos —
+       snap, never animate their layout (floating-window lag). */
+    var ov=callOverlayEl();
+    if(ov)ov.classList.add("no-anim");
     if(inPip){
       document.body.classList.add("pip-mode");
       if(callState&&callState.minimized)expandCall();
       clearCallControlsTimer();
-      var ov=callOverlayEl();
+      ov=callOverlayEl();
       if(ov)ov.classList.remove("controls-hidden");
       if(callState)callState.controlsHidden=false;
       attachCallStreams();
@@ -1726,7 +1780,13 @@ window.__ssPipChanged=function(inPip){
       document.body.classList.remove("pip-mode");
       attachCallStreams();
       showCallControls();
+      /* Polling/renders were deferred while PiP hid the app:
+         catch up once, now that it is visible again. */
+      try{refreshRemoteData("visible");}catch(e2){}
     }
+    syncCallFloating();
+    ov=callOverlayEl();
+    if(ov)requestAnimationFrame(function(){ov.classList.remove("no-anim");});
   }catch(e){}
 };
 /* Native screen share: the app captures the screen and streams JPEG
@@ -2440,17 +2500,30 @@ function removeRecordFromDb(collection,recordId){
  so the page never stutters or jumps under their finger. Direct
  taps still render instantly via render(). */
 var softRenderTimer=null,softRenderWaited=0,lastScrollAt=0;
+var softRenderDeferred=false,lastSoftRenderAt=0;
 try{window.addEventListener("scroll",function(){lastScrollAt=Date.now();},{passive:true});}catch(e){}
 function scheduleSoftRender(){
+  /* PiP hides the whole app: rebuilding its DOM behind two live
+     videos is pure lag. Defer; syncCallFloating flushes on exit.
+     Minimised (app in use): background rebuilds at most ~1 per
+     1.2s, so realtime bursts cannot stutter the floating call.
+     Direct taps still render instantly via render(). */
+  if(document.body.classList.contains("pip-mode")){softRenderDeferred=true;return;}
   if(softRenderTimer)return;
+  var delay=60;
+  if(callState&&callState.minimized){
+    var since=Date.now()-lastSoftRenderAt;
+    if(since<1200)delay=Math.max(delay,1200-since);
+  }
   softRenderTimer=setTimeout(function(){
     softRenderTimer=null;
+    if(document.body.classList.contains("pip-mode")){softRenderDeferred=true;return;}
     if(Date.now()-lastScrollAt<180&&softRenderWaited<900){
       softRenderWaited+=60;scheduleSoftRender();return;
     }
-    softRenderWaited=0;
+    softRenderWaited=0;lastSoftRenderAt=Date.now();
     try{renderPreservingInput();}catch(e){}
-  },60);
+  },delay);
 }
 function renderPreservingInput(){
   var active=document.activeElement;
@@ -2628,6 +2701,10 @@ function startRealtimeAndPolling(){
   checkIncomingCallsFromDb();
   pollTimer=setInterval(function(){
     if(!authUser||document.hidden)return;
+    /* PiP: app is hidden behind the floating call — skip the
+       fetch + rebuild cycle (realtime still delivers, and leaving
+       PiP refreshes at once). Presence heartbeat keeps running. */
+    if(document.body.classList.contains("pip-mode"))return;
     /* Poll visible rows every 15s: catches private participant records
  (incoming messages/requests) that realtime owner filters cannot. */
     refreshRemoteData(realtimeConnected?"poll-private":"poll");
@@ -2745,6 +2822,7 @@ function presenceUiSignature(){
 }
 function presenceUiTick(){
   if(!authUser||document.hidden)return;
+  if(document.body.classList.contains("pip-mode"))return; /* dots are hidden in PiP */
   var sig=presenceUiSignature();
   if(sig!==presenceSignature){presenceSignature=sig;scheduleSoftRender();}
 }
@@ -6117,6 +6195,9 @@ var dockEnterPending=true;    /* bounce-in on next dock render */
 var dockEnterUntil=0,dockEnterReplays=0,dockHiddenAt=0;
 function dockReduced(){
   try{
+    /* Call floating over the app: dock snaps, no bounce/wave/glide
+       competing with the two live videos. */
+    if(document.body.classList.contains("call-floating"))return true;
     if(document.documentElement.getAttribute("data-motion")==="reduced")return true;
     return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }catch(e){return false;}
@@ -6579,6 +6660,7 @@ function ensureCallQualityState(){
   if(callState.weakStreak==null)callState.weakStreak=0;
   if(callState.statsInt===undefined)callState.statsInt=null;
   if(callState.lastStats===undefined)callState.lastStats=null;
+  if(callState.lastStatsAt==null)callState.lastStatsAt=0;
   if(callState.statsBusy==null)callState.statsBusy=false;
   if(callState.iceRestartTries==null)callState.iceRestartTries=0;
   if(callState.iceRestartTimer===undefined)callState.iceRestartTimer=null;
@@ -6745,19 +6827,23 @@ function updateCallQualityUI(){
   if(!callState)return;
   ensureCallQualityState();
   var lvl=CALL_QUALITY_LEVELS[callState.qualityLevel]||CALL_QUALITY_LEVELS[0];
+  /* Called after every stats poll: write only what changed, so a
+     steady call does zero DOM/layout work here. */
   var dot=document.getElementById("call-quality-dot");
   var text=document.getElementById("call-quality-text");
   var notice=document.getElementById("call-weak-notice");
-  if(dot)dot.className="cq-dot "+lvl.name;
-  if(text)text.textContent=lvl.label;
-  if(notice)notice.style.display=callState.autoAudioOnly?"block":"none";
+  if(dot&&dot.className!=="cq-dot "+lvl.name)dot.className="cq-dot "+lvl.name;
+  if(text&&text.textContent!==lvl.label)text.textContent=lvl.label;
+  var noticeDisplay=callState.autoAudioOnly?"block":"none";
+  if(notice&&notice.style.display!==noticeDisplay)notice.style.display=noticeDisplay;
   var local=document.getElementById("call-local");
-  if(local)
-    local.style.display=(callState.sharing||!(callState.camOff||callState.autoAudioOnly))?"block":"none";
+  var localDisplay=(callState.sharing||!(callState.camOff||callState.autoAudioOnly))?"block":"none";
+  if(local&&local.style.display!==localDisplay)local.style.display=localDisplay;
   /* Floating/PiP layout swaps the self tile for my avatar when
      the camera is off or paused for weak network. */
   var ov=callOverlayEl();
-  if(ov)ov.classList.toggle("cam-off",!!(callState.camOff||callState.autoAudioOnly));
+  var camOff=!!(callState.camOff||callState.autoAudioOnly);
+  if(ov&&ov.classList.contains("cam-off")!==camOff)ov.classList.toggle("cam-off",camOff);
 }
 function applyCallQuality(level){
   if(!callState||callState.finished)return;
@@ -6767,20 +6853,23 @@ function applyCallQuality(level){
   if(level===3&&now()<callState.videoOverrideUntil)level=2;
   var prev=callState.qualityLevel;
   callState.qualityLevel=level;
+  var mediaChanged=false;
   if(level===3&&callState.kind==="video"&&!callState.camOff&&!callState.autoAudioOnly&&!callState.sharing){
     /* Very weak network: pause my video so the voice gets the data. */
-    callState.autoAudioOnly=true;
+    callState.autoAudioOnly=true;mediaChanged=true;
     unswapCall();
     if(callState.localStream)
       callState.localStream.getVideoTracks().forEach(function(t){t.enabled=false;});
     broadcastMediaState();syncAndroidCallState();
   }else if(level<3&&callState.autoAudioOnly){
-    callState.autoAudioOnly=false;
+    callState.autoAudioOnly=false;mediaChanged=true;
     if(callState.localStream)
       callState.localStream.getVideoTracks().forEach(function(t){t.enabled=!callState.camOff;});
     broadcastMediaState();syncAndroidCallState();
   }
-  tuneCallSenders();
+  /* setParameters can reconfigure the encoder: only when the
+     level or media state actually changed, never as a no-op. */
+  if(prev!==level||mediaChanged)tuneCallSenders();
   updateCallQualityUI();
   if(prev!==level)refreshCallControls();
 }
@@ -6816,6 +6905,11 @@ async function pollCallStats(){
   if(!callState||callState.finished||!callState.pc)return;
   ensureCallQualityState();
   if(callState.statsBusy)return;
+  /* Floating window: getStats + quality work every ~5s instead of
+     2.5s. The ladder still adapts (deltas just span a longer
+     window); full screen keeps the fast reaction. */
+  if(callIsFloating()&&callState.lastStatsAt&&now()-callState.lastStatsAt<4800)return;
+  callState.lastStatsAt=now();
   if(callState.phase!=="active"&&callState.phase!=="connecting")return;
   callState.statsBusy=true;
   try{
@@ -7288,13 +7382,22 @@ function markCallActive(){
   tuneCallSenders();
   updateCallQualityUI();
   if(callState.timerInt)clearInterval(callState.timerInt);
+  /* 1s tick, write only on change, and only the timer that is
+     actually visible (float bar while minimised/PiP, main timer
+     full screen) — no layout work for hidden text. */
   callState.timerInt=setInterval(function(){
-    if(callState&&callState.connectedAt){
-      var txt=fmtCallDuration((now()-callState.connectedAt)/1000);
-      var el=document.getElementById("call-timer");if(el)el.textContent=txt;
-      var fel=document.getElementById("call-float-timer");if(fel)fel.textContent=txt;
+    if(!callState||!callState.connectedAt)return;
+    var txt=fmtCallDuration((now()-callState.connectedAt)/1000);
+    if(txt===callState._timerTxt)return;
+    callState._timerTxt=txt;
+    if(callIsFloating()){
+      var fel=document.getElementById("call-float-timer");
+      if(fel&&fel.textContent!==txt)fel.textContent=txt;
+    }else{
+      var el=document.getElementById("call-timer");
+      if(el&&el.textContent!==txt)el.textContent=txt;
     }
-  },500);
+  },1000);
 }
 /* ----- start / accept / reject / end ----- */
 async function startCall(peerId,kind){
@@ -7784,6 +7887,7 @@ function showCallUI(){
   if(cs.minimized)positionCallFloat(false);
   else pushCallHistory(); /* back press minimises, even while waiting */
   syncBodyScroll();
+  syncCallFloating();
   attachCallStreams();
   setupCallMediaSession();
   if(wasPip){
@@ -7882,6 +7986,8 @@ function positionCallFloat(snap){
     callState.floatPos=lastCallFloatPos||{x:window.innerWidth-144,y:window.innerHeight-290};
   callState.floatPos=clampCallFloat(callState.floatPos.x,callState.floatPos.y,!!snap);
   lastCallFloatPos=callState.floatPos;
+  ov.classList.remove("snapping","float-dragging");
+  ov.style.transform="";ov.style.transition="";
   ov.style.left=callState.floatPos.x+"px";ov.style.top=callState.floatPos.y+"px";
 }
 function minimiseCall(){
@@ -7891,19 +7997,30 @@ function minimiseCall(){
   clearCallControlsTimer();
   callState.controlsHidden=false;
   var ov=callOverlayEl();
-  if(!ov){showCallUI();return;}
+  if(!ov){showCallUI();syncCallFloating();return;}
+  /* Snap straight to the floating window: no width/height/top/
+     right animation on the two live videos (the reported lag). */
+  ov.classList.add("no-anim");
   ov.classList.remove("controls-hidden");
   ov.classList.add("minimized");
   positionCallFloat(true);
   syncBodyScroll();
+  syncCallFloating();
+  requestAnimationFrame(function(){ov.classList.remove("no-anim");});
 }
 function expandCall(){
   if(!callState||!callState.minimized)return;
   callState.minimized=false;
   var ov=callOverlayEl();
-  if(ov){ov.classList.remove("minimized","snapping");ov.style.left="";ov.style.top="";}
+  if(ov){
+    ov.classList.add("no-anim");
+    ov.classList.remove("minimized","snapping","float-dragging");
+    ov.style.left="";ov.style.top="";ov.style.transform="";ov.style.transition="";
+    requestAnimationFrame(function(){ov.classList.remove("no-anim");});
+  }
   pushCallHistory();
   syncBodyScroll();
+  syncCallFloating();
   attachCallStreams();
   showCallControls();
 }
@@ -7980,8 +8097,13 @@ function bindCallFloatDrag(host){
     if(!ov)return;
     if(ov.classList.contains("minimized")){
       if(e.target.closest&&e.target.closest("button"))return;
+      /* Commit any in-flight snap, then drag by transform only. */
+      ov.classList.remove("snapping");
+      ov.style.transform="";ov.style.transition="";
+      var fp=(callState&&callState.floatPos)||{x:ov.offsetLeft,y:ov.offsetTop};
+      ov.style.left=fp.x+"px";ov.style.top=fp.y+"px";
       floatDrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,
-        ox:ov.offsetLeft,oy:ov.offsetTop,moved:false};
+        ox:fp.x,oy:fp.y,moved:false,pending:null,raf:0};
       return;
     }
     /* Full-screen call: dragging the small self-view tile moves it.
@@ -7999,9 +8121,23 @@ function bindCallFloatDrag(host){
       startX:r.left-ovR.left,startY:r.top-ovR.top,
       anchorX:(r.left-ovR.left)-(parseFloat(el.dataset.selfDx||"0")||0),
       anchorY:(r.top-ovR.top)-(parseFloat(el.dataset.selfDy||"0")||0),
-      moved:false};
+      moved:false,pending:null,raf:0};
+    /* Bounds read layout (clientWidth, controls height): measure
+       once here, not on every pointermove (forced sync layout). */
+    selfDrag.bounds=selfTileBounds(ov,el,selfDrag.anchorY);
     try{el.setPointerCapture(e.pointerId);}catch(err){}
   });
+  function applySelfDragFrame(){
+    if(!selfDrag)return;
+    selfDrag.raf=0;
+    var p=selfDrag.pending;selfDrag.pending=null;
+    if(!p||!callState)return;
+    var b=selfDrag.bounds;
+    var x=Math.max(b.minX,Math.min(selfDrag.startX+p.dx,b.maxX));
+    var y=Math.max(b.minY,Math.min(selfDrag.startY+p.dy,b.maxY));
+    callState.selfPos={x:x,y:y,sx:0,sy:0};
+    setSelfTileTransform(selfDrag.el,x-selfDrag.anchorX,y-selfDrag.anchorY,false);
+  }
   window.addEventListener("pointermove",function(e){
     if(!selfDrag||e.pointerId!==selfDrag.id)return;
     var ov=callOverlayEl();
@@ -8013,14 +8149,15 @@ function bindCallFloatDrag(host){
       ov.classList.add("self-dragging");
       clearCallControlsTimer(); /* controls stay as they are mid-drag */
     }
-    var b=selfTileBounds(ov,selfDrag.el,selfDrag.anchorY);
-    var x=Math.max(b.minX,Math.min(selfDrag.startX+dx,b.maxX));
-    var y=Math.max(b.minY,Math.min(selfDrag.startY+dy,b.maxY));
-    callState.selfPos={x:x,y:y,sx:0,sy:0};
-    setSelfTileTransform(selfDrag.el,x-selfDrag.anchorX,y-selfDrag.anchorY,false);
+    /* Coalesce to one transform write per frame. */
+    selfDrag.pending={dx:dx,dy:dy};
+    if(!selfDrag.raf)selfDrag.raf=requestAnimationFrame(applySelfDragFrame);
   },{passive:true});
   function endSelfDrag(e){
     if(!selfDrag||e.pointerId!==selfDrag.id)return;
+    var rafId=selfDrag.raf;
+    if(selfDrag.pending)applySelfDragFrame(); /* land on the last point */
+    if(rafId)cancelAnimationFrame(rafId);
     var drag=selfDrag;selfDrag=null;
     if(!drag.moved)return; /* plain tap: click handler swaps it */
     /* A real drag must not also trigger the tap-to-swap click. */
@@ -8042,34 +8179,76 @@ function bindCallFloatDrag(host){
   }
   window.addEventListener("pointerup",endSelfDrag);
   window.addEventListener("pointercancel",endSelfDrag);
+  function applyFloatDragFrame(){
+    if(!floatDrag)return;
+    floatDrag.raf=0;
+    var p=floatDrag.pending;floatDrag.pending=null;
+    if(!p)return;
+    var ov=callOverlayEl();if(!ov)return;
+    var pos=clampCallFloat(floatDrag.ox+p.dx,floatDrag.oy+p.dy,false);
+    /* Transform only: left/top would re-layout the window and
+       re-scale both videos on every pointer move. */
+    ov.style.transform="translate3d("+(pos.x-floatDrag.ox)+"px,"+(pos.y-floatDrag.oy)+"px,0)";
+    if(callState)callState.floatPos=pos;
+  }
   window.addEventListener("pointermove",function(e){
     if(!floatDrag||e.pointerId!==floatDrag.id)return;
     var ov=callOverlayEl();if(!ov){floatDrag=null;return;}
     var dx=e.clientX-floatDrag.sx,dy=e.clientY-floatDrag.sy;
     if(!floatDrag.moved&&Math.hypot(dx,dy)<7)return;
-    floatDrag.moved=true;
-    ov.classList.remove("snapping");
-    var pos=clampCallFloat(floatDrag.ox+dx,floatDrag.oy+dy,false);
-    ov.style.left=pos.x+"px";ov.style.top=pos.y+"px";
-    if(callState)callState.floatPos=pos;
+    if(!floatDrag.moved){
+      floatDrag.moved=true;
+      ov.classList.remove("snapping");
+      ov.classList.add("float-dragging");
+    }
+    floatDrag.pending={dx:dx,dy:dy};
+    if(!floatDrag.raf)floatDrag.raf=requestAnimationFrame(applyFloatDragFrame);
   },{passive:true});
   function endDrag(e){
     if(!floatDrag||e.pointerId!==floatDrag.id)return;
+    var rafId=floatDrag.raf;
+    if(floatDrag.pending)applyFloatDragFrame(); /* land on the last point */
+    if(rafId)cancelAnimationFrame(rafId);
     var moved=floatDrag.moved;floatDrag=null;
     if(!moved)return; /* plain tap: the click handler expands it */
     floatSuppressClickUntil=Date.now()+400;
     var ov=callOverlayEl();
-    if(ov&&callState&&callState.floatPos){
+    if(!ov||!callState||!callState.floatPos)return;
+    ov.classList.remove("float-dragging");
+    /* Commit the drop point, then snap to the edge by animating
+       transform back to zero from the visual offset. */
+    var pos=callState.floatPos;
+    var target=clampCallFloat(pos.x,pos.y,true);
+    callState.floatPos=target;lastCallFloatPos=target;
+    ov.style.left=target.x+"px";ov.style.top=target.y+"px";
+    var dx=pos.x-target.x,dy=pos.y-target.y;
+    if(dx||dy){
+      ov.style.transition="none";
+      ov.style.transform="translate3d("+dx+"px,"+dy+"px,0)";
+      void ov.offsetWidth;
+      ov.style.transition="";
       ov.classList.add("snapping");
-      positionCallFloat(true);
-    }
+      ov.style.transform="translate3d(0,0,0)";
+      setTimeout(function(){
+        if(floatDrag)return; /* a new drag owns the transform now */
+        ov.classList.remove("snapping");
+        ov.style.transform="";
+      },240);
+    }else ov.style.transform="";
   }
   window.addEventListener("pointerup",endDrag);
   window.addEventListener("pointercancel",endDrag);
+  /* PiP enter/leave and rotation fire resize in bursts: reposition
+     at most once per frame instead of layout-reading per event. */
+  var callResizeRaf=0;
   window.addEventListener("resize",function(){
-    if(!callState)return;
-    if(callState.minimized)positionCallFloat(true);
-    else applySelfTilePos(true); /* keep tile snapped inside on rotate */
+    if(!callState||callResizeRaf)return;
+    callResizeRaf=requestAnimationFrame(function(){
+      callResizeRaf=0;
+      if(!callState)return;
+      if(callState.minimized)positionCallFloat(true);
+      else applySelfTilePos(true); /* keep tile snapped inside on rotate */
+    });
   },{passive:true});
 }
 /* Back button/gesture on the full call screen minimises it instead of
@@ -8135,6 +8314,7 @@ function syncPipButton(){
   if(callState)callState.pipOn=on;
   var b=document.getElementById("call-pip-btn");
   if(b)b.classList.toggle("on",on);
+  syncCallFloating(); /* web PiP on/off calms/restores the app too */
 }
 async function enterDocumentPip(){
   var el=pipVideoEl();
@@ -8523,6 +8703,7 @@ function removeCallUI(){
   var host=document.getElementById("call-host");
   if(host)host.innerHTML="";
   syncBodyScroll();
+  syncCallFloating(); /* call over: blur/bounce/renders return */
 }
 
 /* ---------- click actions ---------- */
