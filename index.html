@@ -2332,6 +2332,190 @@ button.set-row,a.set-row,label.set-row{cursor:pointer}
   .set-row:active .set-chev{transform:none}
 }
 :root[data-motion="reduced"] .set-switch-btn .knob{transition:none}
+/* ============================================================
+   PROFESSIONAL PROFILE — student profile (other + own) like a
+   premium LinkedIn/Instagram profile on the navy + blue/teal
+   theme: gradient cover band, large gradient-ring avatar with
+   presence dot, verified seal, rating stars, a clean stats
+   strip (XP / streak / connections / sessions), a tidy action
+   row with Report/Block in an overflow menu, and section
+   cards with icon tiles. Presentation only — every action,
+   form and data point is the existing one. No bounce: entry
+   uses the existing calm fade-slide, presses scale gently.
+   ============================================================ */
+.prof-wrap{max-width:58rem;margin-left:auto;margin-right:auto;width:100%}
+.prof-back{align-self:flex-start}
+.prof-hero{padding:0;border-radius:var(--radius-lg);position:relative;z-index:5;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%),var(--card-grad);
+  border:1px solid var(--border-strong);box-shadow:var(--shadow-card)}
+.prof-cover{height:118px;border-radius:calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(70% 130% at 88% -30%,rgba(255,255,255,.34),rgba(255,255,255,0) 60%),
+    radial-gradient(55% 120% at 4% 115%,rgba(45,212,191,.45),rgba(45,212,191,0) 62%),
+    var(--hero-grad)}
+.prof-cover::before{content:"";position:absolute;right:-46px;top:-74px;width:190px;height:190px;
+  border-radius:999px;border:26px solid rgba(255,255,255,.14)}
+.prof-cover::after{content:"";position:absolute;left:34%;bottom:-92px;width:150px;height:150px;
+  border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 68%)}
+.prof-body{padding:0 1.6rem 1.55rem}
+.prof-head{display:flex;align-items:flex-end;gap:1.15rem;margin-top:-52px;position:relative}
+.prof-ava{flex:none;padding:4px;border-radius:999px;line-height:0;
+  background:linear-gradient(140deg,#2563eb,#14b8a6);
+  box-shadow:0 14px 32px rgba(2,8,23,.42)}
+.prof-ava .avatar{border:3px solid var(--surface);box-shadow:none}
+.prof-ava .dot{width:20px;height:20px;border-width:3.5px;right:3px;bottom:3px}
+.prof-id{flex:1;min-width:0;padding-bottom:.15rem}
+.prof-name{font-size:1.62rem;font-weight:800;letter-spacing:-.026em;line-height:1.15;
+  display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;overflow-wrap:anywhere}
+.prof-handle{color:var(--dim);font-size:.93rem;margin-top:.22rem;overflow-wrap:anywhere}
+.prof-meta{color:var(--dim);font-size:.92rem;margin-top:.18rem;display:flex;flex-wrap:wrap;gap:.25rem .9rem;align-items:center}
+.prof-meta .svgic{width:1.02em;height:1.02em}
+.prof-rating{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.5rem;font-size:.93rem}
+.prof-stars{display:inline-flex;gap:2px;align-items:center}
+.prof-stars .svgic{width:17px;height:17px}
+.prof-stars .off .svgic{filter:saturate(.05);opacity:.38}
+.prof-rating b{font-variant-numeric:tabular-nums}
+.prof-follow{color:var(--dim);font-size:.9rem;margin-top:.35rem;font-variant-numeric:tabular-nums}
+.prof-follow b{color:var(--text)}
+.prof-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.95rem}
+.prof-chips .chip{white-space:normal;text-align:left;line-height:1.35}
+.prof-chips:empty{display:none}
+/* Stats strip */
+.prof-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:1.2rem;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 55%),var(--surface2);
+  border:1px solid var(--border);border-radius:20px;padding:1rem .25rem}
+.prof-stat{text-align:center;padding:0 .3rem;min-width:0}
+.prof-stat+.prof-stat{border-left:1px solid var(--border)}
+.prof-stat .ps-ic{display:inline-flex;line-height:0}
+.prof-stat .ps-ic .svgic{width:21px;height:21px}
+.prof-stat .ps-num{display:block;font-size:1.38rem;font-weight:800;letter-spacing:-.02em;
+  line-height:1.15;margin-top:.28rem;font-variant-numeric:tabular-nums}
+.prof-stat .ps-lb{display:block;color:var(--dim);font-size:.78rem;font-weight:600;margin-top:.1rem;line-height:1.3}
+/* Action rows */
+.prof-actions{margin-top:1.15rem;display:flex;flex-direction:column;gap:.55rem}
+.prof-act-row{display:flex;gap:.55rem;flex-wrap:wrap}
+.prof-act-row .btn{flex:1 1 0;min-width:fit-content;padding-left:.8rem;padding-right:.8rem}
+.prof-act-row .btn.prof-main{flex:1.6 1 0}
+.prof-act-row .btn.prof-more{flex:none;width:3.15rem;min-width:3.15rem;padding:0}
+.prof-more .svgic{width:22px;height:22px}
+.prof-note{color:var(--faint);font-size:.8rem;text-align:center;margin-top:.95rem;line-height:1.5}
+/* Overflow menu (Report / Block) */
+.prof-menu{position:relative;flex:none;display:flex}
+.prof-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.prof-menu>summary::-webkit-details-marker{display:none}
+.prof-menu-panel{position:absolute;top:calc(100% + .55rem);right:0;z-index:40;min-width:14rem;
+  background:var(--card-grad);border:1px solid var(--border-strong);border-radius:18px;
+  box-shadow:var(--shadow);padding:.45rem;animation:riseIn .18s var(--ease-out) backwards}
+.prof-menu-item{display:flex;align-items:center;gap:.65rem;width:100%;text-align:left;
+  border:0;background:transparent;color:var(--text);border-radius:12px;
+  padding:.72rem .8rem;font-weight:650;font-size:.95rem;min-height:2.9rem}
+.prof-menu-item:hover{background:var(--surface2)}
+.prof-menu-item:active{transform:scale(.98)}
+.prof-menu-item.danger{color:var(--red)}
+.prof-menu-item .svgic{width:20px;height:20px}
+/* Own-profile quick tiles */
+.prof-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:.6rem}
+.prof-quick .btn{flex-direction:column;gap:.42rem;padding:.85rem .45rem;min-height:4.5rem;
+  border-radius:18px;font-size:.82rem;line-height:1.25;white-space:normal}
+.prof-quick .btn .svgic{width:24px;height:24px}
+/* Section cards */
+.prof-grid{display:grid;gap:1.1rem;align-items:start}
+@media(min-width:900px){
+  .prof-grid{grid-template-columns:1fr 1fr}
+  .prof-span{grid-column:1/-1}
+}
+.prof-sec{padding:1.35rem 1.4rem}
+.prof-sec-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+.prof-sec-head .set-ic{flex:none;display:inline-flex;align-items:center;justify-content:center}
+.prof-sec-title{font-size:1.08rem;font-weight:800;letter-spacing:-.018em;line-height:1.25}
+.prof-sec-sub{color:var(--dim);font-size:.86rem;line-height:1.45;margin-top:.08rem}
+.prof-empty{color:var(--dim);font-size:.93rem;line-height:1.6}
+.prof-empty .btn{margin-top:.75rem}
+.prof-bio{font-size:.98rem;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
+.prof-rows{display:flex;flex-direction:column}
+.prof-row{display:flex;align-items:center;gap:.75rem;padding:.62rem 0;font-size:.95rem;min-width:0}
+.prof-row+.prof-row{border-top:1px solid var(--border)}
+.prof-row .pr-ic{flex:none;width:34px;height:34px;border-radius:11px;display:inline-flex;
+  align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--border)}
+.prof-row .pr-ic .svgic{width:18px;height:18px}
+.prof-row .pr-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.prof-row .pr-lb{display:block;color:var(--faint);font-size:.76rem;font-weight:700;letter-spacing:.02em}
+.prof-skill{padding:.85rem 0}
+.prof-skill:first-child{padding-top:0}
+.prof-skill:last-child{padding-bottom:0}
+.prof-skill+.prof-skill{border-top:1px solid var(--border)}
+.prof-skill-name{font-weight:750;font-size:1rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.prof-skill-desc{color:var(--dim);font-size:.92rem;line-height:1.6;margin-top:.32rem;overflow-wrap:anywhere}
+.prof-skill-qual{color:var(--dim);font-size:.88rem;margin-top:.3rem;display:flex;gap:.4rem;align-items:flex-start}
+.prof-skill-qual .svgic{flex:none;margin-top:.12rem}
+.prof-skill-foot{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem;align-items:center}
+.prof-want{display:flex;flex-wrap:wrap;gap:.5rem}
+.prof-want .chip{font-size:.88rem;padding:.5rem .9rem}
+.prof-want .chip .pw-cat{opacity:.72;font-weight:600}
+.prof-paid-row{display:flex;align-items:center;gap:1rem;padding:.9rem 0;flex-wrap:wrap}
+.prof-paid-row:first-child{padding-top:0}
+.prof-paid-row:last-child{padding-bottom:0}
+.prof-paid-row+.prof-paid-row{border-top:1px solid var(--border)}
+.prof-paid-main{flex:1;min-width:min(220px,100%)}
+.prof-paid-price{text-align:right;flex:none}
+.prof-paid-price .price-num{font-size:1.55rem}
+.prof-paid-price .pp-per{display:block;color:var(--dim);font-size:.8rem;margin-top:.05rem}
+.prof-badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:.6rem}
+.prof-badge{display:flex;gap:.65rem;align-items:flex-start;background:var(--surface2);
+  border:1px solid var(--border);border-radius:16px;padding:.8rem .85rem}
+.prof-badge .pb-ic{flex:none;line-height:0}
+.prof-badge .pb-ic .svgic{width:26px;height:26px}
+.prof-badge .pb-name{display:block;font-weight:750;font-size:.92rem;line-height:1.3}
+.prof-badge .pb-desc{display:block;color:var(--dim);font-size:.8rem;line-height:1.4;margin-top:.12rem}
+.prof-ach{padding:.8rem 0}
+.prof-ach:first-child{padding-top:0}
+.prof-ach+.prof-ach{border-top:1px solid var(--border)}
+.prof-review{padding:.9rem 0}
+.prof-review:first-child{padding-top:0}
+.prof-review:last-child{padding-bottom:0}
+.prof-review+.prof-review{border-top:1px solid var(--border)}
+.prof-review-head{display:flex;align-items:center;gap:.7rem;min-width:0}
+.prof-review-head .avatar{flex:none}
+.prof-review-who{flex:1;min-width:0}
+.prof-review-name{font-weight:750;font-size:.96rem;overflow-wrap:anywhere}
+.prof-review-meta{color:var(--faint);font-size:.8rem;margin-top:.05rem}
+.prof-review-text{color:var(--dim);font-size:.93rem;line-height:1.6;margin-top:.5rem;overflow-wrap:anywhere}
+.prof-cert-row{display:flex;align-items:center;gap:.85rem;padding:.85rem 0;flex-wrap:wrap}
+.prof-cert-row:first-child{padding-top:0}
+.prof-cert-row:last-child{padding-bottom:0}
+.prof-cert-row+.prof-cert-row{border-top:1px solid var(--border)}
+.prof-cert-row .pc-main{flex:1;min-width:min(200px,100%)}
+.prof-book{scroll-margin-top:5.5rem}
+.prof-wrap .complete-card{border-radius:var(--radius)}
+.prof-grid>.prof-sec{animation:riseIn .36s var(--ease-out) backwards}
+.prof-grid>.prof-sec:nth-child(2){animation-delay:.03s}.prof-grid>.prof-sec:nth-child(3){animation-delay:.06s}
+.prof-grid>.prof-sec:nth-child(4){animation-delay:.09s}.prof-grid>.prof-sec:nth-child(5){animation-delay:.12s}
+.prof-grid>.prof-sec:nth-child(n+6){animation-delay:.15s}
+@media(max-width:640px){
+  .prof-cover{height:96px}
+  .prof-act-row{flex-wrap:nowrap}
+  .prof-act-row .btn{min-width:0;padding:.62rem .35rem;font-size:.88rem;line-height:1.25}
+  .prof-body{padding:0 1.15rem 1.3rem}
+  .prof-head{flex-direction:column;align-items:flex-start;gap:.7rem;margin-top:-46px}
+  .prof-name{font-size:1.42rem}
+  .prof-sec{padding:1.15rem 1.1rem}
+  .prof-stats{padding:.85rem .1rem;border-radius:18px}
+  .prof-stat .ps-num{font-size:1.22rem}
+  .prof-stat .ps-lb{font-size:.72rem}
+  .prof-paid-price{text-align:left}
+}
+@media(max-width:380px){
+  .prof-act-row .btn{font-size:.9rem;padding-left:.55rem;padding-right:.55rem}
+  .prof-stat .ps-ic .svgic{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .prof-menu-panel,.prof-grid>.prof-sec{animation:none}
+  .prof-menu-item:active{transform:none}
+}
+:root[data-motion="reduced"] .prof-menu-panel,
+:root[data-motion="reduced"] .prof-grid>.prof-sec{animation:none}
+
 </style>
 </head>
 <body>
@@ -2689,7 +2873,7 @@ function chip(t,tone){return '<span class="chip '+(tone||"")+'">'+esc(t)+'</span
  hidden defs block after <body>; ic() paints each icon with its
  category gradient. No raw emoji in UI chrome — message
  reactions stay emoji by design (REACTION_EMOJIS). */
-var ICON_GRAD={home:"base",compass:"teal",sparkles:"amber",message:"base",bot:"teal",inbox:"sky",calendar:"rose",card:"green",globe:"sky",user:"base",users:"teal",userPlus:"green",bell:"amber",school:"orange",bookmark:"amber",trophy:"gold",grad:"base",award:"gold",chartUp:"green",bar:"teal",star:"amber",settings:"slate",shield:"teal",phone:"green",video:"base",camera:"sky",mic:"rose",micOff:"slate",volume:"teal",volumeLow:"teal",image:"sky",gift:"rose",book:"orange",target:"rose",list:"sky",flame:"orange",pin:"rose",flag:"red",ban:"red",trash:"red",edit:"sky",lock:"amber",mail:"sky",logout:"slate",login:"slate",refresh:"teal",folder:"amber",file:"sky",fileText:"sky",archive:"slate",download:"teal",arrowUp:"teal",share:"base",x:"slate",plus:"teal",plusCircle:"teal",check:"green",checkCircle:"green",xCircle:"red",alert:"amber",info:"sky",monitor:"slate",smartphone:"base",palette:"rose",layers:"teal",wind:"sky",idCard:"base",cloud:"sky",cloudOff:"slate",wifiOff:"slate",hourglass:"amber",music:"rose",sigma:"base",swap:"base",grid:"teal",key:"amber",map:"green",copy:"sky",clock:"sky",heart:"rose",send:"base",menu:"slate",link:"teal",eye:"sky",sprout:"green",square:"red",search:"sky",back:"slate",chev:"slate",reply:"teal",play:"teal",pause:"amber"};
+var ICON_GRAD={home:"base",compass:"teal",sparkles:"amber",message:"base",bot:"teal",inbox:"sky",calendar:"rose",card:"green",globe:"sky",user:"base",users:"teal",userPlus:"green",bell:"amber",school:"orange",bookmark:"amber",trophy:"gold",grad:"base",award:"gold",chartUp:"green",bar:"teal",star:"amber",settings:"slate",shield:"teal",phone:"green",video:"base",camera:"sky",mic:"rose",micOff:"slate",volume:"teal",volumeLow:"teal",image:"sky",gift:"rose",book:"orange",target:"rose",list:"sky",flame:"orange",pin:"rose",flag:"red",ban:"red",trash:"red",edit:"sky",lock:"amber",mail:"sky",logout:"slate",login:"slate",refresh:"teal",folder:"amber",file:"sky",fileText:"sky",archive:"slate",download:"teal",arrowUp:"teal",share:"base",x:"slate",plus:"teal",plusCircle:"teal",check:"green",checkCircle:"green",xCircle:"red",alert:"amber",info:"sky",monitor:"slate",smartphone:"base",palette:"rose",layers:"teal",wind:"sky",idCard:"base",cloud:"sky",cloudOff:"slate",wifiOff:"slate",hourglass:"amber",music:"rose",sigma:"base",swap:"base",grid:"teal",key:"amber",map:"green",copy:"sky",clock:"sky",heart:"rose",send:"base",menu:"slate",dots:"slate",link:"teal",eye:"sky",sprout:"green",square:"red",search:"sky",back:"slate",chev:"slate",reply:"teal",play:"teal",pause:"amber"};
 var ICON_PATHS={
 home:'<path class="f" fill="@@@" stroke="@@@" d="M12 3.1 20.9 10.4v9.5a1.9 1.9 0 0 1-1.9 1.9H5a1.9 1.9 0 0 1-1.9-1.9v-9.5Z"/><path class="d" d="M9.7 21.8v-6.3a2.3 2.3 0 0 1 4.6 0v6.3Z"/><circle class="d2" cx="7.6" cy="13.4" r="1.45"/><circle class="d2" cx="16.4" cy="13.4" r="1.45"/>',
 compass:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.1"/><path class="d" d="M15.9 8.1 13.5 13.5 8.1 15.9l2.4-5.4Z"/><path class="k" d="M15.9 8.1 13.5 13.5 10.5 10.5Z"/><circle class="k" cx="12" cy="12" r="1.5"/>',
@@ -2773,6 +2957,7 @@ clock:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.2"/><circl
 heart:'<path class="f" fill="@@@" stroke="@@@" d="M12 20.7C5.9 16.5 3.3 13.1 3.3 9.4A4.75 4.75 0 0 1 12 6.5a4.75 4.75 0 0 1 8.7 2.9c0 3.7-2.6 7.1-8.7 11.3Z"/><ellipse class="d2" cx="8.5" cy="9.5" rx="1.45" ry="2.2" transform="rotate(-20 8.5 9.5)"/>',
 send:'<polygon class="f" fill="@@@" stroke="@@@" points="21.7 2.7 14.8 21.3 10.7 13.7 2.7 9.5"/><path class="kd" d="M10.7 13.7 21.7 2.7"/>',
 menu:'<path class="s thick" stroke="@@@" d="M4.3 6.5h15.4M4.3 12h15.4M4.3 17.5h15.4"/>',
+dots:'<circle class="f" fill="@@@" stroke="@@@" cx="5" cy="12" r="2.1"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="2.1"/><circle class="f" fill="@@@" stroke="@@@" cx="19" cy="12" r="2.1"/>',
 link:'<path class="s" stroke="@@@" d="M10.1 13.9a4.7 4.7 0 0 0 6.7 0l2.7-2.7a4.7 4.7 0 0 0-6.7-6.7L11.3 6M13.9 10.1a4.7 4.7 0 0 0-6.7 0l-2.7 2.7a4.7 4.7 0 0 0 6.7 6.7l1.5-1.5"/>',
 eye:'<path class="f" fill="@@@" stroke="@@@" d="M12 5.3c4.9 0 8.5 3.6 9.7 6.7-1.2 3.1-4.8 6.7-9.7 6.7S3.5 15.1 2.3 12C3.5 8.9 7.1 5.3 12 5.3Z"/><circle class="d" cx="12" cy="12" r="3.65"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="1.95"/><circle class="d" cx="13.3" cy="10.7" r=".85"/>',
 sprout:'<path class="f2" fill="@@@" stroke="@@@" d="M12 12.7C12 8.6 9 5.5 3.9 5.3c0 5.1 3.1 8.1 8.1 7.4Z"/><path class="f" fill="@@@" stroke="@@@" d="M12 12.7c0-4.1 3-7.2 8.1-7.4 0 5.1-3.1 8.1-8.1 7.4Z"/><path class="s thick" stroke="@@@" d="M12 12.7V21M5.5 21h13"/>',
@@ -4226,44 +4411,258 @@ function viewMatches(){
   +'</div>';
 }
 
+/* ---------- professional profile (other student + own) ----------
+   Premium profile presentation over the exact same data and
+   actions: cover band, gradient-ring avatar, rating stars,
+   stats strip, tidy action row (Report/Block in the overflow
+   menu) and section cards. Nothing here invents data — counts
+   come from the real collections, empty states stay honest. */
+function profStars(u){
+  var r=ratingOf(u.id);var n=ratingCountOf(u.id);
+  var lit=r?Math.max(0,Math.min(5,Math.round(parseFloat(r)))):0;
+  var stars="";
+  for(var i=0;i<5;i++)stars+='<span class="'+(i<lit?"lit":"off")+'">'+ic("star")+'</span>';
+  return '<span class="prof-stars" role="img" aria-label="'+(r?("Rated "+r+" out of 5 from "+n+" review"+(n===1?"":"s")):"No reviews yet")+'">'+stars+'</span>'
+    +(r?'<span><b>'+r+'</b> <span class="dim">('+n+' review'+(n===1?"":"s")+')</span></span>'
+       :'<span class="dim">No reviews yet</span>');
+}
+function profStats(u){
+  var conns=db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===u.id||c.toId===u.id);}).length;
+  var done=db.sessions.filter(function(s){return s.status==="completed"&&(s.studentId===u.id||s.teacherId===u.id);}).length;
+  return '<div class="prof-stats">'
+    +[["star",u.xp||0,"XP"],["flame",u.streak||0,"Day streak"],["users",conns,"Connections"],["book",done,"Sessions done"]]
+      .map(function(x){return '<div class="prof-stat"><span class="ps-ic" aria-hidden="true">'+ic(x[0])+'</span>'
+        +'<span class="ps-num">'+x[1]+'</span><span class="ps-lb">'+x[2]+'</span></div>';}).join("")
+    +'</div>';
+}
+function profHead(u,own){
+  var showSchool=own||!!(u.privacy&&u.privacy.showSchool);
+  var showCity=own||!!(u.privacy&&u.privacy.showCity);
+  var meta=[];
+  if(showSchool&&u.school)meta.push('<span>'+ic("school")+' '+esc(u.school)+(u.board?' · '+esc(u.board):"")+'</span>');
+  if(showCity&&u.city)meta.push('<span>'+ic("pin")+' '+esc(u.city)+'</span>');
+  if(showSchool&&u.school&&u.schoolVerification!=="verified")
+    meta.push(own
+      ?'<span>'+(u.schoolVerification==="pending"?ic("hourglass")+' School verification pending':'School unverified — verified badge only after admin approval')+'</span>'
+      :'<span class="chip amber">School unverified</span>');
+  if(own&&u.school&&u.schoolVerification==="verified")
+    meta.push('<span>'+ic("checkCircle")+' School verified</span>');
+  var followers=db.follows.filter(function(f){return f.followingId===u.id;}).length;
+  var following=db.follows.filter(function(f){return f.followerId===u.id;}).length;
+  var online=onlineText(u);
+  return '<div class="prof-head"><span class="prof-ava">'+avatar(u,104)+'</span>'
+    +'<div class="prof-id"><h2 class="prof-name">'+esc(u.fullName)
+    +(u.isAdmin?chipI("shield","Admin"):"")+verifiedBadge(u)+'</h2>'
+    +'<p class="prof-handle">@'+esc(u.username)+' · Student ID '+esc(u.studentCode)
+    +(u.age?' · Age '+esc(u.age):"")+(u.className?' · '+esc(u.className):"")+'</p>'
+    +(meta.length?'<p class="prof-meta">'+meta.join("")+'</p>':"")
+    +'<p class="prof-rating">'+profStars(u)+(online?'<span class="dim" aria-hidden="true">·</span>'+online:"")+'</p>'
+    +'<p class="prof-follow"><b>'+followers+'</b> follower'+(followers===1?"":"s")
+    +' · <b>'+following+'</b> following</p>'
+    +'</div></div>';
+}
+function profSection(icon,tone,title,sub,body,cls){
+  return '<section class="card prof-sec'+(cls?" "+cls:"")+'">'
+    +'<div class="prof-sec-head"><span class="set-ic '+(tone||"blue")+'" aria-hidden="true">'+ic(icon)+'</span>'
+    +'<div style="flex:1;min-width:0"><h3 class="prof-sec-title">'+esc(title)+'</h3>'
+    +(sub?'<p class="prof-sec-sub">'+esc(sub)+'</p>':"")+'</div></div>'
+    +body+'</section>';
+}
+function profAbout(u,own){
+  var showSchool=own||!!(u.privacy&&u.privacy.showSchool);
+  var showCity=own||!!(u.privacy&&u.privacy.showCity);
+  var rows=[];
+  if(u.className)rows.push(["grad","Class",esc(u.className)]);
+  if(showSchool&&u.school)rows.push(["school","School",esc(u.school)+(u.board?' · '+esc(u.board):"")]);
+  if(showCity&&u.city)rows.push(["pin","City",esc(u.city)]);
+  if(u.createdAt)rows.push(["calendar","Member since",esc(fmtDate(u.createdAt))]);
+  rows.push(["idCard","Student ID",esc(u.studentCode)]);
+  var body=(u.bio?'<p class="prof-bio">'+esc(u.bio)+'</p>'
+    :'<p class="prof-empty">'+(own?"Add a short bio so students know who you are and what you love learning.":"No bio yet.")
+      +(own?'<br><button class="btn btn-o btn-sm" data-act="go" data-view="edit">'+ic("edit")+' Add bio</button>':"")+'</p>')
+    +'<div class="prof-rows" style="margin-top:.6rem">'
+    +rows.map(function(r){return '<div class="prof-row"><span class="pr-ic" aria-hidden="true">'+ic(r[0])+'</span>'
+      +'<span class="pr-main"><span class="pr-lb">'+r[1]+'</span>'+r[2]+'</span></div>';}).join("")
+    +'</div>';
+  return profSection("user","blue","About","",body);
+}
+function profAvail(u,own){
+  var has=!!(u.availableDays||u.availableTime);
+  var body=has
+    ?'<div class="prof-rows">'
+      +'<div class="prof-row"><span class="pr-ic" aria-hidden="true">'+ic("calendar")+'</span>'
+      +'<span class="pr-main"><span class="pr-lb">Available days</span>'+esc(u.availableDays||"—")+'</span></div>'
+      +'<div class="prof-row"><span class="pr-ic" aria-hidden="true">'+ic("clock")+'</span>'
+      +'<span class="pr-main"><span class="pr-lb">Available time</span>'+esc(u.availableTime||"—")+'</span></div></div>'
+    :'<p class="prof-empty">'+(own?"Add your available days and time so students can book sessions with you.":"Availability not set yet.")
+      +(own?'<br><button class="btn btn-o btn-sm" data-act="go" data-view="edit">'+ic("calendar")+' Add availability</button>':"")+'</p>';
+  return profSection("calendar","rose","Availability",
+    own?"Shown to students booking a session with you":"When sessions can be booked",body);
+}
+function profSkills(u,own){
+  var sk=skillsOf(u.id);
+  var body=sk.length?sk.map(function(s){
+      return '<div class="prof-skill"><p class="prof-skill-name">'+esc(s.skillName)+' '+chip(s.level)+' '+chip(s.category,"gray")+'</p>'
+      +(s.description?'<p class="prof-skill-desc">'+esc(s.description)+'</p>':"")
+      +(s.qualification?'<p class="prof-skill-qual">'+ic("award")+'<span>'+esc(s.qualification)+'</span></p>':"")
+      +'<p class="prof-skill-foot">'
+      +(s.offersExchange?chipI("swap","Free exchange","green"):"")
+      +(s.offersPaid?chipI("card","₹"+s.price+"/hour","amber"):"")
+      +(own?'<button class="btn btn-o btn-sm" data-act="skill-delete" data-id="'+s.id+'">'+ic("trash")+' Remove skill</button>':"")
+      +'</p></div>';}).join("")
+    :'<p class="prof-empty">'+(own?"No skills yet — add your first skill so students can find you.":"No skills listed yet.")
+      +(own?'<br><button class="btn btn-o btn-sm" data-act="go" data-view="edit">'+ic("plus")+' Add a skill</button>':"")+'</p>';
+  return profSection("grad","teal","Skills I Know",own?"What you can teach other students":"What they can teach you",body);
+}
+function profWant(u,own){
+  var w=wantedOf(u.id);
+  var body=w.length
+    ?'<p class="prof-want">'+w.map(function(x){
+        return '<span class="chip blue">'+esc(x.skillName)
+          +(x.category?' <span class="pw-cat">· '+esc(x.category)+'</span>':"")+'</span>';}).join("")+'</p>'
+    :'<p class="prof-empty">'+(own?"Add skills you want to learn so Smart Matches can find your teachers.":"Nothing listed yet.")
+      +(own?'<br><button class="btn btn-o btn-sm" data-act="go" data-view="edit">'+ic("plus")+' Add a skill to learn</button>':"")+'</p>';
+  return profSection("list","sky","Want to Learn",own?"Smart Matches uses this to find your teachers":"Skills they are looking to learn",body);
+}
+function profPaid(u,own){
+  var paid=skillsOf(u.id).filter(function(s){return s.offersPaid&&s.price>0;});
+  var freeOn=!!(db.settings&&db.settings.freeClassEnabled);
+  var body;
+  if(paid.length){
+    body=paid.map(function(s){
+      return '<div class="prof-paid-row"><div class="prof-paid-main">'
+        +'<p class="prof-skill-name">'+esc(s.skillName)+' '+chip(s.level)+'</p>'
+        +(freeOn?'<p style="margin-top:.45rem"><span class="chip free">'+ic("gift")+' First class free</span></p>':"")
+        +'</div><div class="prof-paid-price"><span class="price-num">₹'+esc(s.price)+'</span>'
+        +'<span class="pp-per">per hour'+(freeOn?" after the free first class":"")+'</span></div>'
+        +(own?"":'<button class="btn btn-p btn-sm" data-act="prof-book-skill" data-id="'+u.id+'" data-skill="'+s.id+'">'
+          +(freeOn?"Book free first class":"Book paid class")+'</button>')
+        +'</div>';}).join("");
+  }else{
+    var exchange=skillsOf(u.id).some(function(s){return s.offersExchange;});
+    body='<p class="prof-empty">'
+      +(own?"No paid skills yet. Add a price to a skill in Edit Profile to offer Paid Learning."
+           :exchange?"No paid skills — free skill exchange is open. Book a session below at ₹0."
+                    :"No paid skills listed yet.")
+      +(own?'<br><button class="btn btn-o btn-sm" data-act="go" data-view="edit">'+ic("edit")+' Edit skills</button>':"")
+      +'</p>';
+  }
+  return profSection("card","green","Paid Learning",
+    own?"Your paid skills and prices":(freeOn?"First paid class free per skill · payments are test mode":"Payments are test mode in this version"),
+    body,"prof-span");
+}
+function profBadgesAch(u,own){
+  var badges=badgesOf(u);
+  var ach=db.achievements.filter(function(a){return a.userId===u.id;});
+  var body=(badges.length
+      ?'<div class="prof-badge-grid">'+badges.map(function(b){
+          return '<div class="prof-badge"><span class="pb-ic" aria-hidden="true">'+ic(b[0])+'</span>'
+            +'<span><span class="pb-name">'+esc(b[1])+'</span><span class="pb-desc">'+esc(b[2])+'</span></span></div>';}).join("")+'</div>'
+      :'<p class="prof-empty">'+(own?"Earn badges by adding skills, connecting, completing sessions and posting.":"No badges yet.")+'</p>')
+    +(ach.length?'<div style="margin-top:1.1rem">'+ach.map(function(a){
+        return '<div class="prof-ach"><p class="bold">'+ic("trophy")+' '+esc(a.title)+'</p>'
+          +(a.description?'<p class="dim small" style="margin-top:.2rem">'+esc(a.description)+'</p>':"")
+          +(a.createdAt?'<p class="dim tiny" style="margin-top:.2rem">'+esc(fmtDate(a.createdAt))+'</p>':"")
+          +(own?'<button class="btn btn-o btn-sm" data-act="ach-delete" data-id="'+a.id+'" style="margin-top:.45rem">'+ic("trash")+' Remove</button>':"")
+          +'</div>';}).join("")+'</div>'
+      :(own?'<p class="prof-empty" style="margin-top:1rem">Add your learning achievements — olympiads, performances, projects, anything you are proud of.</p>':""))
+    +(own?'<form data-form="ach-add" class="stack" style="gap:.6rem;margin-top:1rem">'
+        +field("Achievement title",textInput("title","","e.g. School Maths Olympiad — 2nd place","text","required"))
+        +field("Details (optional)",textInput("description","","What did you achieve?"))
+        +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Add achievement</button></form>'
+        +'<div class="row" style="margin-top:1rem">'
+        +'<button class="btn btn-g btn-sm" data-act="go" data-view="leaderboard">'+ic("trophy")+' Leaderboard &amp; badges</button>'
+        +'<button class="btn btn-g btn-sm" data-act="go" data-view="certificates">'+ic("grad")+' My certificates</button></div>'
+      :"");
+  return profSection("award","amber","Achievements & badges",own?"Badges you have earned":"Badges and achievements they have earned",body);
+}
+function profReviews(u,own){
+  var reviews=db.reviews.filter(function(r){return r.teacherId===u.id;})
+    .slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+  var body=reviews.length?reviews.map(function(r){
+      var from=userById(r.fromId);
+      return '<div class="prof-review"><div class="prof-review-head">'
+        +(from?avatar(from,38):"")
+        +'<div class="prof-review-who"><p class="prof-review-name">'+esc(from?from.fullName:"Student")+'</p>'
+        +'<p class="prof-review-meta">'+esc(r.skillName)+(r.createdAt?' · '+esc(ago(r.createdAt)):"")+'</p></div>'
+        +starRow(r.stars)+'</div>'
+        +(r.text?'<p class="prof-review-text">'+esc(r.text)+'</p>':"")
+        +'</div>';}).join("")
+    :'<p class="prof-empty">No reviews yet. '
+      +(own?"Reviews from students you teach will appear here.":"Complete a session to leave the first review.")+'</p>';
+  return profSection("star","amber","Reviews",
+    reviews.length?(reviews.length+" review"+(reviews.length===1?"":"s")+" from completed sessions"):"",body);
+}
+function profCerts(u,own,cls){
+  var certs=db.certs.filter(function(c){return c.userId===u.id;});
+  if(!own&&!certs.length)return "";
+  var body=certs.length?certs.map(function(c){
+      return '<div class="prof-cert-row"><span class="set-ic amber" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center">'+ic("grad")+'</span>'
+        +'<div class="pc-main"><p class="bold">'+esc(c.skillName)+'</p>'
+        +'<p class="dim small">'+esc(c.certCode)+' · '+esc(c.sessions)+' sessions'
+        +(c.createdAt?' · '+esc(fmtDate(c.createdAt)):"")+'</p></div>'
+        +chipI("checkCircle","Verified certificate","green")+'</div>';}).join("")
+    :'<p class="prof-empty">No certificates yet — complete 3 sessions of the same skill to earn one.'
+      +'<br><button class="btn btn-o btn-sm" data-act="go" data-view="certificates">'+ic("grad")+' My certificates</button></p>';
+  return profSection("grad","amber","Certificates","Earned from completed sessions",body,cls||"");
+}
+function profMatchChip(m,u){
+  if(!m||m.id===u.id)return "";
+  var info=matchInfo(m,u);
+  if(info.perfect)return '<span class="chip free">'+ic("sparkles")+' Perfect skill match — you can teach each other</span>';
+  var chips="";
+  if(info.theyTeachMe.length)chips+=chipI("target","Can teach you "+info.theyTeachMe.map(function(s){return s.skillName;}).join(", "),"teal");
+  if(info.iTeachThem.length)chips+=chipI("users","You can teach them "+info.iTeachThem.map(function(w){return w.skillName;}).join(", "),"blue");
+  return chips;
+}
+
 /* ---------- student profile & booking ---------- */
 function viewStudent(){
   var m=me();var u=userById(ui.studentId);
-  if(!u)return '<div class="view">'+emptyState("user","Student not found","This profile may have been removed.",emptyBtn("explore","Back to Explore",true))+'</div>';
-  var sk=skillsOf(u.id);var rating=ratingOf(u.id);
-  var reviews=db.reviews.filter(function(r){return r.teacherId===u.id;});
+  if(!u)return '<div class="view prof-wrap">'+emptyState("user","Student not found","This profile may have been removed.",emptyBtn("explore","Back to Explore",true))+'</div>';
+  if(m&&u.id===m.id)return viewProfile();
+  var sk=skillsOf(u.id);
   var conn=connBetween(m.id,u.id);
   var today=new Date().toISOString().slice(0,10);
-  return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="explore" style="align-self:flex-start">← Back to Explore</button>'
-  +'<div class="card profile-hero"><div class="row" style="align-items:flex-start">'+avatar(u,84)
-  +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(u.fullName)+' '+verifiedBadge(u)+'</h2>'
-  +'<p class="dim small">@'+esc(u.username)+' · Student ID '+esc(u.studentCode)+(u.age?' · Age '+u.age:"")+(u.className?' · '+esc(u.className):"")+(u.privacy.showCity&&u.city?' · '+ic("pin")+' '+esc(u.city):"")+'</p>'
-  +'<p class="small" style="margin-top:.3rem">'+ratingHtml(u)+' <span class="dim">·</span> '+onlineText(u)+'</p>'
-  +'<p class="row" style="gap:.4rem;margin-top:.55rem">'+chipI("star",u.xp+" XP","teal")+firstFreeChip(u)+exchangeChip(u)+'</p>'
-  +(u.privacy.showSchool&&u.school?'<p class="small dim" style="margin-top:.3rem">'+ic("school")+' '+esc(u.school)+(u.board?' · '+esc(u.board):"")+(u.schoolVerification!=="verified"?' · <span class="chip amber">School unverified</span>':"")+'</p>':"")
-  +(u.bio?'<p style="margin-top:.6rem">'+esc(u.bio)+'</p>':"")
-  +'<p class="dim small" style="margin-top:.5rem">'+ic("calendar")+' Available: '+esc(u.availableDays||"—")+' · '+esc(u.availableTime||"—")+'</p></div></div>'
-  +'<div class="row" style="margin-top:1.1rem">'
-  +(isConnected(m.id,u.id)?'<button class="btn btn-p" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button> '+callPairHtml(u,"label-lg")+' '
-    :conn&&conn.status==="pending"?'<button class="btn btn-o" disabled>'+ic("hourglass")+' Request pending</button>'
-    :'<button class="btn btn-p" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Connect</button>')
-  +'<button class="btn btn-g" data-act="toggle-follow" data-id="'+u.id+'">'+(isFollowing(m.id,u.id)?ic("check")+" Following":ic("plus")+" Follow")+'</button>'
-  +'<button class="btn btn-g" data-act="toggle-save" data-id="'+u.id+'">'+(isSaved(m.id,u.id)?ic("bookmark","ic-fill")+" Saved":ic("bookmark","ic-off")+" Save profile")+'</button>'
-  +'<button class="btn btn-g" data-act="toggle-fav" data-id="'+u.id+'">'+(db.favTeachers.some(function(f){return f.userId===m.id&&f.teacherId===u.id;})?ic("star","ic-fill")+" Favourite teacher":ic("star","ic-off")+" Favourite teacher")+'</button>'
-  +'<button class="btn btn-o" data-act="report-open" data-id="'+u.id+'">'+ic("flag")+' Report</button>'
-  +'<button class="btn btn-o" data-act="block-user" data-id="'+u.id+'">'+ic("ban")+' Block</button></div>'
-  +'<p class="dim tiny" style="margin-top:.7rem">Phone numbers and emails are never shown publicly on Skill Swap.</p></div>'
-  +'<div class="grid g2"><div class="card stack" style="gap:.8rem"><h3 class="black">'+ic("grad")+' Skills I Know</h3>'
-  +(sk.length?sk.map(function(s){return '<div style="border-bottom:1px solid var(--border);padding-bottom:.7rem"><p class="bold">'+esc(s.skillName)+' '+chip(s.level)+' '+chip(s.category,"gray")+'</p>'
-    +'<p class="dim small" style="margin-top:.3rem">'+esc(s.description||"")+'</p>'
-    +'<p class="small" style="margin-top:.3rem">'+(s.offersExchange?chipI("swap","Free exchange","green"):"")+' '+(s.offersPaid?chipI("card","₹"+s.price+"/hour","amber"):"")+'</p></div>';}).join("")
-    :'<p class="dim small">No skills listed yet.</p>')+'</div>'
-  +'<div class="card stack" style="gap:.8rem"><h3 class="black">'+ic("list")+' Skills I Want to Learn</h3><p>'+wantChips(u)+'</p>'
-  +'<h3 class="black" style="margin-top:.5rem">'+ic("award")+' Badges</h3><p class="row">'+(badgesOf(u).length?badgesOf(u).map(function(b){return chipI(b[0],b[1],"amber");}).join(""):'<span class="dim small">No badges yet</span>')+'</p>'
-  +'<h3 class="black" style="margin-top:.5rem">'+ic("star")+' Reviews</h3>'
-  +(reviews.length?reviews.map(function(r){var from=userById(r.fromId);return '<p class="small" style="border-bottom:1px solid var(--border);padding-bottom:.5rem">'+starRow(r.stars)+' <b>'+esc(from?from.fullName:"Student")+'</b> · '+esc(r.skillName)+'<br><span class="dim">'+esc(r.text)+'</span></p>';}).join("")
-    :'<p class="dim small">No reviews yet. Complete a session to leave the first review.</p>')+'</div></div>'
-  +'<div class="card solid stack" style="gap:1rem"><h3 class="black" style="font-size:1.2rem">'+ic("calendar")+' Book a session with '+esc(u.fullName.split(" ")[0])+'</h3>'
+  var chips=profMatchChip(m,u)+firstFreeChip(u)+exchangeChip(u);
+  var primary=isConnected(m.id,u.id)
+    ?'<button class="btn btn-p prof-main" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button>'
+      +callPairHtml(u,"label-lg")
+    :conn&&conn.status==="pending"
+      ?'<button class="btn btn-o prof-main" disabled>'+ic("hourglass")+' Request pending</button>'
+      :'<button class="btn btn-p prof-main" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Connect</button>';
+  return '<div class="view stack prof-wrap">'
+  +'<button class="btn btn-g btn-sm prof-back" data-act="go" data-view="explore">'+ic("back")+' Back to Explore</button>'
+  +'<section class="card prof-hero"><div class="prof-cover" aria-hidden="true"></div><div class="prof-body">'
+  +profHead(u,false)
+  +(chips?'<p class="prof-chips">'+chips+'</p>':"")
+  +profStats(u)
+  +'<div class="prof-actions"><div class="prof-act-row">'+primary
+  +'<button class="btn btn-o" data-act="toggle-follow" data-id="'+u.id+'">'+(isFollowing(m.id,u.id)?ic("check")+" Following":ic("plus")+" Follow")+'</button></div>'
+  +'<div class="prof-act-row">'
+  +'<button class="btn btn-o" data-act="toggle-save" data-id="'+u.id+'">'+(isSaved(m.id,u.id)?ic("bookmark","ic-fill")+" Saved":ic("bookmark","ic-off")+" Save profile")+'</button>'
+  +'<button class="btn btn-o" data-act="toggle-fav" data-id="'+u.id+'">'+(db.favTeachers.some(function(f){return f.userId===m.id&&f.teacherId===u.id;})?ic("star","ic-fill")+" Favourite teacher":ic("star","ic-off")+" Favourite teacher")+'</button>'
+  +'<details class="prof-menu"><summary class="btn btn-o prof-more" aria-label="More options for '+esc(u.fullName)+'" title="More options">'+ic("dots")+'</summary>'
+  +'<div class="prof-menu-panel" role="menu">'
+  +'<button type="button" class="prof-menu-item" role="menuitem" data-act="report-open" data-id="'+u.id+'">'+ic("flag")+' Report</button>'
+  +'<button type="button" class="prof-menu-item danger" role="menuitem" data-act="block-user" data-id="'+u.id+'">'+ic("ban")+' Block</button>'
+  +'</div></details></div></div>'
+  +'<p class="prof-note">Phone numbers and emails are never shown publicly on Skill Swap.</p>'
+  +'</div></section>'
+  +'<div class="prof-grid">'
+  +profAbout(u,false)
+  +profAvail(u,false)
+  +profSkills(u,false)
+  +profWant(u,false)
+  +profPaid(u,false)
+  +profBadgesAch(u,false)
+  +profReviews(u,false)
+  +profCerts(u,false,"prof-span")
+  +'</div>'
+  +'<section class="card prof-sec prof-book" id="prof-book">'
+  +'<div class="prof-sec-head"><span class="set-ic rose" aria-hidden="true">'+ic("calendar")+'</span>'
+  +'<div style="flex:1;min-width:0"><h3 class="prof-sec-title">Book a session with '+esc(u.fullName.split(" ")[0])+'</h3>'
+  +'<p class="prof-sec-sub">Free skill exchange, or Paid Learning with the first class free.</p></div></div>'
   +(sk.length?'<form data-form="book" class="stack" style="gap:1rem"><input type="hidden" name="teacherId" value="'+u.id+'">'
     +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'
     +field("Skill",selectInput("skillId",sk.map(function(s){return [s.id,s.skillName+" ("+s.level+")"+(s.offersPaid?" · ₹"+s.price+"/hr":" · Free exchange")];}),ui.bookSkillId||sk[0].id))
@@ -4274,9 +4673,18 @@ function viewStudent(){
     +'</div>'
     +'<p class="noticebox small">'+ic("gift")+' <b>First Class FREE:</b> your first paid class with this teacher for a skill is free ('+db.settings.freeClassDurationMins+' min intro'+(db.settings.freeClassEnabled?"":", offer currently off")+'). After that, paid sessions show the full price, platform fee ('+db.settings.commissionPct+'%) and teacher earnings before you confirm. Payments are test mode in this version.</p>'
     +'<button class="btn btn-p" type="submit">Send learning request / Book session</button></form>'
-    :'<p class="dim">This student has not listed any teachable skills yet.</p>')
-  +'</div></div>';
+    :'<p class="prof-empty">This student has not listed any teachable skills yet.</p>')
+  +'</section></div>';
 }
+/* Close the profile overflow menu on outside tap or after
+   choosing Report/Block (their own handlers still run). */
+document.addEventListener("click",function(e){
+  var menus=document.querySelectorAll("details.prof-menu[open]");
+  if(!menus.length||!e.target||typeof e.target.closest!=="function")return;
+  menus.forEach(function(d){
+    if(!d.contains(e.target)||e.target.closest(".prof-menu-panel button"))d.removeAttribute("open");
+  });
+});
 
 /* ---------- messages (WhatsApp/Instagram style), requests, notifications ---------- */
 
@@ -6072,61 +6480,51 @@ function viewFeed(){
 
 /* ---------- profile, edit, saved ---------- */
 function viewProfile(){
-  var m=me();var sk=skillsOf(m.id);var badges=badgesOf(m);
-  var ach=db.achievements.filter(function(a){return a.userId===m.id;});
+  var m=me();
   var prog=db.progress.filter(function(p){return p.userId===m.id;});
-  var followers=db.follows.filter(function(f){return f.followingId===m.id;}).length;
-  var following=db.follows.filter(function(f){return f.followerId===m.id;}).length;
-  return '<div class="view stack">'
-  +pageHead("My Profile","This is how other students see you on Skill Swap.",emptyBtn("edit","Edit Profile",true))
-  +'<div class="card profile-hero"><div class="row" style="align-items:flex-start">'+avatar(m,84)
-  +'<div style="flex:1;min-width:200px"><h2 class="black" style="font-size:1.6rem">'+esc(m.fullName)+' '+(m.isAdmin?chipI("shield","Admin"):"")+' '+verifiedBadge(m)+'</h2>'
-  +'<p class="dim small">@'+esc(m.username)+' · Student ID '+esc(m.studentCode)+' · Age '+m.age+(m.className?' · '+esc(m.className):"")+(m.city?' · '+ic("pin")+' '+esc(m.city):"")+'</p>'
-  +'<p class="small" style="margin-top:.3rem">'+ratingHtml(m)+' <span class="dim">·</span> '+onlineText(m)+'</p>'
-  +'<p class="row" style="gap:.4rem;margin-top:.55rem">'+chipI("star",m.xp+" XP","teal")+chipI("flame",m.streak+" day streak","blue")+chipI("users",followers+" followers","gray")+chip(following+" following","gray")+'</p>'
-  +(m.school?'<p class="small dim" style="margin-top:.3rem">'+ic("school")+' '+esc(m.school)+(m.board?' · '+esc(m.board):"")+' · '+(m.schoolVerification==="verified"?ic("checkCircle")+" School verified":m.schoolVerification==="pending"?ic("hourglass")+" School verification pending":"School unverified — verified badge only after admin approval")+'</p>':"")
-  +(m.bio?'<p style="margin-top:.6rem">'+esc(m.bio)+'</p>':"")
-  +'<p class="dim small" style="margin-top:.5rem">'+ic("calendar")+' Available: '+esc(m.availableDays||"—")+' · '+esc(m.availableTime||"—")+'</p></div></div>'
-  +'<div class="row" style="margin-top:1.1rem"><button class="btn btn-o" data-act="go" data-view="settings">'+ic("settings")+' Settings</button>'
-  +'<button class="btn btn-g" data-act="go" data-view="schools">'+ic("school")+' School Directory</button>'
-  +'<button class="btn btn-g" data-act="go" data-view="achievements">'+ic("award")+' Achievements</button>'
-  +'<button class="btn btn-g" data-act="go" data-view="progress">'+ic("chartUp")+' Skill Progress</button>'
-  +'<button class="btn btn-g" data-act="go" data-view="favourites">'+ic("star")+' Favourites &amp; Wishlist</button>'
-  +'<button class="btn btn-g" data-act="go" data-view="saved">'+ic("bookmark")+' Saved Profiles</button>'
-  +'<button class="btn btn-o" data-act="toggle-online">'+(m.presenceHidden?'<span class="pres-dot off" aria-hidden="true"></span>You appear Offline — tap to go Online':'<span class="pres-dot on" aria-hidden="true"></span>You are Online — tap to go Offline')+'</button>'
-  +'<button class="btn btn-red" data-act="logout">'+ic("logout")+' Log out</button></div></div>'
+  var progressCard=profSection("chartUp","green","Skill Progress Tracker","How much of each skill you have completed",
+    (prog.length?prog.map(function(p){return '<div style="margin-bottom:1rem"><div class="spread"><p class="bold small">'+esc(p.skillName)+'</p><p class="dim small">'+p.percent+'% complete</p></div>'
+      +'<div class="progress" style="margin:.4rem 0"><div style="width:'+p.percent+'%"></div></div>'
+      +'<div class="row"><button class="btn btn-g btn-sm" data-act="prog-minus" data-id="'+p.id+'">− 10%</button>'
+      +'<button class="btn btn-g btn-sm" data-act="prog-plus" data-id="'+p.id+'">+ 10%</button>'
+      +'<button class="btn btn-o btn-sm" data-act="prog-delete" data-id="'+p.id+'">'+ic("trash")+' Remove</button></div></div>';}).join("")
+      :'<p class="prof-empty">Track how much of each skill you have completed.</p>')
+    +'<form data-form="prog-add" class="stack" style="gap:.6rem;margin-top:.4rem"><div class="grid" style="grid-template-columns:1fr 110px">'
+    +field("Skill",textInput("skillName","","e.g. Guitar","text","required"))
+    +field("Done %",textInput("percent","10","","number",'min="0" max="100" required'))+'</div>'
+    +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Track this skill</button></form>');
+  return '<div class="view stack prof-wrap">'
+  +'<section class="card prof-hero"><div class="prof-cover" aria-hidden="true"></div><div class="prof-body">'
+  +profHead(m,true)
+  +profStats(m)
+  +'<div class="prof-actions">'
+  +'<div class="prof-act-row"><button class="btn btn-p prof-main" data-act="go" data-view="edit">'+ic("edit")+' Edit Profile</button>'
+  +'<button class="btn btn-o" data-act="go" data-view="settings">'+ic("settings")+' Settings</button></div>'
+  +'<div class="prof-quick">'
+  +[["schools","school","School Directory"],["achievements","award","Achievements"],["progress","chartUp","Skill Progress"],["favourites","star","Favourites &amp; Wishlist"],["saved","bookmark","Saved Profiles"]]
+    .map(function(q){return '<button class="btn btn-o" data-act="go" data-view="'+q[0]+'">'+ic(q[1])+'<span>'+q[2]+'</span></button>';}).join("")
+  +'</div>'
+  +'<div class="prof-act-row"><button class="btn btn-o prof-main" data-act="toggle-online">'
+  +(m.presenceHidden?'<span class="pres-dot off" aria-hidden="true"></span>You appear Offline — tap to go Online'
+                    :'<span class="pres-dot on" aria-hidden="true"></span>You are Online — tap to go Offline')
+  +'</button><button class="btn btn-red" data-act="logout">'+ic("logout")+' Log out</button></div>'
+  +'</div>'
+  +'<p class="prof-note">This is how other students see you on Skill Swap.</p>'
+  +'</div></section>'
   +completenessCard(m)
-  +'<div class="grid g2"><div class="card stack" style="gap:.8rem"><h3 class="black">'+ic("grad")+' Skills I Know</h3>'
-  +(sk.length?sk.map(function(s){return '<div style="border-bottom:1px solid var(--border);padding-bottom:.7rem"><p class="bold">'+esc(s.skillName)+' '+chip(s.level)+' '+chip(s.category,"gray")+'</p>'
-    +'<p class="dim small" style="margin-top:.3rem">'+esc(s.description||"")+'</p><p class="small" style="margin-top:.3rem">'+(s.offersExchange?chipI("swap","Free exchange","green"):"")+' '+(s.offersPaid?chipI("card","₹"+s.price+"/hour","amber"):"")+'</p>'
-    +'<button class="btn btn-o btn-sm" data-act="skill-delete" data-id="'+s.id+'" style="margin-top:.5rem">'+ic("trash")+' Remove skill</button></div>';}).join("")
-    :'<p class="dim small">No skills yet — add your first skill in Edit Profile so students can find you.</p>')
-  +'<h3 class="black" style="margin-top:.4rem">'+ic("list")+' Skills I Want to Learn</h3><p>'+wantChips(m)+'</p></div>'
-  +'<div class="card stack" style="gap:.8rem"><h3 class="black">'+ic("award")+' My badges</h3>'
-  +(badges.length?badges.map(function(b){return '<p class="small">'+chipI(b[0],b[1],"amber")+' <span class="dim">'+esc(b[2])+'</span></p>';}).join("")
-    :'<p class="dim small">Earn badges by adding skills, connecting, completing sessions and posting.</p>')
-  +'<button class="btn btn-g btn-sm" data-act="go" data-view="leaderboard" style="align-self:flex-start">'+ic("trophy")+' Leaderboard &amp; badges</button>'
-  +'<button class="btn btn-g btn-sm" data-act="go" data-view="certificates" style="align-self:flex-start">'+ic("grad")+' My certificates</button></div></div>'
-  +'<div class="grid g2"><div class="card stack" style="gap:.8rem"><h3 class="black">'+ic("trophy")+' Student Achievements</h3>'
-  +(ach.length?ach.map(function(a){return '<div style="border-bottom:1px solid var(--border);padding-bottom:.6rem"><p class="bold">'+esc(a.title)+'</p><p class="dim small">'+esc(a.description||"")+'</p>'
-    +'<button class="btn btn-o btn-sm" data-act="ach-delete" data-id="'+a.id+'" style="margin-top:.4rem">'+ic("trash")+' Remove</button></div>';}).join("")
-    :'<p class="dim small">Add your learning achievements — olympiads, performances, projects, anything you are proud of.</p>')
-  +'<form data-form="ach-add" class="stack" style="gap:.6rem">'+field("Achievement title",textInput("title","","e.g. School Maths Olympiad — 2nd place","text","required"))
-  +field("Details (optional)",textInput("description","","What did you achieve?"))
-  +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Add achievement</button></form></div>'
-  +'<div class="card stack" style="gap:.8rem"><h3 class="black">'+ic("chartUp")+' Skill Progress Tracker</h3>'
-  +(prog.length?prog.map(function(p){return '<div><div class="spread"><p class="bold small">'+esc(p.skillName)+'</p><p class="dim small">'+p.percent+'% complete</p></div>'
-    +'<div class="progress" style="margin:.4rem 0"><div style="width:'+p.percent+'%"></div></div>'
-    +'<div class="row"><button class="btn btn-g btn-sm" data-act="prog-minus" data-id="'+p.id+'">− 10%</button>'
-    +'<button class="btn btn-g btn-sm" data-act="prog-plus" data-id="'+p.id+'">+ 10%</button>'
-    +'<button class="btn btn-o btn-sm" data-act="prog-delete" data-id="'+p.id+'">'+ic("trash")+' Remove</button></div></div>';}).join("")
-    :'<p class="dim small">Track how much of each skill you have completed.</p>')
-  +'<form data-form="prog-add" class="stack" style="gap:.6rem"><div class="grid" style="grid-template-columns:1fr 110px">'
-  +field("Skill",textInput("skillName","","e.g. Guitar","text","required"))
-  +field("Done %",textInput("percent","10","","number",'min="0" max="100" required'))+'</div>'
-  +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Track this skill</button></form></div></div>'
-  +'</div>';
+  +'<div class="prof-grid">'
+  +profAbout(m,true)
+  +profAvail(m,true)
+  +profSkills(m,true)
+  +profWant(m,true)
+  +profPaid(m,true)
+  +profBadgesAch(m,true)
+  +progressCard
+  +profReviews(m,true)
+  +profCerts(m,true)
+  +'</div></div>';
 }
+
 function viewEdit(){
   var m=me();
   return '<div class="view stack"><button class="btn btn-g btn-sm" data-act="go" data-view="profile" style="align-self:flex-start">← Back to My Profile</button>'
@@ -9650,6 +10048,17 @@ document.addEventListener("click",function(e){
   switch(act){
     case "view-student":ui.studentId=id;go("student");break;
     case "book-teacher":ui.studentId=id;ui.bookSkillId=el.getAttribute("data-skill")||null;go("student");toast("Choose Paid Learning + date/time below to book your free first class");break;
+    case "prof-book-skill":{
+      var bookForm=document.querySelector('[data-form="book"]');
+      if(bookForm){
+        var skillSel=bookForm.querySelector('[name="skillId"]');
+        if(skillSel&&el.getAttribute("data-skill"))skillSel.value=el.getAttribute("data-skill");
+        var methodSel=bookForm.querySelector('[name="method"]');
+        if(methodSel)methodSel.value="paid";
+        bookForm.scrollIntoView({behavior:"smooth",block:"start"});
+        toast("Paid Learning selected below — pick a date and time to book.");
+      }
+      break;}
     case "connect":sendConnection(m,id);break;
     case "open-chat":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
