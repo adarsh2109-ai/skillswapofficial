@@ -488,13 +488,13 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .composer-hidden{display:none!important}
 /* Typing indicator (header + bubble + chat-list preview) */
 .typing-text{color:var(--green);font-weight:700}
-.tdots i{font-style:normal;display:inline-block;animation:tdotBounce 1.2s ease-in-out infinite}
+.tdots i{font-style:normal;display:inline-block;animation:tdotPulse 1.2s ease-in-out infinite}
 .tdots i:nth-child(2){animation-delay:.15s}
 .tdots i:nth-child(3){animation-delay:.3s}
-@keyframes tdotBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-2px);opacity:1}}
+@keyframes tdotPulse{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-1.5px);opacity:1}}
 #typing-slot{display:flex}
 .chat-body .typing-bubble{display:flex;gap:5px;align-items:center;padding:.75rem .95rem}
-.typing-bubble span{width:8px;height:8px;border-radius:999px;background:#3b82f6;animation:tdotBounce 1.2s ease-in-out infinite}
+.typing-bubble span{width:8px;height:8px;border-radius:999px;background:#3b82f6;animation:tdotPulse 1.2s ease-in-out infinite}
 .typing-bubble span:nth-child(2){animation-delay:.15s;background:#14b8a6}
 .typing-bubble span:nth-child(3){animation-delay:.3s;background:#22c55e}
 .cr-preview.typing{color:var(--green);font-weight:700}
@@ -948,7 +948,7 @@ body.pip-mode .call-float-bar .call-float-btn{display:none}
    call floats, the page behind drops its expensive paint work:
    backdrop blurs (re-blurred every frame the window moves over
    the dock/topbar; the backgrounds are ~94% opaque, so nothing
-   visibly changes), dock bounce/glow, the whole-view enter
+   visibly changes), dock glide/glow, the whole-view enter
    animation that every background re-render replays, permanent
    will-change layers, and infinite pulse/shine animations.
    Everything returns the moment the call is full screen or ends
@@ -958,10 +958,9 @@ body.call-floating .view{animation:none}
 body.call-floating .bottomnav button .ic,body.call-floating .navitem .nic,body.call-floating .navitem>span:first-child,body.call-floating .dock-pill{will-change:auto}
 body.call-floating .bottomnav button.active .ic{filter:none;box-shadow:0 5px 14px rgba(37,99,235,.4)}
 body.call-floating .dock-pill{box-shadow:0 4px 12px rgba(37,99,235,.4)}
-body.call-floating .bottomnav button.dock-pop .ic,body.call-floating .bottomnav button.dock-pop .lb,
-body.call-floating .bottomnav button.dock-pop::before,body.call-floating .bottomnav button.dock-pop::after,
-body.call-floating .navitem.dock-pop .nic,body.call-floating .navitem.dock-pop>span:first-child,
-body.call-floating .navitem.dock-pop::after{animation:none}
+body.call-floating .bottomnav button .ic,body.call-floating .bottomnav button .lb,
+body.call-floating .navitem,body.call-floating .navitem .nic,
+body.call-floating .navitem>span:first-child{transition:none}
 body.call-floating .skel::after,body.call-floating .tdots i,body.call-floating .typing-bubble span,body.call-floating .rec-dot{animation-play-state:paused}
 /* WhatsApp-style tap on the main video to hide/show all call options. */
 .call-overlay .call-controls,.call-overlay .call-center,.call-overlay .call-min-btn,.call-overlay .call-pip-btn{transition:opacity .3s ease,transform .3s ease}
@@ -1127,7 +1126,7 @@ html,body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-a
 @media print{.ptr-indicator{display:none!important}}
 
 /* ============================================================
-   VISIBLE POLISH: bouncy glowy dock tap, professional Settings,
+   VISIBLE POLISH: smooth gliding dock tap, professional Settings,
    stronger Dashboard hierarchy. Transform/opacity/filter only.
    ============================================================ */
 .card{box-shadow:var(--shadow-sm)}
@@ -1143,43 +1142,16 @@ html,body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-a
 .stat-grid>.card:nth-child(4){border-top-color:#5eead4}
 .stat-grid .stat-num{font-size:2rem;font-weight:800}
 
-/* --- Dock: bouncy spring + blue-teal glow ring on tap --- */
+/* --- Dock: calm glide, soft blue-teal glow on the active item --- */
 .bottomnav{box-shadow:0 14px 34px rgba(2,8,23,.55),0 0 0 1px rgba(45,212,191,.12)}
-.bottomnav button .ic{position:relative;will-change:transform}
+.bottomnav button .ic{position:relative}
 .bottomnav button.active{color:var(--teal-500)}
-.bottomnav button.active .ic{background:var(--grad);box-shadow:0 0 0 2px rgba(45,212,191,.65),0 6px 18px rgba(37,99,235,.65),0 0 22px rgba(20,184,166,.55);filter:drop-shadow(0 0 6px rgba(45,212,191,.8))}
-.bottomnav button.active .lb{text-shadow:0 0 10px rgba(45,212,191,.75)}
-.bottomnav button::before,.bottomnav button::after{
-  content:"";position:absolute;left:50%;top:.12rem;width:2.6rem;height:2rem;margin-left:-1.3rem;
-  border-radius:999px;border:2px solid rgba(45,212,191,.95);
-  box-shadow:0 0 14px rgba(45,212,191,.8),inset 0 0 10px rgba(59,130,246,.55);
-  opacity:0;pointer-events:none;z-index:0}
+.bottomnav button.active .ic{background:var(--grad);box-shadow:0 0 0 1px rgba(45,212,191,.45),0 6px 16px rgba(37,99,235,.5),0 0 16px rgba(20,184,166,.35)}
 .bottomnav button .badge{z-index:2}
-@keyframes dockBounce{
-  0%{transform:scale(.78) translateY(2px)}
-  35%{transform:scale(1.38) translateY(-7px)}
-  55%{transform:scale(.9) translateY(1px)}
-  72%{transform:scale(1.16) translateY(-3px)}
-  86%{transform:scale(.97) translateY(0)}
-  100%{transform:scale(1) translateY(0)}}
-@keyframes dockLabelBounce{
-  0%{transform:scale(.9)}40%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}
-@keyframes dockRing{
-  0%{transform:scale(.45);opacity:.95}
-  70%{opacity:.45}
-  100%{transform:scale(2.1);opacity:0}}
-.bottomnav button.dock-pop .ic{animation:dockBounce .62s cubic-bezier(.34,1.56,.64,1) both}
-.bottomnav button.dock-pop .lb{animation:dockLabelBounce .62s cubic-bezier(.34,1.56,.64,1) both}
-.bottomnav button.dock-pop::after{animation:dockRing .65s ease-out both}
-.bottomnav button.dock-pop::before{animation:dockRing .65s ease-out .14s both;border-color:rgba(96,165,250,.9)}
-/* Sidebar / drawer items get the same bounce + glow */
+/* Sidebar / drawer: same calm treatment, gentle glow only */
 .navitem{position:relative}
-.navitem .nic,.navitem>span:first-child{will-change:transform}
-.navitem.active{box-shadow:inset 0 0 0 1px rgba(45,212,191,.35),0 0 16px rgba(20,184,166,.25)}
-.navitem.active .nic,.navitem.active>span:first-child{box-shadow:0 0 0 2px rgba(45,212,191,.6),0 0 16px rgba(20,184,166,.55)}
-.navitem::after{content:"";position:absolute;left:.6rem;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:999px;border:2px solid rgba(45,212,191,.95);box-shadow:0 0 14px rgba(45,212,191,.8);opacity:0;pointer-events:none}
-.navitem.dock-pop .nic,.navitem.dock-pop>span:first-child{animation:dockBounce .62s cubic-bezier(.34,1.56,.64,1) both}
-.navitem.dock-pop::after{animation:dockRing .65s ease-out both}
+.navitem.active{box-shadow:inset 0 0 0 1px rgba(45,212,191,.3),0 0 12px rgba(20,184,166,.18)}
+.navitem.active .nic,.navitem.active>span:first-child{box-shadow:0 0 0 1px rgba(45,212,191,.45),0 4px 12px rgba(20,184,166,.35)}
 
 /* --- Settings: professional grouped screen --- */
 .set-wrap{max-width:46rem;margin:0 auto;width:100%}
@@ -1210,7 +1182,7 @@ label.set-switch-row{cursor:pointer}
 .set-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .set-switch .track{position:absolute;inset:0;border-radius:999px;background:var(--surface3);transition:background-color .2s ease;pointer-events:none}
 .set-switch .track::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:999px;background:#fff;
-  box-shadow:0 2px 6px rgba(2,8,23,.35);transition:transform .22s cubic-bezier(.34,1.4,.64,1)}
+  box-shadow:0 2px 6px rgba(2,8,23,.35);transition:transform .22s cubic-bezier(.22,1,.36,1)}
 .set-switch input:checked+.track{background:var(--grad)}
 .set-switch input:checked+.track::after{transform:translateX(21px)}
 .set-switch input:focus-visible+.track{outline:2px solid var(--accent-500);outline-offset:2px}
@@ -1231,7 +1203,7 @@ label.set-switch-row{cursor:pointer}
   border:1px solid var(--border-strong);border-radius:22px;
   box-shadow:0 18px 42px rgba(2,8,23,.45),0 0 0 1px rgba(45,212,191,.10);
   padding:1rem 1.05rem 1.05rem;
-  animation:updIn .34s cubic-bezier(.34,1.4,.64,1) both;
+  animation:updIn .34s cubic-bezier(.22,1,.36,1) both;
 }
 @media(min-width:1024px){.upd-banner{left:auto;right:1.4rem;margin:0;bottom:calc(1.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:24rem}}
 @keyframes updIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
@@ -1259,7 +1231,7 @@ label.set-switch-row{cursor:pointer}
    scale, blue + teal tokens, consistent page headers, empty
    states, trust badges and micro-interactions on every screen.
    This layer refines the components above; it removes nothing:
-   dock bounce/glow, Instagram Messages, calls, presence,
+   dock glide/glow, Instagram Messages, calls, presence,
    Settings groups and the update prompt all keep working.
    ============================================================ */
 :root{
@@ -1404,7 +1376,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:url("data:
 .logo-mark{border-radius:13px;box-shadow:0 8px 20px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .drawer-panel{border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
 
-/* --- Dock: premium glass, bounce/glow kept --- */
+/* --- Dock: premium glass, smooth glide kept --- */
 .bottomnav{-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);padding:.5rem .55rem}
 .bottomnav button{font-size:.6rem;font-weight:600;letter-spacing:.01em}
 .bottomnav button.active{font-weight:800}
@@ -1580,70 +1552,802 @@ h2 .svgic,h3 .svgic,h4 .svgic{vertical-align:-.14em}
 .tab .svgic{width:1.05em;height:1.05em}
 
 /* ============================================================
-   COLOROS-STYLE SPRING DOCK (unlock bounce)
-   Fluid spring physics feel: tapped icon pops with elastic
-   overshoot, neighbours lift in a wave, the gradient pill
-   glides to the tapped item with squash-and-stretch, and the
-   dock bounces in staggered on app open / return — like
-   ColorOS 17 unlocking. Transform/opacity only (WAAPI in JS
-   for wave, pill slide and entrance); glow kept subtle.
+   SMOOTH GLIDE DOCK (calm, premium)
+   The blue-to-teal gradient pill slides straight to the tapped
+   item with a soft ease-out and settles exactly there — no
+   overshoot, no neighbour wave, no squash-and-stretch. The
+   active icon turns white and filled with a gentle glow and a
+   very slight scale-up; inactive icons stay muted. Pressing
+   shrinks the icon a touch while the finger is down and it
+   eases back on release. On app open / return the whole dock
+   fades and slides up once, gently (WAAPI in JS, under 400ms).
+   Sidebar / drawer items use the same calm transitions.
+   Transform/opacity only; taps are never blocked.
    ============================================================ */
-.bottomnav button{z-index:1}
-.bottomnav button .ic{transform-origin:50% 85%;transition:background-color .15s ease,color .18s ease,transform .08s ease}
-.bottomnav button .lb{position:relative;z-index:1;transform-origin:50% 0}
+.bottomnav button{z-index:1;transition:color .25s ease-out}
+.bottomnav button:active{opacity:1}
+.bottomnav button .ic{transform-origin:50% 50%;opacity:.78;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),color .25s ease-out,opacity .25s ease-out,background-color .25s ease-out}
+.bottomnav button .ic .svgic{transition:fill .25s ease-out}
+.bottomnav button .lb{position:relative;z-index:1;opacity:.85;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),color .25s ease-out,opacity .25s ease-out}
+@media(hover:hover){.bottomnav button:not(.active):hover .ic{opacity:1;transform:translateY(-1px)}}
+/* Active item: white filled icon, gentle glow, slight scale-up */
+.bottomnav button.active .ic{color:#fff;opacity:1;transform:scale(1.07);
+  filter:drop-shadow(0 2px 6px rgba(45,212,191,.45))}
+.bottomnav button.active .ic .svgic{fill:rgba(255,255,255,.24);stroke-width:2.35}
+.bottomnav button.active .lb{opacity:1;transform:scale(1.04)}
+/* Press-down: subtle shrink while the finger is down, smooth
+   ease back out on release (the .ic transition above) */
+.bottomnav button:active .ic{transform:scale(.93);
+  transition:transform .12s cubic-bezier(.22,1,.36,1),color .25s ease-out,opacity .25s ease-out,background-color .25s ease-out}
+.bottomnav button:active .lb{transform:scale(.97)}
 /* Sliding gradient pill (inserted by JS; without JS the active
    icon keeps its own gradient background as before) */
 .dock-pill{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;z-index:0;
   background:var(--grad);
-  box-shadow:0 0 0 2px rgba(45,212,191,.55),0 6px 18px rgba(37,99,235,.55),0 0 20px rgba(20,184,166,.45);
+  box-shadow:0 0 0 1px rgba(45,212,191,.45),0 6px 16px rgba(37,99,235,.45),0 0 14px rgba(20,184,166,.30);
   will-change:transform}
-.bottomnav.dock-has-pill button.active .ic{background:transparent;box-shadow:none;filter:none}
+.bottomnav.dock-has-pill button.active .ic{background:transparent;box-shadow:none}
 /* While the pill is still gliding over, keep the active icon
-   readable (white on the bare dock would vanish in light mode) */
-.bottomnav.dock-sliding button.active .ic{color:var(--accent-500)}
-/* Tapped icon: press-in, elastic overshoot, soft settle */
-@keyframes dockBounce{
-  0%{transform:scale(.8) translateY(2px)}
-  38%{transform:scale(1.3) translateY(-8px)}
-  58%{transform:scale(.93) translateY(1px)}
-  74%{transform:scale(1.12) translateY(-3px)}
-  88%{transform:scale(.98) translateY(0)}
-  100%{transform:scale(1) translateY(0)}}
-@keyframes dockLabelBounce{
-  0%{transform:scale(.92)}42%{transform:scale(1.16)}72%{transform:scale(.97)}100%{transform:scale(1)}}
-@keyframes dockRing{
-  0%{transform:scale(.5);opacity:.8}
-  70%{opacity:.35}
-  100%{transform:scale(1.95);opacity:0}}
-.bottomnav button.dock-pop .ic{animation:dockBounce .58s cubic-bezier(.34,1.56,.64,1) both}
-.bottomnav button.dock-pop .lb{animation:dockLabelBounce .58s cubic-bezier(.34,1.56,.64,1) both}
-.bottomnav button.dock-pop::after{animation:dockRing .6s ease-out both}
-.bottomnav button.dock-pop::before{animation:dockRing .6s ease-out .13s both;border-color:rgba(96,165,250,.85)}
-/* Sidebar / drawer: same spring, milder */
-@keyframes dockBounceSoft{
-  0%{transform:scale(.86)}
-  42%{transform:scale(1.16) translateY(-2px)}
-  66%{transform:scale(.96)}
-  84%{transform:scale(1.05)}
-  100%{transform:scale(1)}}
-.navitem.dock-pop .nic,.navitem.dock-pop>span:first-child{animation:dockBounceSoft .52s cubic-bezier(.34,1.56,.64,1) both}
-.navitem.dock-pop::after{animation:dockRing .55s ease-out both}
+   readable (white on the bare dock would vanish in light mode);
+   it fades to white as the pill arrives underneath it */
+.bottomnav.dock-sliding button.active .ic{color:var(--accent-500);filter:none}
+.bottomnav.dock-sliding button.active .ic .svgic{fill:rgba(37,99,235,.16)}
+/* Sidebar / drawer: calm highlight, no spring */
+.navitem{transition:background-color .25s ease-out,color .25s ease-out,transform .18s ease-out,box-shadow .25s ease-out}
+.navitem:active{opacity:1;transform:scale(.985)}
+.navitem .nic,.navitem>span:first-child{transform-origin:50% 50%;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),color .25s ease-out,background-color .25s ease-out,box-shadow .25s ease-out}
+.navitem.active .nic,.navitem.active>span:first-child{color:#fff;transform:scale(1.06)}
+.navitem.active .nic .svgic,.navitem.active>span:first-child .svgic{fill:rgba(255,255,255,.24);stroke-width:2.35}
+.navitem:active .nic,.navitem:active>span:first-child{transform:scale(.94);
+  transition:transform .12s cubic-bezier(.22,1,.36,1),color .25s ease-out,background-color .25s ease-out,box-shadow .25s ease-out}
 @media(prefers-reduced-motion:reduce){
-  .bottomnav button.dock-pop .ic,.bottomnav button.dock-pop .lb,
-  .bottomnav button.dock-pop::before,.bottomnav button.dock-pop::after,
-  .navitem.dock-pop .nic,.navitem.dock-pop>span:first-child,.navitem.dock-pop::after{animation:none}
+  .bottomnav button,.bottomnav button .ic,.bottomnav button .ic .svgic,.bottomnav button .lb,
+  .navitem,.navitem .nic,.navitem>span:first-child{transition:none}
 }
-:root[data-motion="reduced"] .bottomnav button.dock-pop .ic,
-:root[data-motion="reduced"] .bottomnav button.dock-pop .lb,
-:root[data-motion="reduced"] .bottomnav button.dock-pop::before,
-:root[data-motion="reduced"] .bottomnav button.dock-pop::after,
-:root[data-motion="reduced"] .navitem.dock-pop .nic,
-:root[data-motion="reduced"] .navitem.dock-pop>span:first-child,
-:root[data-motion="reduced"] .navitem.dock-pop::after{animation:none}
+:root[data-motion="reduced"] .bottomnav button,
+:root[data-motion="reduced"] .bottomnav button .ic,
+:root[data-motion="reduced"] .bottomnav button .ic .svgic,
+:root[data-motion="reduced"] .bottomnav button .lb,
+:root[data-motion="reduced"] .navitem,
+:root[data-motion="reduced"] .navitem .nic,
+:root[data-motion="reduced"] .navitem>span:first-child{transition:none}
+
+/* ============================================================
+   REPOLISH v2 — fresher, more premium phone-first pass.
+   Deeper navy canvas with soft blue/teal washes, gradient card
+   surfaces with a top highlight, richer hero panels, larger
+   titles, chunkier touch targets and a more sculpted dock.
+   Pure presentation layer: no behaviour, data or call code
+   changes. Blur is reduced (topbar/dock only) for smooth
+   scrolling; animations stay transform/opacity only.
+   ============================================================ */
+:root{
+  --bg:#070d18;--bg2:#070d18;
+  --surface:#131d2f;--surface2:#1b2942;--surface3:#28395a;
+  --border:rgba(148,180,255,.15);--border-strong:rgba(148,180,255,.30);
+  --radius:22px;--radius-sm:16px;--radius-lg:28px;--pad:1.3rem;
+  --card-grad:linear-gradient(180deg,#18263f 0%,#111a2c 100%);
+  --hero-grad:linear-gradient(130deg,#1e40af 0%,#2563eb 42%,#0d9488 100%);
+  --shadow:0 22px 50px rgba(2,8,23,.5);
+  --shadow-sm:0 8px 24px rgba(2,8,23,.34);
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(2,8,23,.28),0 18px 40px rgba(2,8,23,.34);
+  --dock-bg:rgba(17,26,44,.92);
+  --head-bg:rgba(7,13,24,.86);
+}
+:root[data-theme="light"]{
+  --bg:#eaf1fa;--bg2:#eaf1fa;--surface:#ffffff;--surface2:#e8f0fa;--surface3:#d3e1f2;
+  --card-grad:linear-gradient(180deg,#ffffff 0%,#f2f7fd 100%);
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(30,64,175,.07),0 18px 40px rgba(30,64,175,.13);
+  --dock-bg:rgba(255,255,255,.93);--head-bg:rgba(234,241,250,.88);
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    --bg:#eaf1fa;--bg2:#eaf1fa;--surface:#ffffff;--surface2:#e8f0fa;--surface3:#d3e1f2;
+    --card-grad:linear-gradient(180deg,#ffffff 0%,#f2f7fd 100%);
+    --shadow-card:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(30,64,175,.07),0 18px 40px rgba(30,64,175,.13);
+    --dock-bg:rgba(255,255,255,.93);--head-bg:rgba(234,241,250,.88);
+  }
+}
+body{
+  background-image:
+    radial-gradient(120% 460px at 50% -160px,rgba(37,99,235,.30),rgba(37,99,235,0) 64%),
+    radial-gradient(85% 380px at 105% -60px,rgba(13,148,136,.22),rgba(13,148,136,0) 62%),
+    radial-gradient(70% 300px at -10% 30%,rgba(14,116,233,.10),rgba(14,116,233,0) 60%);
+  background-repeat:no-repeat;background-size:100% 640px,100% 640px,100% 900px;
+  line-height:1.6;
+}
+:root[data-theme="light"] body{background-image:
+  radial-gradient(120% 460px at 50% -160px,rgba(37,99,235,.16),rgba(37,99,235,0) 64%),
+  radial-gradient(85% 380px at 105% -60px,rgba(13,148,136,.14),rgba(13,148,136,0) 62%)}
+::selection{background:rgba(20,184,166,.35)}
+
+/* Titles & section rhythm */
+.page-title{font-size:1.86rem;letter-spacing:-.034em}
+.page-sub{font-size:.96rem;margin-top:.4rem}
+.sec-title{font-size:1.22rem;letter-spacing:-.022em;gap:.65rem}
+.sec-title::before{width:5px;height:1.25em;border-radius:99px;background:linear-gradient(180deg,#3b82f6,#14b8a6);box-shadow:0 3px 10px rgba(20,184,166,.45)}
+.view{padding-top:1.5rem}
+.stack{gap:1.35rem}
+@media(max-width:640px){.page-title{font-size:1.66rem}.view{padding-top:1.15rem}}
+
+/* Cards: gradient surface, sculpted edge */
+.card{background:var(--card-grad);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card)}
+.card .card{background:var(--surface2);box-shadow:none}
+@media(hover:hover){.card.hoverable:hover{transform:translateY(-3px);border-color:var(--border-strong)}}
+.card.hoverable:active{transform:scale(.99)}
+
+/* Hero panels: rich blue-to-teal, white type */
+.dash-hero,.set-profile{
+  background:var(--hero-grad);color:#fff;border:1px solid rgba(255,255,255,.22);
+  border-radius:var(--radius-lg);box-shadow:0 24px 52px rgba(37,99,235,.38),inset 0 1px 0 rgba(255,255,255,.28);
+  position:relative;overflow:hidden;
+}
+.dash-hero::after,.set-profile::after{content:"";position:absolute;right:-70px;top:-90px;width:230px;height:230px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,.20),rgba(255,255,255,0) 68%);pointer-events:none}
+.dash-hero .dim,.set-profile .dim{color:rgba(255,255,255,.85)}
+.dash-hero .chip,.set-profile .chip{background:rgba(255,255,255,.17);color:#fff;border-color:rgba(255,255,255,.24)}
+.dash-hero .btn-p{background:#fff;color:#1d4ed8;box-shadow:0 12px 28px rgba(2,8,23,.32)}
+.dash-hero .btn-p:hover:not(:disabled){background:#eff6ff}
+.dash-hero .btn-o{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.42);color:#fff;box-shadow:none}
+.dash-hero .btn-o:hover:not(:disabled){background:rgba(255,255,255,.22)}
+.dash-hero .avatar,.set-profile .avatar{box-shadow:0 0 0 3px rgba(255,255,255,.55),0 12px 28px rgba(2,8,23,.4)}
+.set-profile .set-chev{color:rgba(255,255,255,.85)}
+.set-profile .complete-bar{background:rgba(255,255,255,.28)}
+.set-profile .complete-bar>div{background:#fff}
+.profile-hero{background:linear-gradient(135deg,rgba(37,99,235,.30),rgba(13,148,136,.20)),var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+.hero-card{background:linear-gradient(135deg,rgba(37,99,235,.26),rgba(13,148,136,.17)),var(--surface)}
+
+/* Landing */
+.hero-h{font-size:clamp(2.3rem,7vw,3.5rem);line-height:1.08}
+.grad-text{background:linear-gradient(92deg,#60a5fa,#2dd4bf);-webkit-background-clip:text;background-clip:text}
+.match-card{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#2563eb,#14b8a6) border-box;border:1.5px solid transparent;box-shadow:0 24px 52px rgba(37,99,235,.30)}
+.step-card{padding-top:1.5rem}
+.step-num{width:44px;height:44px;border-radius:15px;font-size:1.05rem}
+.trust-item{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.42rem .8rem .42rem .5rem}
+.landing-head{box-shadow:0 10px 30px rgba(2,8,23,.18)}
+
+/* Buttons, chips, forms */
+.btn{min-height:3rem;padding:.68rem 1.3rem;font-size:.97rem}
+.btn-p{background:linear-gradient(135deg,#2f6df6,#2563eb 45%,#0d9488);box-shadow:0 12px 28px rgba(37,99,235,.40),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn-sm{min-height:2.65rem;padding:.48rem 1rem;font-size:.88rem}
+.btn-block{min-height:3.45rem;border-radius:18px}
+.btn-o{background:var(--surface2)}
+.chip{padding:.34rem .78rem;font-size:.79rem;border:1px solid var(--border)}
+.input{border-radius:16px;min-height:3.35rem;padding:.85rem 1.05rem;border:1px solid var(--border)}
+.input:focus{border-color:#14b8a6;box-shadow:0 0 0 4px rgba(20,184,166,.20)}
+label.field>span{font-size:.87rem}
+.tabs{padding:.34rem;box-shadow:var(--shadow-sm)}
+.tab{min-height:2.75rem;padding:.55rem 1.15rem}
+.progress,.complete-bar{height:10px}
+.progress>div,.complete-bar>div{background:linear-gradient(90deg,#2563eb,#14b8a6)}
+
+/* Stats & feature tiles */
+.stat-grid .card{padding:1.2rem;border-radius:var(--radius)}
+.stat-grid>.card:nth-child(1){background:linear-gradient(160deg,rgba(37,99,235,.24),transparent 62%),var(--card-grad)}
+.stat-grid>.card:nth-child(2){background:linear-gradient(160deg,rgba(13,148,136,.24),transparent 62%),var(--card-grad)}
+.stat-grid>.card:nth-child(3){background:linear-gradient(160deg,rgba(56,189,248,.22),transparent 62%),var(--card-grad)}
+.stat-grid>.card:nth-child(4){background:linear-gradient(160deg,rgba(45,212,191,.20),transparent 62%),var(--card-grad)}
+.stat-num{font-size:2.15rem;letter-spacing:-.03em}
+.stat-ic{width:46px;height:46px;border-radius:15px}
+.feat-grid{gap:.75rem}
+.feat-tile{border-radius:22px;padding:1.1rem .55rem;min-height:6.1rem;background:var(--card-grad);box-shadow:var(--shadow-card);font-size:.85rem}
+.feat-tile .fic{width:56px;height:56px;border-radius:18px}
+.feat-tile:active{transform:scale(.95)}
+
+/* Top bar, sidebar, drawer, dock */
+.topbar{-webkit-backdrop-filter:blur(12px) saturate(1.35);backdrop-filter:blur(12px) saturate(1.35);box-shadow:0 8px 28px rgba(2,8,23,.16)}
+.topbar h2{font-size:1.14rem}
+.iconbtn{background:var(--surface2);border:1px solid var(--border)}
+.navitem{border-radius:16px;padding:.58rem .7rem}
+.navitem .nic,.navitem>span:first-child{width:36px;height:36px;border-radius:12px}
+.drawer-panel{border-radius:0 30px 30px 0;background:var(--card-grad)}
+.bottomnav{
+  padding:.55rem .6rem;border-radius:999px;
+  -webkit-backdrop-filter:blur(14px) saturate(1.45);backdrop-filter:blur(14px) saturate(1.45);
+  box-shadow:0 20px 44px rgba(2,8,23,.55),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(45,212,191,.14);
+}
+.bottomnav button{min-height:3.85rem;font-size:.63rem}
+.bottomnav button .ic{width:2.85rem;height:2.15rem}
+.bottomnav button .ic .svgic{width:23px;height:23px}
+.dock-pill{box-shadow:0 0 0 1px rgba(45,212,191,.45),0 6px 16px rgba(37,99,235,.45),0 0 14px rgba(20,184,166,.30)}
+
+/* Messages: keep Instagram-Direct look, crisper chrome */
+.dm-user{font-size:1.22rem}
+.chat-searchwrap{border-radius:16px;padding:0 .95rem}
+.chat-searchbar input{min-height:2.85rem}
+.cr-open{padding:.65rem 0}
+.chat-row.active{background:var(--accent-soft)}
+.ig-composer{border-radius:28px;box-shadow:0 12px 32px rgba(2,8,23,.28)}
+.chat-head{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chat-body .bubble.me{background:linear-gradient(135deg,#3797f0,#2563eb 58%,#0d9488)}
+.ai-fab{width:62px;height:62px;min-height:62px;box-shadow:0 16px 36px rgba(13,148,136,.5),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 3px rgba(45,212,191,.25)}
+.ai-chip{border:1px solid var(--border);padding:.55rem .95rem;min-height:42px}
+
+/* Settings, lists, leaderboard, certificates, admin tables */
+.set-card{border-radius:24px;background:var(--card-grad)}
+.set-row{padding-top:.95rem;padding-bottom:.95rem}
+.set-ic{width:44px;height:44px;border-radius:15px}
+.set-group-title{font-size:.8rem;margin-top:1.6rem}
+.notif-card,.req-card{border-radius:var(--radius)}
+.lb-row{padding-top:.7rem;padding-bottom:.7rem}
+.rank-badge{width:34px;height:34px}
+.cert{border:1.5px solid var(--border-strong);background:linear-gradient(160deg,rgba(37,99,235,.16),rgba(13,148,136,.10)),var(--surface);box-shadow:var(--shadow)}
+table.tbl th{padding:.75rem .6rem}
+table.tbl td{padding:.8rem .6rem}
+.price-num{font-size:1.6rem}
+
+/* Auth, modal, toast, empty, skeleton */
+.auth-card{background:linear-gradient(180deg,rgba(37,99,235,.14),rgba(13,148,136,.06) 42%,transparent),var(--card-grad);border-radius:var(--radius-lg);padding:1.9rem 1.6rem;box-shadow:var(--shadow)}
+.modal{border-radius:30px 30px 0 0;background:var(--card-grad)}
+@media(min-width:640px){.modal{border-radius:30px}}
+.toast{border-radius:20px;padding:.9rem 1.15rem .9rem .95rem}
+.empty{padding:2.8rem 1.5rem}
+.empty-ic{width:74px;height:74px;border-radius:25px;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;border:0;box-shadow:0 16px 36px rgba(37,99,235,.38)}
+.empty-ic .svgic{width:34px;height:34px}
+.empty-title{font-size:1.2rem;margin-top:1.15rem}
+.errbox,.okbox,.noticebox{border-radius:16px;padding:1rem 1.1rem}
+.splash-name{font-size:2.05rem}
+.avatar{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 4px 14px rgba(2,8,23,.25)}
+
+/* Phone fit: one-hand reach, no cramped rows */
+@media(max-width:640px){
+  :root{--pad:1.1rem}
+  .main{padding-left:1rem;padding-right:1rem}
+  .feat-grid{grid-template-columns:repeat(3,1fr);gap:.65rem}
+  .feat-tile{min-height:5.9rem;font-size:.8rem;padding:.95rem .35rem}
+  .feat-tile .fic{width:52px;height:52px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)!important}
+  .dash-hero{padding:1.35rem 1.2rem}
+  .auth-card{padding:1.6rem 1.25rem}
+  .btn{padding:.68rem 1.1rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .card.hoverable:hover,.feat-tile:active,.btn:active:not(:disabled){transform:none}
+}
+
+/* ============================================================
+   REPOLISH v3 — deeper premium pass (presentation only).
+   Stronger type hierarchy, layered card surfaces with a soft
+   top sheen, refined chips/rings/dividers, calm press states
+   and a short stagger on screen entry. No bounce anywhere:
+   every easing settles without overshoot. The gliding dock,
+   Instagram Messages layout, calls and all behaviour are
+   untouched. Transform/opacity animation only; no new blur.
+   ============================================================ */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ring-teal:rgba(45,212,191,.55)}
+body{line-height:1.62;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{text-wrap:balance}
+p{text-wrap:pretty}
+.small{font-size:.9rem;line-height:1.55}
+.tiny{font-size:.8rem;line-height:1.45;letter-spacing:.01em}
+.dim{color:var(--dim)}
+.stat-num,.price-num,.badge,.cr-time,.voice-dur,.voice-timer,.lb-row>b,table.tbl td,.rank-badge,.cc-pct{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid #2dd4bf;outline-offset:2px}
+img,video{max-width:100%}
+.btn{white-space:normal;text-align:center;line-height:1.3}
+
+/* --- Hierarchy & rhythm --- */
+.page-head{margin-bottom:.15rem}
+.page-title{font-size:1.95rem;line-height:1.12}
+.page-sub{font-size:.97rem;line-height:1.55;margin-top:.45rem}
+.sec-title{font-size:1.24rem;letter-spacing:-.024em}
+.sec-title::before{width:5px;height:1.3em;box-shadow:0 4px 12px rgba(20,184,166,.5)}
+.view{padding-top:1.6rem}
+.stack{gap:1.45rem}
+.grid{gap:1.1rem}
+@media(max-width:640px){.page-title{font-size:1.72rem}.page-sub{font-size:.93rem}.view{padding-top:1.2rem}.stack{gap:1.25rem}}
+
+/* --- Screen entry: gentle fade-slide + short stagger --- */
+.view{animation:viewIn .34s var(--ease-out) backwards}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view>*:not(.msgwrap):not(.chat-pane){animation:riseIn .36s var(--ease-out) backwards}
+.view>*:nth-child(2){animation-delay:.03s}.view>*:nth-child(3){animation-delay:.06s}
+.view>*:nth-child(4){animation-delay:.09s}.view>*:nth-child(5){animation-delay:.12s}
+.view>*:nth-child(6){animation-delay:.15s}.view>*:nth-child(n+7){animation-delay:.18s}
+.grid>.card,.feat-grid>.feat-tile{animation:riseIn .34s var(--ease-out) backwards}
+.grid>.card:nth-child(2),.feat-grid>.feat-tile:nth-child(2){animation-delay:.03s}
+.grid>.card:nth-child(3),.feat-grid>.feat-tile:nth-child(3){animation-delay:.06s}
+.grid>.card:nth-child(4),.feat-grid>.feat-tile:nth-child(4){animation-delay:.09s}
+.grid>.card:nth-child(5),.feat-grid>.feat-tile:nth-child(5){animation-delay:.12s}
+.grid>.card:nth-child(6),.feat-grid>.feat-tile:nth-child(6){animation-delay:.15s}
+.grid>.card:nth-child(n+7),.feat-grid>.feat-tile:nth-child(n+7){animation-delay:.18s}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* --- Layered surfaces --- */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 42%),var(--card-grad);border:1px solid var(--border);box-shadow:var(--shadow-card)}
+.card .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%),var(--surface2);box-shadow:none}
+:root[data-theme="light"] .card{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0) 45%),var(--card-grad)}
+@media(prefers-color-scheme:light){:root:not([data-theme="light"]):not([data-theme="dark"]) .card{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0) 45%),var(--card-grad)}}
+@media(hover:hover){.card.hoverable:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:var(--shadow)}}
+.card.hoverable{transition:border-color .18s ease,transform .18s var(--ease-out),box-shadow .18s ease}
+.card.hoverable:active{transform:scale(.99)}
+hr,.divider{border:0;border-top:1px solid var(--border);margin:1rem 0}
+
+/* --- Avatars, rings, presence --- */
+.avatar{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px rgba(148,180,255,.22),0 6px 16px rgba(2,8,23,.28)}
+.dot{width:13px;height:13px;border-width:2.5px;box-shadow:0 2px 6px rgba(2,8,23,.35)}
+.dot.on{background:#22c55e}
+.active-friend .ring{padding:3px;background:linear-gradient(140deg,#2563eb,#14b8a6);box-shadow:0 6px 16px rgba(37,99,235,.35);transition:transform .16s var(--ease-out)}
+.active-friend:active .ring{transform:scale(.95)}
+.active-friend .ring .avatar{border:3px solid var(--surface);box-shadow:none}
+.active-friend .af-name{font-size:.74rem;color:var(--text);font-weight:700}
+.pres-dot.on{box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+
+/* --- Chips, badges, ratings --- */
+.chip{padding:.36rem .8rem;font-size:.8rem;font-weight:700;border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.chip.free{background:linear-gradient(135deg,#0d9488,#059669);border-color:rgba(255,255,255,.25);box-shadow:0 6px 16px rgba(13,148,136,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+.vbadge{padding:.26rem .66rem .26rem .46rem;border:1px solid rgba(34,197,94,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.rating{gap:.32rem}
+.rating svg{color:#f59e0b}
+.rating svg polygon{fill:currentColor}
+.trust-row{gap:.45rem;margin-top:.75rem}
+.badge{box-shadow:0 4px 10px rgba(220,38,38,.4)}
+
+/* --- Buttons, tabs, forms --- */
+.btn{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s var(--ease-out),box-shadow .16s ease}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn-p{box-shadow:0 12px 28px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn-o{border:1px solid var(--border-strong);box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.06)}
+.btn-green{box-shadow:0 8px 20px rgba(21,128,61,.35)}
+.btn-red{box-shadow:0 8px 20px rgba(220,38,38,.3)}
+.tabs{background:var(--surface2);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),var(--shadow-sm)}
+.tab{transition:background-color .16s ease,color .16s ease,transform .12s var(--ease-out)}
+.tab.active{box-shadow:0 8px 20px rgba(37,99,235,.38),inset 0 1px 0 rgba(255,255,255,.28)}
+.input{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.input:focus{border-color:#14b8a6;box-shadow:0 0 0 4px rgba(20,184,166,.22)}
+label.field>span{letter-spacing:.02em}
+.progress,.complete-bar{box-shadow:inset 0 1px 2px rgba(2,8,23,.25)}
+.progress>div,.complete-bar>div{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* --- Landing --- */
+.hero-h{font-size:clamp(2.45rem,7.5vw,3.7rem);line-height:1.06;letter-spacing:-.036em}
+.match-card{padding:1.65rem;border-radius:var(--radius-lg)}
+.match-card .row>div{border-radius:16px!important;background:linear-gradient(180deg,rgba(37,99,235,.14),rgba(13,148,136,.08)),var(--surface2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.step-card{overflow:hidden}
+.step-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#2563eb,#14b8a6)}
+.step-num{box-shadow:0 10px 22px rgba(37,99,235,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+.trust-item{box-shadow:var(--shadow-sm)}
+.landing-head{border-bottom:1px solid var(--border)}
+
+/* --- Dashboard --- */
+.dash-hero{padding:1.65rem}
+.dash-hero h2{font-size:1.92rem!important;line-height:1.15}
+.dash-hero .chip{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);backdrop-filter:none}
+.stat-grid .card{padding:1.25rem 1.15rem;min-height:9.2rem}
+.stat-num{font-size:2.35rem;line-height:1.05}
+.stat-lb{font-size:.84rem;letter-spacing:.02em;margin-top:.3rem}
+.stat-ic{width:48px;height:48px;border-radius:16px;border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.feat-tile{line-height:1.3;transition:border-color .16s ease,transform .14s var(--ease-out),background-color .16s ease}
+.feat-tile .fic{border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.feat-tile:active{transform:scale(.96)}
+.complete-card .cc-pct{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.dash-hero{padding:1.4rem 1.2rem}.dash-hero h2{font-size:1.68rem!important}.stat-num{font-size:2.05rem}.stat-grid .card{min-height:8.4rem}}
+
+/* --- Explore, matches, profile --- */
+form.card.solid{background:linear-gradient(180deg,rgba(37,99,235,.1),rgba(13,148,136,.05) 55%),var(--card-grad)}
+form.card.solid .input{background:var(--surface);border:1px solid var(--border)}
+form.card.solid .input:focus{border-color:#14b8a6}
+article.card.hoverable .bold{letter-spacing:-.015em}
+.profile-hero{padding:1.65rem;box-shadow:var(--shadow-card)}
+.profile-hero .avatar{box-shadow:0 0 0 3px var(--ring-teal),0 14px 30px rgba(2,8,23,.4)}
+.profile-hero .chip{margin-bottom:.15rem}
+
+/* --- Messages list & chat (layout untouched) --- */
+.msg-list{border-radius:26px;box-shadow:var(--shadow-card)}
+.chat-searchwrap{border:1px solid var(--border);transition:border-color .16s ease,box-shadow .16s ease}
+.chat-searchwrap:focus-within{border-color:#14b8a6;box-shadow:0 0 0 4px rgba(20,184,166,.18)}
+.chat-row{border-radius:18px;transition:background-color .15s ease,transform .12s var(--ease-out)}
+.chat-row:active{transform:scale(.99)}
+.chat-row.active{background:linear-gradient(90deg,rgba(37,99,235,.16),rgba(13,148,136,.12));box-shadow:inset 0 0 0 1px rgba(45,212,191,.28)}
+.chat-row .cr-name{font-size:1.02rem;letter-spacing:-.012em}
+.chat-row .cr-preview{font-size:.89rem}
+.chat-row .badge{background:linear-gradient(135deg,#0d9488,#059669);box-shadow:0 4px 10px rgba(13,148,136,.4)}
+.chat-pane{border-radius:26px;box-shadow:var(--shadow-card)}
+.chat-body .bubble{font-size:.95rem;line-height:1.45;padding:.58rem .92rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.chat-body .bubble.me{background:linear-gradient(135deg,#3797f0,#2563eb 55%,#0d9488);box-shadow:0 6px 18px rgba(37,99,235,.3),inset 0 1px 0 rgba(255,255,255,.22)}
+.chat-body .bubble .meta{font-variant-numeric:tabular-nums}
+.date-sep,.call-log{font-size:.76rem;letter-spacing:.02em}
+.ig-composer{border:1px solid var(--border-strong);transition:border-color .16s ease,box-shadow .16s ease}
+.ig-composer:focus-within{border-color:rgba(45,212,191,.65);box-shadow:0 12px 32px rgba(2,8,23,.3),0 0 0 4px rgba(20,184,166,.16)}
+.ig-send{font-weight:800}
+.reaction-chip{box-shadow:var(--shadow-sm)}
+.voice-play{box-shadow:0 6px 16px rgba(37,99,235,.35)}
+
+/* --- Requests, notifications, sessions --- */
+.req-card,.notif-card{padding:1.15rem}
+.req-card .req-ic{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:15px;background:var(--accent-soft);border:1px solid var(--border)}
+.req-actions{gap:.55rem;margin-top:.85rem}
+.notif-card{transition:border-color .16s ease,transform .14s var(--ease-out)}
+.notif-card:active{transform:scale(.995)}
+
+/* --- Paid learning --- */
+.price-num{font-size:1.75rem;background:linear-gradient(92deg,#60a5fa,#2dd4bf);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--accent-500)}
+
+/* --- Leaderboard & certificates --- */
+.lb-row{border-bottom:1px solid var(--border)!important;padding:.8rem .7rem!important;border-radius:16px;transition:background-color .15s ease}
+.lb-row:nth-child(2){background:linear-gradient(90deg,rgba(245,158,11,.16),rgba(245,158,11,.03))}
+.lb-row:nth-child(3){background:linear-gradient(90deg,rgba(148,163,184,.16),rgba(148,163,184,.03))}
+.lb-row:nth-child(4){background:linear-gradient(90deg,rgba(217,119,6,.15),rgba(217,119,6,.03))}
+.lb-row>b{font-size:1.02rem;color:var(--teal-500);white-space:nowrap}
+.rank-badge{width:36px;height:36px;font-size:.95rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.rank-badge.r1{box-shadow:0 8px 18px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.cert{position:relative;padding:2.6rem 1.7rem}
+.cert::before{content:"";position:absolute;inset:11px;border:1px solid rgba(45,212,191,.38);border-radius:19px;pointer-events:none}
+.cert h3{letter-spacing:-.02em}
+
+/* --- AI assistant --- */
+.ai-avatar{box-shadow:0 8px 20px rgba(13,148,136,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+.ai-empty .ai-avatar{width:70px;height:70px}
+.ai-chip{background:var(--surface2);border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:border-color .15s ease,transform .13s var(--ease-out),background-color .15s ease}
+.ai-chip:active{transform:scale(.96)}
+@media(hover:hover){.ai-chip:hover{transform:translateY(-1px);border-color:var(--border-strong)}}
+.ai-row .bubble{line-height:1.58}
+
+/* --- Settings --- */
+.set-profile{padding:1.4rem}
+.set-group-title{color:var(--dim);letter-spacing:.1em;margin-top:1.7rem}
+.set-card{box-shadow:var(--shadow-card)}
+.set-row{min-height:4.2rem;transition:background-color .15s ease}
+.set-row+.set-row::before{left:4.6rem;background:var(--border)}
+.set-ic{border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.set-row .sr-title{font-size:1rem;letter-spacing:-.01em}
+.set-chev{transition:transform .16s var(--ease-out),color .16s ease}
+.set-row:active .set-chev{transform:translateX(2px);color:var(--teal-500)}
+.set-switch .track{transition:background-color .2s ease}
+.set-switch input:checked+.track{box-shadow:0 6px 16px rgba(13,148,136,.4)}
+
+/* --- Auth, modal, toast, empty, skeleton, notices --- */
+.auth-card{position:relative;overflow:hidden}
+.auth-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#2563eb,#14b8a6)}
+.auth-brand{margin-bottom:1.45rem}
+.modal{box-shadow:var(--shadow)}
+.modal::before{width:46px;height:5px;background:linear-gradient(90deg,#2563eb,#14b8a6);opacity:.85}
+.toast{border-color:rgba(45,212,191,.4);box-shadow:0 20px 48px rgba(2,8,23,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.toast .toast-ic{box-shadow:0 6px 14px rgba(13,148,136,.45)}
+.empty{padding:3rem 1.5rem;background:radial-gradient(80% 60% at 50% 0%,rgba(37,99,235,.14),rgba(37,99,235,0) 65%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 42%),var(--card-grad)}
+.empty-ic{box-shadow:0 18px 40px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.32),0 0 0 6px rgba(37,99,235,.12)}
+.empty-title{font-size:1.26rem;margin-top:1.25rem}
+.empty-sub{line-height:1.6}
+.skel{background:linear-gradient(100deg,var(--surface2) 40%,var(--surface3) 50%,var(--surface2) 60%);border:1px solid var(--border)}
+.skel::after{animation-duration:1.35s}
+.errbox,.okbox,.noticebox{border-radius:17px;box-shadow:var(--shadow-sm);line-height:1.58}
+.offline .errbox{text-align:left}
+
+/* --- Top bar, sidebar, drawer, dock surface (glide untouched) --- */
+.topbar h2{font-size:1.16rem}
+.iconbtn{transition:background-color .15s ease,transform .12s var(--ease-out),border-color .15s ease}
+.iconbtn:active:not(:disabled){transform:scale(.93)}
+.navitem{transition:background-color .18s ease,color .18s ease,transform .14s var(--ease-out)}
+.navitem.active{background:linear-gradient(90deg,rgba(37,99,235,.18),rgba(13,148,136,.13))}
+.bottomnav{border-color:rgba(45,212,191,.28);box-shadow:0 22px 48px rgba(2,8,23,.58),inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(45,212,191,.14)}
+.bottomnav .badge{font-variant-numeric:tabular-nums}
+
+/* --- Tables & misc --- */
+table.tbl th{letter-spacing:.08em}
+table.tbl td{line-height:1.5}
+details.card summary{font-weight:700;letter-spacing:-.01em}
+.show-more .btn{min-width:12rem}
+.syncpill{transition:border-color .15s ease,transform .12s var(--ease-out)}
+.syncpill:active{transform:scale(.96)}
+::-webkit-scrollbar-thumb:hover{background:var(--border-strong)}
+
+/* --- Calm motion preferences --- */
+@media(prefers-reduced-motion:reduce){
+  .view,.view>*:not(.msgwrap):not(.chat-pane),.grid>.card,.feat-grid>.feat-tile,.toast{animation:none}
+  .card.hoverable,.feat-tile,.btn,.tab,.ai-chip,.chat-row,.set-chev{transition:none}
+  .card.hoverable:hover,.feat-tile:active,.btn:active:not(:disabled),.ai-chip:active,.chat-row:active{transform:none}
+}
+:root[data-motion="reduced"] .view,:root[data-motion="reduced"] .view>*:not(.msgwrap):not(.chat-pane),
+:root[data-motion="reduced"] .grid>.card,:root[data-motion="reduced"] .feat-grid>.feat-tile{animation:none}
+/* ============================================================
+   ICON SET v2 — filled, rounded, chunky duotone (emoji warmth,
+   professional finish). One set everywhere: main shapes carry a
+   soft diagonal gradient (blue-to-teal base, tasteful category
+   accents — amber XP/streak, green online/free, rose hearts),
+   white details and a whisper of dark depth. Inline SVG only,
+   gradients defined once in a hidden defs block; no filters on
+   scrolling surfaces. On saturated gradient surfaces (logo,
+   empty-state tile, AI avatar/FAB, primary buttons, call
+   controls, toasts) the same shapes flip to white with navy
+   details so they stay crisp. Dock: active icon full colour on
+   the soft gliding gradient pill; inactive muted/desaturated.
+   ============================================================ */
+.svgic{width:1.14em;height:1.14em;flex:none;vertical-align:-.2em;overflow:visible}
+.svgic .f{stroke-width:1.35;stroke-linejoin:round}
+.svgic .f2{stroke-width:1.35;stroke-linejoin:round;opacity:.52}
+.svgic .d{fill:#fff;stroke:#fff;stroke-width:.85;stroke-linejoin:round}
+.svgic .d2{fill:#fff;stroke:#fff;stroke-width:.85;stroke-linejoin:round;opacity:.42}
+.svgic .k{fill:rgba(7,22,45,.22);stroke:rgba(7,22,45,.22);stroke-width:.85;stroke-linejoin:round}
+.svgic .y{fill:#fde68a;stroke:#fde68a;stroke-width:.85;stroke-linejoin:round}
+.svgic .c{stroke:none}
+.svgic .s{fill:none;stroke-width:2.75;stroke-linecap:round;stroke-linejoin:round}
+.svgic .s.thick{stroke-width:3.3}
+.svgic .s.slash{stroke-width:3.1}
+.svgic .sd{fill:none;stroke:#fff;stroke-width:2.35;stroke-linecap:round;stroke-linejoin:round}
+.svgic .sd.slash{stroke-width:5.2}
+.svgic .kd{fill:none;stroke:rgba(7,22,45,.30);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+/* Toggle states: saved / favourite / liked pop, off state rests */
+.svgic.ic-off{filter:saturate(.12);opacity:.5}
+.svgic.ic-fill{filter:saturate(1.18) drop-shadow(0 2px 5px rgba(2,8,23,.35))}
+/* Sizes per surface (same grid, consistent optical weight) */
+.btn .svgic,.chip .svgic,.tab .svgic{width:1.08em;height:1.08em}
+h2 .svgic,h3 .svgic,h4 .svgic{vertical-align:-.16em}
+.bottomnav button .ic .svgic{width:24px;height:24px}
+.navitem .nic .svgic,.navitem>span:first-child .svgic{width:20px;height:20px}
+.logo-mark .svgic{width:23px;height:23px}
+.iconbtn .svgic{width:21px;height:21px}
+.feat-tile .fic .svgic{width:29px;height:29px}
+.stat-ic .svgic{width:25px;height:25px}
+.empty-ic .svgic{width:36px;height:36px}
+.set-ic .svgic{width:22px;height:22px}
+.ai-fab .ai-fab-ic .svgic{width:24px;height:24px}
+.ai-avatar .svgic{width:24px;height:24px}
+.ai-avatar.sm .svgic{width:17px;height:17px}
+.ai-empty .ai-avatar .svgic{width:34px;height:34px}
+.ig-ai-dot .svgic{width:21px;height:21px}
+.call-btn .svgic{width:27px;height:27px}
+.call-float-btn .svgic{width:20px;height:20px}
+.cb-btn .svgic{width:1.08em;height:1.08em}
+.attach-opt .ao-ic .svgic{width:25px;height:25px}
+.msg-opt .mo-ic .svgic{width:23px;height:23px}
+.file-card .file-ic .svgic{width:27px;height:27px}
+.round-icon .svgic{width:21px;height:21px}
+.send-btn .svgic{width:21px;height:21px}
+.cam-round .svgic{width:22px;height:22px}
+.toast .toast-ic .svgic{width:15px;height:15px}
+.syncpill .svgic{width:16px;height:16px;vertical-align:-.24em}
+.trust-item .ti-ic .svgic{width:13px;height:13px}
+.stars button .svgic{width:28px;height:28px}
+.star-row{display:inline-flex;gap:1px;vertical-align:-.15em}
+.star-row .svgic{width:15px;height:15px}
+.voice-note .svgic{width:20px;height:20px}
+.voice-play .svgic{width:19px;height:19px}
+.req-card .req-ic.svgic{width:26px;height:26px;padding:9px;box-sizing:content-box}
+/* White flip on saturated surfaces */
+.logo-mark .svgic .f,.logo-mark .svgic .f2,.empty-ic .svgic .f,.empty-ic .svgic .f2,
+.ai-avatar .svgic .f,.ai-avatar .svgic .f2,.ai-fab .svgic .f,.ai-fab .svgic .f2,
+.btn-p .svgic .f,.btn-p .svgic .f2,.btn-green .svgic .f,.btn-green .svgic .f2,
+.btn-red .svgic .f,.btn-red .svgic .f2,.chip.free .svgic .f,.chip.free .svgic .f2,
+.toast .toast-ic .svgic .f,.toast .toast-ic .svgic .f2,
+.send-btn .svgic .f,.send-btn .svgic .f2,.voice-play.preview .svgic .f,
+.call-btn .svgic .f,.call-btn .svgic .f2,.call-float-btn .svgic .f,.call-float-btn .svgic .f2,
+.cam-round .svgic .f,.cam-round .svgic .f2,.tab.active .svgic .f,.tab.active .svgic .f2,.ig-ai-dot .svgic .f,.upd-ic .svgic .f,.upd-ic .svgic .f2{
+  fill:#fff;stroke:#fff;opacity:1}
+.logo-mark .svgic .s,.empty-ic .svgic .s,.ai-avatar .svgic .s,.ai-fab .svgic .s,
+.btn-p .svgic .s,.btn-green .svgic .s,.btn-red .svgic .s,.chip.free .svgic .s,
+.toast .toast-ic .svgic .s,.send-btn .svgic .s,.voice-play.preview .svgic .s,
+.call-btn .svgic .s,.call-float-btn .svgic .s,.cam-round .svgic .s,.tab.active .svgic .s,.ig-ai-dot .svgic .s,.upd-ic .svgic .s,.call-min-btn .svgic .s{stroke:#fff}
+.logo-mark .svgic .d,.logo-mark .svgic .d2,.empty-ic .svgic .d,.empty-ic .svgic .d2,
+.ai-avatar .svgic .d,.ai-avatar .svgic .d2,.ai-fab .svgic .d,.ai-fab .svgic .d2,
+.btn-p .svgic .d,.btn-p .svgic .d2,.btn-green .svgic .d,.btn-green .svgic .d2,
+.btn-red .svgic .d,.btn-red .svgic .d2,.chip.free .svgic .d,.chip.free .svgic .d2,
+.toast .toast-ic .svgic .d,.send-btn .svgic .d,.voice-play.preview .svgic .d,
+.call-btn .svgic .d,.call-btn .svgic .d2,.call-float-btn .svgic .d,
+.cam-round .svgic .d,.cam-round .svgic .d2,.tab.active .svgic .d,.tab.active .svgic .d2,.ig-ai-dot .svgic .d,.upd-ic .svgic .d{
+  fill:rgba(8,25,52,.30);stroke:rgba(8,25,52,.30);opacity:1}
+.logo-mark .svgic .sd,.empty-ic .svgic .sd,.ai-avatar .svgic .sd,.ai-fab .svgic .sd,
+.btn-p .svgic .sd,.btn-green .svgic .sd,.btn-red .svgic .sd,.chip.free .svgic .sd,
+.send-btn .svgic .sd,.call-btn .svgic .sd,.call-float-btn .svgic .sd,
+.cam-round .svgic .sd,.tab.active .svgic .sd,.ig-ai-dot .svgic .sd{stroke:rgba(8,25,52,.34)}
+.logo-mark .svgic .y,.empty-ic .svgic .y,.btn-p .svgic .y,.call-btn .svgic .y{
+  fill:rgba(8,25,52,.30);stroke:rgba(8,25,52,.30)}
+/* Call "off" buttons are near-white: icon goes deep navy instead */
+.call-btn.off .svgic .f,.call-btn.off .svgic .f2,.call-float-btn.off .svgic .f{
+  fill:#1e3a5f;stroke:#1e3a5f}
+.call-btn.off .svgic .s,.call-float-btn.off .svgic .s{stroke:#1e3a5f}
+.call-btn.off .svgic .d,.call-btn.off .svgic .d2{fill:#fff;stroke:#fff}
+.call-btn.off .svgic .sd{stroke:#fff}
+/* Own chat bubble: voice play sits on the gradient bubble */
+.chat-body .bubble.me .voice-play .svgic .f{fill:#fff;stroke:#fff}
+/* Rating stars: unlit rest grey, lit amber (same filled shape) */
+.stars button:not(.lit) .svgic{filter:saturate(.05);opacity:.45}
+.stars button.lit .svgic{filter:drop-shadow(0 2px 6px rgba(245,158,11,.45))}
+/* Dock: soft gradient pill, active icon full colour, rest muted.
+   Glide mechanics untouched (WAAPI transform only, no bounce). */
+.dock-pill{
+  background:linear-gradient(120deg,rgba(96,165,250,.34),rgba(45,212,191,.34));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(45,212,191,.5),
+    0 6px 16px rgba(37,99,235,.38),0 0 14px rgba(20,184,166,.26)}
+.bottomnav button .ic{opacity:1}
+.bottomnav button:not(.active) .ic .svgic{filter:saturate(.32);opacity:.66}
+.bottomnav button.active .ic{background:transparent;box-shadow:none;color:inherit;
+  filter:drop-shadow(0 3px 7px rgba(20,184,166,.45))}
+.bottomnav button.active .lb{color:var(--teal-500)}
+.bottomnav.dock-sliding button.active .ic{filter:none}
+@media(hover:hover){.bottomnav button:not(.active):hover .ic .svgic{filter:saturate(.75);opacity:.92}}
+/* Sidebar / drawer: active tile becomes a soft gradient wash so
+   the full-colour icon reads; inactive icons rest muted. */
+.navitem .nic,.navitem>span:first-child{background:var(--surface2)}
+.navitem:not(.active) .nic .svgic,.navitem:not(.active)>span:first-child .svgic{
+  filter:saturate(.45);opacity:.82}
+.navitem.active .nic,.navitem.active>span:first-child{
+  background:linear-gradient(135deg,rgba(96,165,250,.30),rgba(45,212,191,.30));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(45,212,191,.45),
+    0 4px 12px rgba(20,184,166,.30);color:inherit}
+/* Feature / stat / settings tiles: soft tint + full-colour icon,
+   gentle inner highlight so tiles feel like little app icons. */
+.feat-tile .fic,.stat-ic,.set-ic,.req-card .req-ic{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -8px 14px rgba(2,8,23,.10)}
+.attach-opt .ao-cam{background:rgba(244,63,94,.16)}
+.attach-opt .ao-photos{background:rgba(56,189,248,.16)}
+.attach-opt .ao-files{background:rgba(245,158,11,.18)}
+/* Topbar / chat chrome: colour icons, calm hover wash */
+.iconbtn .svgic,.ig-head-btn .svgic,.cr-call .svgic,.ig-tool .svgic{filter:saturate(1.05)}
+/* Verified badge + rating star join the set (gradient paint) */
+.vbadge svg{width:15px;height:15px;flex:none}
+.rating svg{width:15px;height:15px;flex:none}
+@media(prefers-reduced-motion:reduce){
+  .bottomnav button .ic,.navitem .nic{transition:none}
+}
+
+/* Hero primary button is white: its icon goes brand blue */
+.dash-hero .btn-p .svgic .f,.dash-hero .btn-p .svgic .f2{fill:#1d4ed8;stroke:#1d4ed8;opacity:1}
+.dash-hero .btn-p .svgic .s{stroke:#1d4ed8}
+.dash-hero .btn-p .svgic .d{fill:#fff;stroke:#fff}
+/* Own gradient chat bubble: any icon inside flips white */
+.chat-body .bubble.me .svgic .f,.chat-body .bubble.me .svgic .f2{fill:#fff;stroke:#fff;opacity:1}
+.chat-body .bubble.me .svgic .s{stroke:#fff}
+.chat-body .bubble.me .svgic .d{fill:rgba(8,25,52,.30);stroke:rgba(8,25,52,.30)}
+/* Dock before JS inserts the pill (or without JS): soft wash */
+.bottomnav:not(.dock-has-pill) button.active .ic{
+  background:linear-gradient(120deg,rgba(96,165,250,.34),rgba(45,212,191,.34));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px rgba(45,212,191,.5)}
+.upd-ic .svgic{width:24px;height:24px}
+.call-min-btn .svgic{width:23px;height:23px}
+.ptr-icon svg{stroke-width:3}
+
+/* Legacy flat-fill rules must not override the gradient paint */
+.svgic.ic-bookmark.ic-fill .f,.svgic.ic-star.ic-fill .f{fill:url(#ssg-amber);stroke:url(#ssg-amber)}
+.svgic.ic-heart.ic-fill .f{fill:url(#ssg-rose);stroke:url(#ssg-rose)}
+.svgic.ic-square.ic-fill .f{fill:url(#ssg-red);stroke:url(#ssg-red)}
+.stars button.lit .svgic .f,.star-row .svgic .f{fill:url(#ssg-amber);stroke:url(#ssg-amber)}
+.rating svg polygon{fill:url(#ssg-amber)}
+
+/* ============================================================
+   SYSTEM SETTINGS — Settings like the phone's own Settings app:
+   big title, "Search settings" pill that filters rows live, an
+   account card at the top, then clean grouped cards with small
+   section labels. Every row carries a colourful rounded-square
+   icon tile (per-row accent), title + current value/state, and
+   a chevron for drill-ins or a proper switch for on/off. Sub-
+   pages open as drill-ins with a back arrow. Same navy +
+   blue/teal theme and filled icon set; dock glide untouched.
+   ============================================================ */
+.set-wrap{max-width:44rem}
+.set-head{margin:.1rem .1rem 1.15rem}
+.set-title{font-size:2.05rem;font-weight:800;letter-spacing:-.032em;line-height:1.1}
+.set-search{position:relative;margin-top:1rem}
+.set-search .ss-ic{position:absolute;left:1.05rem;top:50%;transform:translateY(-50%);display:inline-flex;color:var(--faint);pointer-events:none}
+.set-search .ss-ic .svgic{width:20px;height:20px}
+.set-search input{width:100%;min-height:3.35rem;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-size:1rem;padding:.8rem 3.2rem .8rem 3rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.set-search input::placeholder{color:var(--faint)}
+.set-search input:focus{outline:none;border-color:rgba(45,212,191,.65);background:var(--surface);
+  box-shadow:0 0 0 4px rgba(20,184,166,.18)}
+.set-search-clear{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);width:2.45rem;height:2.45rem;min-height:2.45rem;
+  border-radius:999px;border:0;background:var(--surface3);color:var(--dim);
+  display:inline-flex;align-items:center;justify-content:center;padding:0}
+.set-search-clear .svgic{width:16px;height:16px}
+.set-search-clear:active{transform:translateY(-50%) scale(.92)}
+.set-count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Account card at the very top, like phone Settings */
+.set-profile{padding:1.15rem 1.2rem;text-align:left}
+.set-profile .sp-name{font-size:1.3rem}
+.set-profile .sp-sub{color:rgba(255,255,255,.88);font-size:.9rem;margin-top:.1rem;overflow-wrap:anywhere}
+.set-profile .set-chev{width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.16);
+  display:inline-flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:1}
+.set-profile .set-chev .svgic .s{stroke:#fff}
+/* Grouped sections */
+.set-group{margin-top:1.6rem}
+.set-group-title{margin:0 .4rem .55rem;font-size:.8rem;font-weight:800;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--dim)}
+.set-card{border-radius:24px}
+.set-row{padding:.92rem 1rem;min-height:4.35rem;gap:.9rem}
+.set-row+.set-row::before{left:4.78rem}
+button.set-row,a.set-row,label.set-row{cursor:pointer}
+.set-row .sr-title{display:block;font-size:1rem;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.set-row .sr-sub{display:block;color:var(--dim);font-size:.845rem;line-height:1.4;margin-top:.12rem;overflow-wrap:anywhere}
+.set-row .sr-value{flex:none;max-width:38%;text-align:right;color:var(--dim);font-size:.9rem;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-chev{display:inline-flex;flex:none;color:var(--faint)}
+.set-chev .svgic{width:17px;height:17px;transform:rotate(-90deg);opacity:.6}
+.set-row:active .set-chev{transform:translateX(2px)}
+/* Colourful rounded-square icon tiles, per-row accent */
+.set-ic{width:44px;height:44px;border-radius:13px;background:rgba(37,99,235,.18);border:1px solid var(--border)}
+.set-ic .svgic{width:23px;height:23px}
+.set-ic.blue{background:rgba(37,99,235,.20)}
+.set-ic.teal{background:rgba(20,184,166,.18)}
+.set-ic.sky{background:rgba(56,189,248,.18)}
+.set-ic.green{background:rgba(34,197,94,.17)}
+.set-ic.amber{background:rgba(245,158,11,.18)}
+.set-ic.orange{background:rgba(249,115,22,.18)}
+.set-ic.rose{background:rgba(244,63,94,.16)}
+.set-ic.red{background:rgba(240,68,56,.16)}
+.set-ic.slate{background:rgba(126,147,179,.20)}
+.set-row.danger .sr-title{color:var(--red)}
+/* Search filter: hidden rows/groups + matched-row highlight */
+[data-set-search][hidden],.set-group[hidden],.set-empty[hidden],.set-search-clear[hidden]{display:none!important}
+.set-row.set-match,.set-profile.set-match{background:linear-gradient(90deg,rgba(20,184,166,.16),rgba(20,184,166,0) 72%);
+  box-shadow:inset 3px 0 0 #14b8a6}
+.set-profile.set-match{background:linear-gradient(90deg,rgba(20,184,166,.35),rgba(20,184,166,0) 72%),var(--hero-grad)}
+.set-empty{margin-top:1.6rem;padding:2.2rem 1.4rem;text-align:center;border-radius:24px;
+  background:var(--card-grad);border:1px solid var(--border);box-shadow:var(--shadow-card)}
+.set-empty .se-ic{width:60px;height:60px;border-radius:20px;margin:0 auto;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(56,189,248,.16);border:1px solid var(--border)}
+.set-empty .se-ic .svgic{width:29px;height:29px}
+.set-empty .se-title{font-weight:800;font-size:1.08rem;margin-top:.9rem;overflow-wrap:anywhere}
+.set-empty .se-sub{color:var(--dim);font-size:.9rem;margin-top:.3rem}
+.set-empty .btn{margin-top:1.05rem}
+/* Switches (checkbox rows + the appear-offline button switch) */
+.set-switch{width:52px;height:31px}
+.set-switch .track{border:1px solid var(--border)}
+.set-switch input:checked+.track{border-color:transparent}
+.set-switch-btn{position:relative;flex:none;width:52px;height:31px;min-height:31px;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface3);padding:0;
+  transition:background-color .2s ease,border-color .2s ease}
+.set-switch-btn .knob{position:absolute;top:2px;left:2px;width:25px;height:25px;border-radius:999px;background:#fff;
+  box-shadow:0 2px 6px rgba(2,8,23,.35);transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.set-switch-btn.on{background:var(--grad);border-color:transparent;box-shadow:0 6px 16px rgba(13,148,136,.4)}
+.set-switch-btn.on .knob{transform:translateX(21px)}
+.set-switch-btn:active{transform:scale(.96)}
+/* Drill-in sub-pages: back arrow + title, grouped field cards */
+.set-panel-head{align-items:flex-start;gap:.75rem}
+.set-back{flex:none;margin-top:.1rem}
+.set-back .svgic{width:20px;height:20px}
+.set-panel-title{font-size:1.55rem;font-weight:800;letter-spacing:-.026em;line-height:1.15}
+.set-panel-sub{color:var(--dim);font-size:.9rem;line-height:1.45;margin-top:.2rem}
+.set-form{display:flex;flex-direction:column;gap:1.1rem}
+.set-field{padding:1rem;position:relative}
+.set-field+.set-field::before,.set-field+.set-row::before,.set-row+.set-field::before{
+  content:"";position:absolute;top:0;left:1rem;right:0;height:1px;background:var(--border)}
+.set-field label.field>span{margin-bottom:.5rem}
+.set-note{color:var(--dim);font-size:.88rem;line-height:1.55;padding:0 .4rem}
+.set-save{position:sticky;bottom:calc(6.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:5;box-shadow:0 14px 32px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.3)}
+@media(min-width:1024px){.set-save{bottom:1.2rem}}
+.set-faq summary{list-style:none;display:flex;align-items:center;gap:.9rem;padding:.95rem 1rem;min-height:3.6rem;cursor:pointer;font-weight:700}
+.set-faq summary::-webkit-details-marker{display:none}
+.set-faq summary .fq-main{flex:1;min-width:0}
+.set-faq summary .set-chev .svgic{transform:rotate(0deg);transition:transform .18s ease}
+.set-faq[open] summary .set-chev .svgic{transform:rotate(180deg)}
+.set-faq{position:relative}
+.set-faq+.set-faq::before{content:"";position:absolute;top:0;left:1rem;right:0;height:1px;background:var(--border)}
+.set-faq .fq-body{color:var(--dim);font-size:.9rem;line-height:1.6;padding:0 1rem 1.05rem 4.78rem}
+.set-foot{margin-top:2rem;padding:1.4rem 0 .4rem;border-top:1px solid var(--border);text-align:center}
+.set-foot .sf-brand{display:flex;align-items:center;justify-content:center;gap:.6rem;font-weight:800;font-size:1.02rem}
+.set-foot .sf-meta{color:var(--dim);font-size:.82rem;line-height:1.7;margin-top:.5rem;overflow-wrap:anywhere}
+@media(max-width:420px){
+  .set-title{font-size:1.85rem}
+  .set-row{padding:.85rem .9rem;gap:.8rem}
+  .set-row+.set-row::before{left:4.45rem}
+  .set-faq .fq-body{padding-left:1rem}
+  .set-profile{padding:1.05rem}
+}
+@media(max-width:360px){.set-row .sr-value{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .set-switch .track::after,.set-switch-btn .knob,.set-chev,.set-faq summary .set-chev .svgic{transition:none}
+  .set-row:active .set-chev{transform:none}
+}
+:root[data-motion="reduced"] .set-switch-btn .knob{transition:none}
 </style>
 </head>
 <body>
-<div id="splash" class="splash" aria-hidden="true"><svg class="splash-logo" role="img" aria-label="Skill Swap logo" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#2563eb'/><g fill='none' stroke='#ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'><path d='M148 198 H332'/><path d='M288 152 L336 198 L288 244'/><path d='M364 314 H180'/><path d='M224 268 L176 314 L224 360'/></g></svg><p class="splash-name">Skill Swap</p><p class="splash-tag">Students teaching students — learn, teach, swap.</p><div class="splash-bar"><span></span></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="ssg-base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ea9fb"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+<linearGradient id="ssg-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+<linearGradient id="ssg-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
+<linearGradient id="ssg-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset=".55" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+<linearGradient id="ssg-amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<linearGradient id="ssg-orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+<linearGradient id="ssg-rose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset=".55" stop-color="#fb7185"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
+<linearGradient id="ssg-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset=".55" stop-color="#f87171"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+<linearGradient id="ssg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+<linearGradient id="ssg-slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6c6dc"/><stop offset=".55" stop-color="#7e93b3"/><stop offset="1" stop-color="#54677f"/></linearGradient>
+</defs></svg>
+<div id="splash" class="splash" aria-hidden="true"><svg class="splash-logo" role="img" aria-label="Skill Swap logo" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='url(#ssg-base)'/><g fill='none' stroke='#ffffff' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'><path d='M148 198 H332'/><path d='M288 152 L336 198 L288 244'/><path d='M364 314 H180'/><path d='M224 268 L176 314 L224 360'/></g></svg><p class="splash-name">Skill Swap</p><p class="splash-tag">Students teaching students — learn, teach, swap.</p><div class="splash-bar"><span></span></div></div>
 <script>/* Splash must never trap the page: hide+remove it on its own timer,
    independent of the CDN/main script loading. It is pointer-events:none too. */
 (function(){var sp=document.getElementById("splash");if(!sp)return;
@@ -1667,7 +2371,7 @@ var UI_PREFS_KEY = "skillswap_ui_prefs_v2";
 var ADMIN_USERNAME = "adarsh_pandey"; /* sole admin account (case-insensitive) */
 var CATEGORIES = ["Academics","Music","Technology","Art & Design","Languages","Sports & Games","Photography & Media","Performing Arts","Cooking","Other"];
 var COLORS = ["#2563eb","#0d9488","#059669","#d97706","#e11d48","#0284c7","#16a34a","#ea580c","#0891b2","#65a30d"];
-var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settingsTab:"appearance",
+var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settingsTab:"appearance", settingsSearch:"",
   explore:{q:"",cat:"",level:"",mode:"",city:""}, school:{q:"",state:"",district:"",city:"",board:""},
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
   pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
@@ -1978,104 +2682,112 @@ function isUserOnline(u){
 }
 function avatar(u,size){size=size||48;var avc=avatarColorOf(u);var showDot=isUserOnline(u)&&(!u.privacy||u.privacy.showOnline||(authUser&&u.id===authUser.id));var dot=showDot?'<span class="dot on"></span>':'<span class="dot off"></span>';return '<span class="avatar" style="width:'+size+'px;height:'+size+'px;background:'+esc(avc)+';font-size:'+Math.round(size*0.38)+'px" aria-hidden="true">'+esc(initials(u.fullName))+dot+'</span>';}
 function chip(t,tone){return '<span class="chip '+(tone||"")+'">'+esc(t)+'</span>';}
-/* ---------- Professional SVG line icons (no emoji in UI chrome) ----------
- One consistent set: 24x24 grid, 2px stroke, round caps/joins,
- currentColor so active/muted states come from CSS. Message
+/* ---------- Icon set v2: filled duotone (emoji warmth, pro finish) ----------
+ One consistent set on a 24 grid: chunky rounded filled shapes,
+ soft diagonal gradients (blue-to-teal base + category accents),
+ white details, subtle dark depth. Gradients live once in the
+ hidden defs block after <body>; ic() paints each icon with its
+ category gradient. No raw emoji in UI chrome — message
  reactions stay emoji by design (REACTION_EMOJIS). */
+var ICON_GRAD={home:"base",compass:"teal",sparkles:"amber",message:"base",bot:"teal",inbox:"sky",calendar:"rose",card:"green",globe:"sky",user:"base",users:"teal",userPlus:"green",bell:"amber",school:"orange",bookmark:"amber",trophy:"gold",grad:"base",award:"gold",chartUp:"green",bar:"teal",star:"amber",settings:"slate",shield:"teal",phone:"green",video:"base",camera:"sky",mic:"rose",micOff:"slate",volume:"teal",volumeLow:"teal",image:"sky",gift:"rose",book:"orange",target:"rose",list:"sky",flame:"orange",pin:"rose",flag:"red",ban:"red",trash:"red",edit:"sky",lock:"amber",mail:"sky",logout:"slate",login:"slate",refresh:"teal",folder:"amber",file:"sky",fileText:"sky",archive:"slate",download:"teal",arrowUp:"teal",share:"base",x:"slate",plus:"teal",plusCircle:"teal",check:"green",checkCircle:"green",xCircle:"red",alert:"amber",info:"sky",monitor:"slate",smartphone:"base",palette:"rose",layers:"teal",wind:"sky",idCard:"base",cloud:"sky",cloudOff:"slate",wifiOff:"slate",hourglass:"amber",music:"rose",sigma:"base",swap:"base",grid:"teal",key:"amber",map:"green",copy:"sky",clock:"sky",heart:"rose",send:"base",menu:"slate",link:"teal",eye:"sky",sprout:"green",square:"red",search:"sky",back:"slate",chev:"slate",reply:"teal",play:"teal",pause:"amber"};
 var ICON_PATHS={
-home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
-compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
-sparkles:'<path d="M11 3l1.7 4.3L17 9l-4.3 1.7L11 15l-1.7-4.3L5 9l4.3-1.7z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
-message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-bot:'<path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
-inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
-calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
-card:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
-globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
-user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
-bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
-school:'<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9.5 21v-4h5v4"/><path d="M9.5 11h.01M14.5 11h.01"/>',
-bookmark:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
-grad:'<path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>',
-award:'<circle cx="12" cy="8" r="6"/><polyline points="15.48 12.89 17 22 12 20 7 22 8.52 12.98"/>',
-chartUp:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
-bar:'<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
-star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
-settings:'<line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/>',
-shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
-video:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
-camera:'<path d="M23.5 19a2 2 0 0 1-2 2h-19a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
-mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>',
-micOff:'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>',
-volume:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
-volumeLow:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
-image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
-gift:'<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
-book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
-flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
-flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
-ban:'<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',
-trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
-edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/>',
-lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/>',
-logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
-login:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
-refresh:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
-folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
-file:'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>',
-fileText:'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
-archive:'<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
-download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
-arrowUp:'<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
-share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
-x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
-plusCircle:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
-check:'<polyline points="20 6 9 17 4 12"/>',
-checkCircle:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
-xCircle:'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
-alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
-monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
-smartphone:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
-palette:'<circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M12 22a2.5 2.5 0 0 1 0-5h1.5a2.5 2.5 0 0 0 2.5-2.5"/>',
-layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
-wind:'<path d="M9.59 4.59A2 2 0 1 1 11 8H2"/><path d="M12.59 19.41A2 2 0 1 0 14 16H2"/><path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/>',
-idCard:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 17c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"/><line x1="15" y1="10" x2="19" y2="10"/><line x1="15" y1="14" x2="19" y2="14"/>',
-cloud:'<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
-cloudOff:'<line x1="2" y1="2" x2="22" y2="22"/><path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/>',
-wifiOff:'<line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
-hourglass:'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
-music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-sigma:'<path d="M18 4H7l6 8-6 8h11"/>',
-swap:'<path d="M4 7h13"/><polyline points="13 3 17 7 13 11"/><path d="M20 17H7"/><polyline points="11 13 7 17 11 21"/>',
-grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-key:'<circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2"/><path d="M16 7l3 3"/>',
-map:'<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
-copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
-send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
-menu:'<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
-link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
-sprout:'<path d="M12 22v-8"/><path d="M12 14c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 14c0-4-3-7-8-7 0 5 3 8 8 7z"/>',
-square:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
-search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
-back:'<polyline points="15 18 9 12 15 6"/>',
-chev:'<polyline points="6 9 12 15 18 9"/>',
-reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'
+home:'<path class="f" fill="@@@" stroke="@@@" d="M12 3.1 20.9 10.4v9.5a1.9 1.9 0 0 1-1.9 1.9H5a1.9 1.9 0 0 1-1.9-1.9v-9.5Z"/><path class="d" d="M9.7 21.8v-6.3a2.3 2.3 0 0 1 4.6 0v6.3Z"/><circle class="d2" cx="7.6" cy="13.4" r="1.45"/><circle class="d2" cx="16.4" cy="13.4" r="1.45"/>',
+compass:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.1"/><path class="d" d="M15.9 8.1 13.5 13.5 8.1 15.9l2.4-5.4Z"/><path class="k" d="M15.9 8.1 13.5 13.5 10.5 10.5Z"/><circle class="k" cx="12" cy="12" r="1.5"/>',
+sparkles:'<path class="f" fill="@@@" stroke="@@@" d="M10.8 2.9c.8 4.7 2.6 6.5 7.3 7.3-4.7.8-6.5 2.6-7.3 7.3-.8-4.7-2.6-6.5-7.3-7.3 4.7-.8 6.5-2.6 7.3-7.3Z"/><path class="f" fill="@@@" stroke="@@@" d="M18.1 13.6c.4 2.2 1.3 3.1 3.5 3.5-2.2.4-3.1 1.3-3.5 3.5-.4-2.2-1.3-3.1-3.5-3.5 2.2-.4 3.1-1.3 3.5-3.5Z"/><circle class="f" fill="@@@" stroke="@@@" cx="5.2" cy="18.2" r="1.7"/>',
+message:'<path class="f" fill="@@@" stroke="@@@" d="M6.9 3.7h10.2a3.7 3.7 0 0 1 3.7 3.7v5.4a3.7 3.7 0 0 1-3.7 3.7H10.2L4.5 20.9V7.4a3.7 3.7 0 0 1 2.4-3.7Z"/><circle class="d" cx="8.2" cy="10.1" r="1.55"/><circle class="d" cx="12" cy="10.1" r="1.55"/><circle class="d" cx="15.8" cy="10.1" r="1.55"/>',
+bot:'<path class="s" stroke="@@@" d="M12 8.6V5.4"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="3.9" r="1.9"/><rect class="f" fill="@@@" stroke="@@@" x="2.1" y="12" width="2.4" height="4.8" rx="1.2"/><rect class="f" fill="@@@" stroke="@@@" x="19.5" y="12" width="2.4" height="4.8" rx="1.2"/><rect class="f" fill="@@@" stroke="@@@" x="4.3" y="8.6" width="15.4" height="11.2" rx="3.6"/><circle class="d" cx="9.1" cy="13.5" r="1.75"/><circle class="d" cx="14.9" cy="13.5" r="1.75"/><path class="sd" d="M9.4 16.9q2.6 1.7 5.2 0"/>',
+inbox:'<path class="f" fill="@@@" stroke="@@@" d="M3.3 13.1 6.5 5.2A2.1 2.1 0 0 1 8.5 3.9h7a2.1 2.1 0 0 1 2 1.3l3.2 7.9v4.8a2.3 2.3 0 0 1-2.3 2.3H5.6a2.3 2.3 0 0 1-2.3-2.3Z"/><path class="d" d="M8.7 13.3h6.6l-1.4 2.6h-3.8Z"/>',
+calendar:'<path class="s" stroke="@@@" d="M8.1 3.2v3.9M15.9 3.2v3.9"/><rect class="f" fill="@@@" stroke="@@@" x="3.3" y="5" width="17.4" height="15.7" rx="3.1"/><path class="d2" d="M3.3 8.1A3.1 3.1 0 0 1 6.4 5h11.2a3.1 3.1 0 0 1 3.1 3.1v2.4H3.3Z"/><circle class="d" cx="8" cy="14.1" r="1.4"/><circle class="d" cx="12" cy="14.1" r="1.4"/><circle class="d" cx="16" cy="14.1" r="1.4"/><circle class="d" cx="8" cy="17.6" r="1.4"/><circle class="d" cx="12" cy="17.6" r="1.4"/>',
+card:'<rect class="f" fill="@@@" stroke="@@@" x="2.7" y="5.1" width="18.6" height="13.8" rx="3.1"/><path class="d" d="M3.1 8.7h17.8v2.9H3.1Z"/><rect class="d2" x="5.5" y="13.5" width="4.7" height="3.3" rx="1.1"/><rect class="d" x="12.7" y="14.3" width="5.8" height="1.7" rx=".85"/>',
+globe:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.2"/><ellipse class="sd" cx="12" cy="12" rx="4.7" ry="9.1"/><path class="sd" d="M3.4 9.1h17.2M3.4 14.9h17.2"/>',
+user:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="8.1" r="4.15"/><path class="f" fill="@@@" stroke="@@@" d="M4.1 20.8c0-4.3 3.5-6.6 7.9-6.6s7.9 2.3 7.9 6.6Z"/>',
+users:'<circle class="f2" fill="@@@" stroke="@@@" cx="16.9" cy="8.7" r="3.45"/><path class="f2" fill="@@@" stroke="@@@" d="M15.5 14.7c3.2.3 5.8 2.4 6 6.1h-5.2c0-2.4-.3-4.4-.8-6.1Z"/><circle class="f" fill="@@@" stroke="@@@" cx="9.3" cy="8.1" r="4.15"/><path class="f" fill="@@@" stroke="@@@" d="M2.5 20.8c0-4.3 3.1-6.6 6.8-6.6s6.8 2.3 6.8 6.6Z"/>',
+userPlus:'<circle class="f" fill="@@@" stroke="@@@" cx="9.9" cy="8.1" r="4.1"/><path class="f" fill="@@@" stroke="@@@" d="M2.7 20.8c0-4.2 3.2-6.5 7.2-6.5s7.2 2.3 7.2 6.5Z"/><circle class="d" cx="18" cy="17.7" r="5.3"/><circle class="f" fill="@@@" stroke="@@@" cx="18" cy="17.7" r="4.55"/><path class="sd" d="M18 15.5v4.4M15.8 17.7h4.4"/>',
+bell:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="3.4" r="1.8"/><path class="f" fill="@@@" stroke="@@@" d="M12 4.7a6.7 6.7 0 0 1 6.7 6.7c0 4.3 1.5 5.9 2.6 6.9H2.7c1.1-1 2.6-2.6 2.6-6.9A6.7 6.7 0 0 1 12 4.7Z"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="19.7" r="2.15"/><ellipse class="d2" cx="9" cy="9" rx="1.5" ry="2.7" transform="rotate(-18 9 9)"/>',
+school:'<path class="f" fill="@@@" stroke="@@@" d="M12 2.9 21.5 8.7H2.5Z"/><rect class="f" fill="@@@" stroke="@@@" x="4.9" y="10.5" width="14.2" height="9.9" rx="1.7"/><circle class="d" cx="12" cy="7.1" r="1.55"/><rect class="d" x="6.9" y="12.7" width="2.5" height="2.5" rx=".8"/><rect class="d" x="14.6" y="12.7" width="2.5" height="2.5" rx=".8"/><path class="d" d="M10.2 20.4v-4.7a1.8 1.8 0 0 1 3.6 0v4.7Z"/>',
+bookmark:'<path class="f" fill="@@@" stroke="@@@" d="M6.3 3.5h11.4a1.9 1.9 0 0 1 1.9 1.9v15.5L12 16.1l-7.6 4.8V5.4a1.9 1.9 0 0 1 1.9-1.9Z"/><rect class="d2" x="8.1" y="6" width="2.1" height="8.2" rx="1.05"/>',
+trophy:'<path class="s" stroke="@@@" d="M6.5 5.5H4.3a2.9 2.9 0 0 0 3 4.7M17.5 5.5h2.2a2.9 2.9 0 0 1-3 4.7"/><path class="f" fill="@@@" stroke="@@@" d="M6.3 3.7h11.4v5.4a5.7 5.7 0 0 1-11.4 0Z"/><path class="d" d="m12 6.3.72 1.62 1.76.18-1.32 1.18.38 1.74L12 10.14l-1.54.88.38-1.74-1.32-1.18 1.76-.18Z"/><rect class="f" fill="@@@" stroke="@@@" x="10.85" y="14.3" width="2.3" height="3.5" rx="1"/><rect class="f" fill="@@@" stroke="@@@" x="7.3" y="17.7" width="9.4" height="3.1" rx="1.45"/>',
+grad:'<path class="f2" fill="@@@" stroke="@@@" d="M6.3 11.9v4.3c0 2.3 2.6 3.9 5.7 3.9s5.7-1.6 5.7-3.9v-4.3L12 14.7Z"/><polygon class="f" fill="@@@" stroke="@@@" points="12 4.5 21.7 9.4 12 14.3 2.3 9.4"/><path class="s" stroke="#f59e0b" d="M21.7 9.4v5.4"/><circle class="f" fill="#f59e0b" stroke="#f59e0b" cx="21.7" cy="16.5" r="1.75"/><circle class="d" cx="12" cy="9.4" r="1.55"/>',
+award:'<path class="f2" fill="@@@" stroke="@@@" d="M8.5 13.9 6.7 21.3l3.7-2 1.1 2.1V14.8Z"/><path class="f2" fill="@@@" stroke="@@@" d="m15.5 13.9 1.8 7.4-3.7-2-1.1 2.1v-6.6Z"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="9.3" r="6.3"/><path class="d" d="m12 5.9 1.05 2.14 2.36.34-1.7 1.66.4 2.35L12 11.28l-2.11 1.11.4-2.35-1.7-1.66 2.36-.34Z"/>',
+chartUp:'<rect class="f2" fill="@@@" stroke="@@@" x="3.3" y="19.5" width="17.4" height="2.3" rx="1.15"/><path class="s thick" stroke="@@@" d="M4.2 16.6 9.6 10.4l3.5 3.1 6.5-7.2"/><path class="s thick" stroke="@@@" d="M15.1 6.1h4.7v4.7"/>',
+bar:'<rect class="f2" fill="@@@" stroke="@@@" x="4.5" y="12.6" width="4.1" height="7.9" rx="1.7"/><rect class="f" fill="@@@" stroke="@@@" x="9.95" y="5.3" width="4.1" height="15.2" rx="1.7"/><rect class="f" fill="@@@" stroke="@@@" x="15.4" y="9" width="4.1" height="11.5" rx="1.7"/>',
+star:'<polygon class="f" fill="@@@" stroke="@@@" points="12 2.7 14.75 8.25 20.8 9.05 16.35 13.3 17.45 19.3 12 16.45 6.55 19.3 7.65 13.3 3.2 9.05 9.25 8.25"/>',
+settings:'<path class="s thick" stroke="@@@" d="M4 7h16M4 12h16M4 17h16"/><circle class="f" fill="@@@" stroke="@@@" cx="15.6" cy="7" r="3.05"/><circle class="f" fill="@@@" stroke="@@@" cx="8.4" cy="12" r="3.05"/><circle class="f" fill="@@@" stroke="@@@" cx="16.6" cy="17" r="3.05"/><circle class="d" cx="15.6" cy="7" r="1.25"/><circle class="d" cx="8.4" cy="12" r="1.25"/><circle class="d" cx="16.6" cy="17" r="1.25"/>',
+shield:'<path class="f" fill="@@@" stroke="@@@" d="M12 2.7 20.1 5.5v5.9c0 5.5-3.4 8.7-8.1 10.4C7.3 20.1 3.9 16.9 3.9 11.4V5.5Z"/><path class="sd" d="m8.3 11.9 2.7 2.7 4.9-5.4"/>',
+phone:'<path class="f" fill="@@@" stroke="@@@" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>',
+video:'<polygon class="f" fill="@@@" stroke="@@@" points="15.3 10.3 21.3 7 21.3 17 15.3 13.7"/><rect class="f" fill="@@@" stroke="@@@" x="2.7" y="6.3" width="12.7" height="11.4" rx="3.1"/><circle class="d" cx="7.3" cy="9.9" r="1.45"/>',
+camera:'<path class="f" fill="@@@" stroke="@@@" d="M4.5 7.3h3L9.3 4.7h5.4l1.8 2.6h3a2.5 2.5 0 0 1 2.5 2.5v8.3a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.1V9.8a2.5 2.5 0 0 1 2.5-2.5Z"/><circle class="d" cx="12" cy="13.9" r="4"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="13.9" r="2.25"/><circle class="d" cx="18.7" cy="10.3" r="1.15"/>',
+mic:'<path class="s" stroke="@@@" d="M5.5 11.3a6.5 6.5 0 0 0 13 0M12 17.8v2.9M8.5 20.9h7"/><rect class="f" fill="@@@" stroke="@@@" x="8.9" y="2.7" width="6.2" height="11.6" rx="3.1"/><rect class="d2" x="10.5" y="4.9" width="1.9" height="5.2" rx=".95"/>',
+micOff:'<path class="s" stroke="@@@" d="M5.5 11.3a6.5 6.5 0 0 0 13 0M12 17.8v2.9M8.5 20.9h7"/><rect class="f2" fill="@@@" stroke="@@@" x="8.9" y="2.7" width="6.2" height="11.6" rx="3.1"/><path class="sd slash" d="M4 4l16 16"/><path class="s slash" stroke="#f04438" d="M4 4l16 16"/>',
+volume:'<polygon class="f" fill="@@@" stroke="@@@" points="4 9.3 8.5 9.3 14.7 4.7 14.7 19.3 8.5 14.7 4 14.7"/><path class="s" stroke="@@@" d="M17.3 9.1a4.7 4.7 0 0 1 0 5.8M19.7 6.5a8.5 8.5 0 0 1 0 11"/>',
+volumeLow:'<polygon class="f" fill="@@@" stroke="@@@" points="4 9.3 8.5 9.3 14.7 4.7 14.7 19.3 8.5 14.7 4 14.7"/><path class="s" stroke="@@@" d="M17.3 9.1a4.7 4.7 0 0 1 0 5.8"/>',
+image:'<rect class="f" fill="@@@" stroke="@@@" x="3.1" y="4.5" width="17.8" height="15" rx="3.3"/><circle class="d" cx="8.6" cy="9.3" r="1.95"/><path class="d" d="M4 19.5 9.5 12.5l3.8 3.5 2.6-2.5 4.1 4.4v1.6Z"/>',
+gift:'<path class="s" stroke="@@@" d="M12 6.8C10.2 3.1 5.7 3.3 6.2 6.4c.4 2.3 3.9 2.2 5.8.4M12 6.8c1.8-3.7 6.3-3.5 5.8-.4-.4 2.3-3.9 2.2-5.8.4"/><rect class="f" fill="@@@" stroke="@@@" x="4.3" y="10.7" width="15.4" height="9.9" rx="2.1"/><rect class="f" fill="@@@" stroke="@@@" x="3.1" y="6.7" width="17.8" height="4.5" rx="2.1"/><rect class="d" x="10.65" y="6.7" width="2.7" height="13.9"/>',
+book:'<path class="f" fill="@@@" stroke="@@@" d="M12 6.3C9.8 4.5 6.4 4.1 3.5 4.7v14.4c2.9-.6 6.3-.2 8.5 1.6 2.2-1.8 5.6-2.2 8.5-1.6V4.7c-2.9-.6-6.3-.2-8.5 1.6Z"/><path class="kd" d="M12 6.3v14.4M5.9 8.5c1.6-.3 3.2-.1 4.5.6M5.9 12c1.6-.3 3.2-.1 4.5.6M18.1 8.5c-1.6-.3-3.2-.1-4.5.6M18.1 12c-1.6-.3-3.2-.1-4.5.6"/>',
+target:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.2"/><circle class="d" cx="12" cy="12" r="6.5"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="3.7"/><circle class="d" cx="12" cy="12" r="1.55"/>',
+list:'<circle class="f" fill="@@@" stroke="@@@" cx="5.3" cy="6.3" r="2.05"/><circle class="f" fill="@@@" stroke="@@@" cx="5.3" cy="12" r="2.05"/><circle class="f" fill="@@@" stroke="@@@" cx="5.3" cy="17.7" r="2.05"/><path class="s thick" stroke="@@@" d="M10.1 6.3H20M10.1 12H20M10.1 17.7h6.4"/>',
+flame:'<path class="f" fill="@@@" stroke="@@@" d="M12 2.7c1.5 3.7 6.7 6.1 6.7 11.8a6.7 6.7 0 0 1-13.4 0c0-3.1 1.7-5.1 3.3-7 .2 1.9 1 3.1 2.3 4-.5-3.1 0-6.1 1.1-8.8Z"/><path class="y" d="M12 21.1a3.85 3.85 0 0 1-3.85-3.85c0-2.25 1.65-3.65 3.85-6.05 2.2 2.4 3.85 3.8 3.85 6.05A3.85 3.85 0 0 1 12 21.1Z"/>',
+pin:'<path class="f" fill="@@@" stroke="@@@" d="M12 21.7S4.7 14.9 4.7 9.8a7.3 7.3 0 0 1 14.6 0c0 5.1-7.3 11.9-7.3 11.9Z"/><circle class="d" cx="12" cy="9.8" r="2.95"/>',
+flag:'<path class="s thick" stroke="@@@" d="M5.3 21.5V3.5"/><path class="f" fill="@@@" stroke="@@@" d="M5.3 4.3c3.2-1.7 6 .9 9.1-.3 1.8-.7 3.6-.6 5.1.3v8.4c-3.1-1.7-5.9.9-9-.3-2-.8-3.8-.8-5.2-.2Z"/>',
+ban:'<circle class="s thick" stroke="@@@" cx="12" cy="12" r="8.7"/><path class="s thick" stroke="@@@" d="M5.9 5.9l12.2 12.2"/>',
+trash:'<rect class="f" fill="@@@" stroke="@@@" x="9.1" y="3.1" width="5.8" height="3.7" rx="1.5"/><rect class="f" fill="@@@" stroke="@@@" x="3.5" y="6.1" width="17" height="2.9" rx="1.45"/><path class="f" fill="@@@" stroke="@@@" d="M5.7 10.6h12.6l-.8 8.5a2.5 2.5 0 0 1-2.5 2.2H9a2.5 2.5 0 0 1-2.5-2.2Z"/><rect class="d" x="9.3" y="13" width="1.95" height="5.5" rx=".97"/><rect class="d" x="12.75" y="13" width="1.95" height="5.5" rx=".97"/>',
+edit:'<path class="f" fill="@@@" stroke="@@@" d="m15.9 4.1 4 4L9.7 18.3l-5.3 1.3 1.3-5.3Z"/><path class="k" d="m5.7 14.3 4 4-5.3 1.3Z"/><path class="sd" d="m13.7 6.3 4 4"/>',
+lock:'<path class="s thick" stroke="@@@" d="M8.1 10.5V7.7a3.9 3.9 0 0 1 7.8 0v2.8"/><rect class="f" fill="@@@" stroke="@@@" x="4.7" y="10.4" width="14.6" height="10.1" rx="3.1"/><circle class="d" cx="12" cy="14.7" r="1.95"/><rect class="d" x="11.05" y="15.5" width="1.9" height="2.9" rx=".95"/>',
+mail:'<rect class="f" fill="@@@" stroke="@@@" x="2.7" y="5.3" width="18.6" height="13.4" rx="3.1"/><path class="sd" d="m4.1 7.7 7.9 5.8 7.9-5.8"/>',
+logout:'<path class="s" stroke="@@@" d="M14.7 4.5H7.3a2.9 2.9 0 0 0-2.9 2.9v9.2a2.9 2.9 0 0 0 2.9 2.9h7.4"/><path class="s thick" stroke="#f04438" d="M10.3 12h10.2M16.7 8.1l3.9 3.9-3.9 3.9"/>',
+login:'<path class="s" stroke="@@@" d="M9.3 4.5h7.4a2.9 2.9 0 0 1 2.9 2.9v9.2a2.9 2.9 0 0 1-2.9 2.9H9.3"/><path class="s thick" stroke="#22c55e" d="M3.5 12h10.2M9.8 8.1l3.9 3.9-3.9 3.9"/>',
+refresh:'<path class="s thick" stroke="@@@" d="M5.1 9.7A7.7 7.7 0 0 1 17.9 6.7M18.9 14.3A7.7 7.7 0 0 1 6.1 17.3"/><path class="s thick" stroke="@@@" d="M14.1 3.7l4.4 2.9-3.3 3.9M9.9 20.3l-4.4-2.9 3.3-3.9"/>',
+folder:'<path class="f" fill="@@@" stroke="@@@" d="M3.3 6.3a2.3 2.3 0 0 1 2.3-2.3h3.8l2.7 3.2h6.3a2.3 2.3 0 0 1 2.3 2.3v8.6a2.3 2.3 0 0 1-2.3 2.3H5.6a2.3 2.3 0 0 1-2.3-2.3Z"/><path class="d2" d="M3.3 10.5h17.4v7.6a2.3 2.3 0 0 1-2.3 2.3H5.6a2.3 2.3 0 0 1-2.3-2.3Z"/>',
+file:'<path class="f" fill="@@@" stroke="@@@" d="M7 3.1h7.7L19.1 7.5V19a2.3 2.3 0 0 1-2.3 2.3H7A2.3 2.3 0 0 1 4.7 19V5.4A2.3 2.3 0 0 1 7 3.1Z"/><path class="d" d="M14.7 3.1v4.4h4.4Z"/>',
+fileText:'<path class="f" fill="@@@" stroke="@@@" d="M7 3.1h7.7L19.1 7.5V19a2.3 2.3 0 0 1-2.3 2.3H7A2.3 2.3 0 0 1 4.7 19V5.4A2.3 2.3 0 0 1 7 3.1Z"/><path class="d" d="M14.7 3.1v4.4h4.4Z"/><rect class="d" x="7.9" y="11.3" width="7.7" height="1.95" rx=".97"/><rect class="d" x="7.9" y="14.8" width="5.5" height="1.95" rx=".97"/>',
+archive:'<rect class="f" fill="@@@" stroke="@@@" x="3.1" y="4.3" width="17.8" height="4.7" rx="1.9"/><path class="f2" fill="@@@" stroke="@@@" d="M5.1 9h13.8v9.5a2.1 2.1 0 0 1-2.1 2.1H7.2a2.1 2.1 0 0 1-2.1-2.1Z"/><rect class="d" x="9.5" y="12.5" width="5" height="2.05" rx="1.02"/>',
+download:'<path class="s thick" stroke="@@@" d="M12 3.7v11.7M7.1 11l4.9 4.7 4.9-4.7M4.3 17.3v1.8a2.1 2.1 0 0 0 2.1 2.1h11.2a2.1 2.1 0 0 0 2.1-2.1v-1.8"/>',
+arrowUp:'<path class="s thick" stroke="@@@" d="M12 20.2V5.2M6 10.7l6-5.9 6 5.9"/>',
+share:'<path class="s" stroke="@@@" d="M5 12.7v6.4a2.1 2.1 0 0 0 2.1 2.1h9.8a2.1 2.1 0 0 0 2.1-2.1v-6.4"/><path class="s thick" stroke="@@@" d="M12 15.5V4.1M7.3 8.1 12 3.5l4.7 4.6"/>',
+x:'<path class="s thick" stroke="@@@" d="m6 6 12 12M18 6 6 18"/>',
+plus:'<path class="s thick" stroke="@@@" d="M12 4.8v14.4M4.8 12h14.4"/>',
+plusCircle:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.2"/><path class="sd" d="M12 8.1v7.8M8.1 12h7.8"/>',
+check:'<path class="s thick" stroke="@@@" d="m4.5 12.7 5.3 5.1L19.5 6.7"/>',
+checkCircle:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.3"/><path class="sd" d="m8.1 12.5 2.9 2.8 5.3-6"/>',
+xCircle:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.3"/><path class="sd" d="m9.1 9.1 5.8 5.8M14.9 9.1l-5.8 5.8"/>',
+alert:'<path class="f" fill="@@@" stroke="@@@" d="M12 3.5 21.5 19.5a1.9 1.9 0 0 1-1.7 2.8H4.2a1.9 1.9 0 0 1-1.7-2.8Z"/><rect class="k" x="10.95" y="9.5" width="2.1" height="5.7" rx="1.05"/><circle class="k" cx="12" cy="17.9" r="1.35"/>',
+info:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.3"/><circle class="d" cx="12" cy="7.5" r="1.65"/><rect class="d" x="10.85" y="10.5" width="2.3" height="6.6" rx="1.15"/>',
+monitor:'<rect class="f" fill="@@@" stroke="@@@" x="2.9" y="4.5" width="18.2" height="12.7" rx="2.7"/><rect class="d2" x="5.3" y="6.9" width="13.4" height="7.9" rx="1.7"/><path class="s" stroke="@@@" d="M12 17.2v3.2M7.9 20.9h8.2"/>',
+smartphone:'<rect class="f" fill="@@@" stroke="@@@" x="6.5" y="2.7" width="11" height="18.6" rx="3.1"/><rect class="d2" x="8.7" y="5.5" width="6.6" height="10.7" rx="1.5"/><circle class="d" cx="12" cy="18.9" r="1.35"/>',
+palette:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.2"/><circle class="c" fill="#fbbf24" cx="8.3" cy="9.3" r="1.75"/><circle class="c" fill="#38bdf8" cx="12.4" cy="7.4" r="1.75"/><circle class="c" fill="#4ade80" cx="16" cy="10" r="1.75"/><circle class="d" cx="15.9" cy="15.9" r="2.65"/>',
+layers:'<polygon class="f" fill="@@@" stroke="@@@" points="12 3.3 21.5 8.4 12 13.5 2.5 8.4"/><path class="s" stroke="@@@" d="m4.1 12.7 7.9 4.2 7.9-4.2M4.1 16.9l7.9 4.2 7.9-4.2"/>',
+wind:'<path class="s thick" stroke="@@@" d="M3.3 8.3h11.3a3.25 3.25 0 1 0-3.25-3.25M3.3 12.7h15.2a3.05 3.05 0 1 1-3.05 3.05M3.3 17h8.2"/>',
+idCard:'<rect class="f" fill="@@@" stroke="@@@" x="2.7" y="5.3" width="18.6" height="13.4" rx="3.1"/><circle class="d" cx="8.3" cy="10.7" r="2.25"/><path class="d" d="M5.1 16.7c0-2 1.4-3.1 3.2-3.1s3.2 1.1 3.2 3.1Z"/><rect class="d" x="13.9" y="9.3" width="4.7" height="1.95" rx=".97"/><rect class="d" x="13.9" y="12.7" width="4.7" height="1.95" rx=".97"/><rect class="d" x="13.9" y="16.1" width="3.3" height="1.95" rx=".97"/>',
+cloud:'<path class="f" fill="@@@" stroke="@@@" d="M6.7 18.9a4.9 4.9 0 0 1 .5-9.8A6.7 6.7 0 0 1 19.7 11a4.5 4.5 0 0 1-1.9 7.9Z"/>',
+cloudOff:'<path class="f2" fill="@@@" stroke="@@@" d="M6.7 18.9a4.9 4.9 0 0 1 .5-9.8A6.7 6.7 0 0 1 19.7 11a4.5 4.5 0 0 1-1.9 7.9Z"/><path class="sd slash" d="M4 4l16 16"/><path class="s slash" stroke="#f04438" d="M4 4l16 16"/>',
+wifiOff:'<path class="s thick" stroke="@@@" d="M5.3 10.3a10.2 10.2 0 0 1 13.4 0M8.1 13.6a6.1 6.1 0 0 1 7.8 0"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="17.7" r="1.95"/><path class="sd slash" d="M4 4l16 16"/><path class="s slash" stroke="#f04438" d="M4 4l16 16"/>',
+hourglass:'<rect class="f" fill="@@@" stroke="@@@" x="6.3" y="3.1" width="11.4" height="2.7" rx="1.35"/><rect class="f" fill="@@@" stroke="@@@" x="6.3" y="18.2" width="11.4" height="2.7" rx="1.35"/><path class="f2" fill="@@@" stroke="@@@" d="M8 5.8h8c0 3.7-2.4 4.9-4 6.2C10.4 10.7 8 9.5 8 5.8Z"/><path class="f" fill="@@@" stroke="@@@" d="M12 12c1.6 1.3 4 2.5 4 6.2H8c0-3.7 2.4-4.9 4-6.2Z"/>',
+music:'<path class="f" fill="@@@" stroke="@@@" d="M14.7 4.1c2.3.4 4.5 1.9 5.1 4.6l-2.5.8c-.4-1.8-1.4-2.9-2.6-3.3Z"/><rect class="f" fill="@@@" stroke="@@@" x="14.5" y="4.1" width="2.7" height="12" rx="1.2"/><ellipse class="f" fill="@@@" stroke="@@@" cx="11.1" cy="17.9" rx="4.1" ry="3.3" transform="rotate(-16 11.1 17.9)"/>',
+sigma:'<path class="s thick" stroke="@@@" d="M17.7 4.9H7.9L13.5 12 7.9 19.1h9.8"/>',
+swap:'<path class="s thick" stroke="#3b82f6" d="M4.3 7.5h12.6M13.3 4.1l3.7 3.4-3.7 3.4"/><path class="s thick" stroke="#14b8a6" d="M19.7 16.5H7.1M10.7 13.1 7 16.5l3.7 3.4"/>',
+grid:'<rect class="f" fill="@@@" stroke="@@@" x="3.9" y="3.9" width="7.1" height="7.1" rx="2.3"/><rect class="f" fill="@@@" stroke="@@@" x="13" y="3.9" width="7.1" height="7.1" rx="2.3"/><rect class="f" fill="@@@" stroke="@@@" x="3.9" y="13" width="7.1" height="7.1" rx="2.3"/><rect class="f2" fill="@@@" stroke="@@@" x="13" y="13" width="7.1" height="7.1" rx="2.3"/>',
+key:'<path class="s thick" stroke="@@@" d="M12 12 20.5 3.5M16.7 7.1l2.9 2.9M14.1 9.7l2.3 2.3"/><circle class="f" fill="@@@" stroke="@@@" cx="8.3" cy="15.7" r="5.1"/><circle class="d" cx="8.3" cy="15.7" r="2.25"/>',
+map:'<path class="f" fill="@@@" stroke="@@@" d="m8.3 4.5 7.4 2.1 4.9-2.1v14.2l-4.9 2.1-7.4-2.1-4.9 2.1V6.6Z"/><path class="kd" d="M8.3 4.5v14.2M15.7 6.6v14.2"/><path class="d" d="M12 15.5s-2.5-2.7-2.5-4.8a2.5 2.5 0 0 1 5 0c0 2.1-2.5 4.8-2.5 4.8Z"/>',
+copy:'<rect class="f2" fill="@@@" stroke="@@@" x="8.7" y="8.7" width="11.5" height="11.5" rx="2.9"/><rect class="f" fill="@@@" stroke="@@@" x="3.8" y="3.8" width="11.5" height="11.5" rx="2.9"/><rect class="d" x="6.6" y="7.9" width="5.9" height="1.95" rx=".97"/><rect class="d" x="6.6" y="11.3" width="4.3" height="1.95" rx=".97"/>',
+clock:'<circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="9.2"/><circle class="d2" cx="12" cy="12" r="6.9"/><path class="sd" d="M12 8.5v3.9l2.9 1.9"/>',
+heart:'<path class="f" fill="@@@" stroke="@@@" d="M12 20.7C5.9 16.5 3.3 13.1 3.3 9.4A4.75 4.75 0 0 1 12 6.5a4.75 4.75 0 0 1 8.7 2.9c0 3.7-2.6 7.1-8.7 11.3Z"/><ellipse class="d2" cx="8.5" cy="9.5" rx="1.45" ry="2.2" transform="rotate(-20 8.5 9.5)"/>',
+send:'<polygon class="f" fill="@@@" stroke="@@@" points="21.7 2.7 14.8 21.3 10.7 13.7 2.7 9.5"/><path class="kd" d="M10.7 13.7 21.7 2.7"/>',
+menu:'<path class="s thick" stroke="@@@" d="M4.3 6.5h15.4M4.3 12h15.4M4.3 17.5h15.4"/>',
+link:'<path class="s" stroke="@@@" d="M10.1 13.9a4.7 4.7 0 0 0 6.7 0l2.7-2.7a4.7 4.7 0 0 0-6.7-6.7L11.3 6M13.9 10.1a4.7 4.7 0 0 0-6.7 0l-2.7 2.7a4.7 4.7 0 0 0 6.7 6.7l1.5-1.5"/>',
+eye:'<path class="f" fill="@@@" stroke="@@@" d="M12 5.3c4.9 0 8.5 3.6 9.7 6.7-1.2 3.1-4.8 6.7-9.7 6.7S3.5 15.1 2.3 12C3.5 8.9 7.1 5.3 12 5.3Z"/><circle class="d" cx="12" cy="12" r="3.65"/><circle class="f" fill="@@@" stroke="@@@" cx="12" cy="12" r="1.95"/><circle class="d" cx="13.3" cy="10.7" r=".85"/>',
+sprout:'<path class="f2" fill="@@@" stroke="@@@" d="M12 12.7C12 8.6 9 5.5 3.9 5.3c0 5.1 3.1 8.1 8.1 7.4Z"/><path class="f" fill="@@@" stroke="@@@" d="M12 12.7c0-4.1 3-7.2 8.1-7.4 0 5.1-3.1 8.1-8.1 7.4Z"/><path class="s thick" stroke="@@@" d="M12 12.7V21M5.5 21h13"/>',
+square:'<rect class="f" fill="@@@" stroke="@@@" x="5.3" y="5.3" width="13.4" height="13.4" rx="3.5"/>',
+search:'<circle class="s thick" stroke="@@@" cx="10.7" cy="10.7" r="6.7"/><path class="s thick" stroke="@@@" d="m15.7 15.7 4.9 4.9"/><path class="sd" opacity=".65" d="M7.5 8.3a4.5 4.5 0 0 1 2.7-2.3"/>',
+back:'<path class="s thick" stroke="@@@" d="m14.9 4.9-7 7.1 7 7.1"/>',
+chev:'<path class="s thick" stroke="@@@" d="m5.9 9.3 6.1 6.2 6.1-6.2"/>',
+reply:'<path class="s" stroke="@@@" d="m9.5 6.3-5 4.9 5 4.9M4.5 11.2h10.1a5.1 5.1 0 0 1 5.1 5.1v3.2"/>',
+play:'<polygon class="f" fill="@@@" stroke="@@@" points="8.5 5.1 18.9 12 8.5 18.9"/>',
+pause:'<rect class="f" fill="@@@" stroke="@@@" x="6.7" y="5.1" width="3.9" height="13.8" rx="1.95"/><rect class="f" fill="@@@" stroke="@@@" x="13.4" y="5.1" width="3.9" height="13.8" rx="1.95"/>'
 };
 function ic(name,cls){
-  return '<svg class="svgic'+(cls?" "+cls:"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICON_PATHS[name]||"")+'</svg>';
+  var g=ICON_GRAD[name]||"base";
+  var body=(ICON_PATHS[name]||"").split("@@@").join("url(#ssg-"+g+")");
+  return '<svg class="svgic ic-'+name+(cls?" "+cls:"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+body+'</svg>';
 }
 function chipI(name,text,tone){return '<span class="chip '+(tone||"")+'">'+ic(name)+esc(text)+'</span>';}
 function starRow(n){var s="";for(var i=0;i<Math.max(0,Math.min(5,n||0));i++)s+=ic("star");return '<span class="star-row" aria-label="'+(n||0)+' out of 5 stars">'+s+'</span>';}
@@ -3044,9 +3756,9 @@ function skillChips(u){var s=skillsOf(u.id);if(!s.length)return '<span class="di
 function wantChips(u){var w=wantedOf(u.id);if(!w.length)return '<span class="dim small">—</span>';
   return w.map(function(x){return chip(x.skillName,"blue");}).join(" ");}
 function onlineText(u){if(!u.privacy||!u.privacy.showOnline)return "";return isUserOnline(u)?'<span style="color:var(--green)" class="bold"><span class="pres-dot on" aria-hidden="true"></span>Online now</span>':'<span class="dim">'+(u.lastSeen&&!u.presenceHidden?"Last seen "+ago(u.lastSeen):"Offline")+'</span>';}
-var VERIFIED_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.7l2.5 2.2 3.3-.5 1 3.2 3 1.5-1.3 3.2 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 21.3l-2.5-2.2-3.3.5-1-3.2-3-1.5L3.5 11.3 2.2 8.1l3-1.5 1-3.2 3.3.5z"/><path fill="#fff" d="m10.7 15.7-3.1-3.1 1.4-1.4 1.7 1.7 4.3-4.3 1.4 1.4z"/></svg>';
+var VERIFIED_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#ssg-green)" stroke="url(#ssg-green)" stroke-width="1.2" stroke-linejoin="round" d="M12 1.9l2.4 2.1 3.2-.5 1 3.1 2.9 1.4-1.3 3 1.3 3-2.9 1.4-1 3.1-3.2-.5L12 22.1l-2.4-2.1-3.2.5-1-3.1L2.5 16l1.3-3-1.3-3 2.9-1.4 1-3.1 3.2.5z"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.4 2.4 2.4 4.5-4.9"/></svg>';
 function verifiedBadge(u){return u.schoolVerification==="verified"?'<span class="vbadge" title="School verified by admin">'+VERIFIED_SVG+'School verified</span>':"";}
-var STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f59e0b" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>';
+var STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon fill="url(#ssg-amber)" stroke="url(#ssg-amber)" stroke-width="1.35" stroke-linejoin="round" points="12 2.7 14.75 8.25 20.8 9.05 16.35 13.3 17.45 19.3 12 16.45 6.55 19.3 7.65 13.3 3.2 9.05 9.25 8.25"/></svg>';
 function ratingCountOf(id){var e=dbIndex().rating[id];return e?e.n:0;}
 function ratingHtml(u){var r=ratingOf(u.id);if(!r)return '<span class="dim small">No reviews yet</span>';
   var n=ratingCountOf(u.id);
@@ -3126,7 +3838,7 @@ function profileCard(u,opts){
       +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button> '+callPairHtml(u,"icon")+' '
         :connBetween(m.id,u.id)&&connBetween(m.id,u.id).status==="pending"?'<button class="btn btn-o btn-sm" disabled>Request pending</button>'
         :'<button class="btn btn-g btn-sm" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Connect</button>')
-      +'<button class="btn btn-o btn-sm" data-act="toggle-save" data-id="'+u.id+'" aria-label="Save profile">'+(isSaved(m.id,u.id)?ic("bookmark","ic-fill")+" Saved":ic("bookmark")+" Save")+'</button></div>';
+      +'<button class="btn btn-o btn-sm" data-act="toggle-save" data-id="'+u.id+'" aria-label="Save profile">'+(isSaved(m.id,u.id)?ic("bookmark","ic-fill")+" Saved":ic("bookmark","ic-off")+" Save")+'</button></div>';
   }else if(!m){
     actions='<div class="row" style="margin-top:.9rem"><button class="btn btn-p btn-sm" data-act="go" data-view="register">Join to connect</button></div>';
   }
@@ -3149,7 +3861,7 @@ function showMoreBtn(list,shown,total,label){
   if(shown>=total)return "";
   return '<div class="show-more"><button class="btn btn-o" data-act="show-more" data-list="'+list+'">Show more '+label+' ('+shown+' of '+total+')</button></div>';
 }
-var BRAND_MARK='<svg width="44" height="44" viewBox="0 0 512 512" aria-hidden="true" style="display:block;margin:0 auto .6rem"><rect width="512" height="512" rx="112" fill="#1e6fb8"/><circle cx="512" cy="512" r="300" fill="#0d9488" opacity=".55"/><g fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"><path d="M148 198 H332"/><path d="M288 152 L336 198 L288 244"/><path d="M364 314 H180"/><path d="M224 268 L176 314 L224 360"/></g></svg>';
+var BRAND_MARK='<svg width="44" height="44" viewBox="0 0 512 512" aria-hidden="true" style="display:block;margin:0 auto .6rem"><rect width="512" height="512" rx="112" fill="url(#ssg-base)"/><g fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"><path d="M148 198 H332"/><path d="M288 152 L336 198 L288 244"/><path d="M364 314 H180"/><path d="M224 268 L176 314 L224 360"/></g></svg>';
 function emptyState(icon,title,sub,action){return '<div class="card empty"><span class="empty-ic" aria-hidden="true">'+ic(icon)+'</span><p class="empty-title">'+esc(title)+'</p><p class="empty-sub">'+esc(sub)+'</p>'+(action?'<div class="empty-act">'+action+'</div>':"")+'</div>';}
 function emptyBtn(view,label,primary){return '<button class="btn '+(primary?"btn-p":"btn-o")+'" data-act="go" data-view="'+view+'">'+esc(label)+'</button>';}
 function field(label,inner){return '<label class="field"><span>'+esc(label)+'</span>'+inner+'</label>';}
@@ -3356,7 +4068,7 @@ function navBadge(view,m){
 }
 function navItems(m){
   var items=NAV.slice();if(m.isAdmin)items.push(["admin","Admin Panel","shield"]);
-  return items.map(function(n){return '<button class="navitem'+(ui.view===n[0]?" active":"")+dockPopCls(n[0])+'" data-act="go" data-view="'+n[0]+'"><span class="nic" aria-hidden="true">'+ic(n[2])+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("");
+  return items.map(function(n){return '<button class="navitem'+(ui.view===n[0]?" active":"")+'" data-act="go" data-view="'+n[0]+'"><span class="nic" aria-hidden="true">'+ic(n[2])+'</span>'+n[1]+navBadge(n[0],m)+'</button>';}).join("");
 }
 var TITLES={dashboard:"Dashboard",explore:"Explore Students",matches:"Smart Matches",profile:"My Profile",edit:"Edit Profile",student:"Student Profile",messages:"Messages",requests:"Requests",connections:"My Connections",sessions:"Learning Sessions",paid:"Paid Learning",notifications:"Alerts",settings:"Settings",admin:"Admin Panel",feed:"Community Feed",leaderboard:"Leaderboard & Badges",certificates:"My Certificates",achievements:"Student Achievements",progress:"Skill Progress Tracker",favourites:"Favourites & Wishlist",ai:"AI Assistant",schools:"India School Directory",saved:"Saved Profiles",learning:"Learning Room"};
 function shell(inner){
@@ -3378,7 +4090,7 @@ function shell(inner){
   +(s.announcement?'<p class="noticebox" style="margin-top:1rem">'+esc(s.announcement)+'</p>':"")
   +inner+'</main></div>'
   +'<nav class="bottomnav dock" aria-label="Main navigation dock">'
-  +bottom.map(function(n){return '<button class="'+(dockActive===n[0]?"active":"")+dockPopCls(n[0])+'" data-act="go" data-view="'+n[0]+'" aria-label="'+n[1]+'"'+(dockActive===n[0]?' aria-current="page"':"")+'><span class="ic" aria-hidden="true">'+ic(n[2])+'</span><span class="lb">'+n[1]+'</span>'+navBadge(n[0],m)+'</button>';}).join("")
+  +bottom.map(function(n){return '<button class="'+(dockActive===n[0]?"active":"")+'" data-act="go" data-view="'+n[0]+'" aria-label="'+n[1]+'"'+(dockActive===n[0]?' aria-current="page"':"")+'><span class="ic" aria-hidden="true">'+ic(n[2])+'</span><span class="lb">'+n[1]+'</span>'+navBadge(n[0],m)+'</button>';}).join("")
   +'</nav>'
   +aiFabHtml()
   +(ui.drawer?'<div class="drawer" data-act="drawer-bg"><div class="drawer-panel"><div class="spread" style="padding-bottom:.8rem"><span class="row"><span class="logo-mark" aria-hidden="true">'+ic("swap")+'</span><b>'+esc(s.platformName)+'</b></span><button class="iconbtn" data-act="drawer" aria-label="Close menu">'+ic("x")+'</button></div>'
@@ -3492,7 +4204,7 @@ function viewMatches(){
     +(isConnected(m.id,u.id)?'<button class="btn btn-g btn-sm" data-act="open-chat" data-id="'+u.id+'">'+ic("message")+' Message</button>'+callPairHtml(u,"icon")
       :connBetween(m.id,u.id)&&connBetween(m.id,u.id).status==="pending"?'<button class="btn btn-o btn-sm" disabled>Request pending</button>'
       :'<button class="btn btn-g btn-sm" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Send Learning Request</button>')
-    +'<button class="btn btn-o btn-sm" data-act="toggle-fav" data-id="'+u.id+'">'+(db.favTeachers.some(function(f){return f.userId===m.id&&f.teacherId===u.id;})?ic("star","ic-fill")+" Favourite":ic("star")+" Favourite teacher")+'</button></div></article>';
+    +'<button class="btn btn-o btn-sm" data-act="toggle-fav" data-id="'+u.id+'">'+(db.favTeachers.some(function(f){return f.userId===m.id&&f.teacherId===u.id;})?ic("star","ic-fill")+" Favourite":ic("star","ic-off")+" Favourite teacher")+'</button></div></article>';
   }
   var noSkills=!skillsOf(m.id).length&&!wantedOf(m.id).length;
   return '<div class="view stack">'
@@ -3536,8 +4248,8 @@ function viewStudent(){
     :conn&&conn.status==="pending"?'<button class="btn btn-o" disabled>'+ic("hourglass")+' Request pending</button>'
     :'<button class="btn btn-p" data-act="connect" data-id="'+u.id+'">'+ic("users")+' Connect</button>')
   +'<button class="btn btn-g" data-act="toggle-follow" data-id="'+u.id+'">'+(isFollowing(m.id,u.id)?ic("check")+" Following":ic("plus")+" Follow")+'</button>'
-  +'<button class="btn btn-g" data-act="toggle-save" data-id="'+u.id+'">'+(isSaved(m.id,u.id)?ic("bookmark","ic-fill")+" Saved":ic("bookmark")+" Save profile")+'</button>'
-  +'<button class="btn btn-g" data-act="toggle-fav" data-id="'+u.id+'">'+(db.favTeachers.some(function(f){return f.userId===m.id&&f.teacherId===u.id;})?ic("star","ic-fill")+" Favourite teacher":ic("star")+" Favourite teacher")+'</button>'
+  +'<button class="btn btn-g" data-act="toggle-save" data-id="'+u.id+'">'+(isSaved(m.id,u.id)?ic("bookmark","ic-fill")+" Saved":ic("bookmark","ic-off")+" Save profile")+'</button>'
+  +'<button class="btn btn-g" data-act="toggle-fav" data-id="'+u.id+'">'+(db.favTeachers.some(function(f){return f.userId===m.id&&f.teacherId===u.id;})?ic("star","ic-fill")+" Favourite teacher":ic("star","ic-off")+" Favourite teacher")+'</button>'
   +'<button class="btn btn-o" data-act="report-open" data-id="'+u.id+'">'+ic("flag")+' Report</button>'
   +'<button class="btn btn-o" data-act="block-user" data-id="'+u.id+'">'+ic("ban")+' Block</button></div>'
   +'<p class="dim tiny" style="margin-top:.7rem">Phone numbers and emails are never shown publicly on Skill Swap.</p></div>'
@@ -4218,7 +4930,7 @@ function voiceNoteHtml(x){
   var cur=isCurrent?voicePlayer.audio.currentTime:0;
   var prog=dur>0?Math.min(1,cur/dur):0;
   return '<div class="voice-note">'
-    +'<button type="button" class="voice-play" data-act="voice-play" data-id="'+esc(x.id)+'" aria-label="'+(playing?"Pause voice note":"Play voice note")+'">'+(playing?"⏸":"▶")+'</button>'
+    +'<button type="button" class="voice-play" data-act="voice-play" data-id="'+esc(x.id)+'" aria-label="'+(playing?"Pause voice note":"Play voice note")+'">'+(playing?ic("pause"):ic("play"))+'</button>'
     +'<span class="voice-wave" id="vp-wave-'+esc(x.id)+'">'+voiceBarsHtml(x.id,prog)+'</span>'
     +'<span class="voice-dur" id="vp-time-'+esc(x.id)+'">'+voiceDurationLabel(cur>0?cur:dur)+'</span></div>';
 }
@@ -4227,7 +4939,7 @@ function updateVoicePlayerUI(){
   var id=voicePlayer.id,a=voicePlayer.audio;
   var playing=!!(a&&!a.paused&&!a.ended);
   var btn=document.querySelector('[data-act="voice-play"][data-id="'+id+'"]');
-  if(btn){btn.textContent=playing?"⏸":"▶";
+  if(btn){btn.innerHTML=playing?ic("pause"):ic("play");
     btn.setAttribute("aria-label",playing?"Pause voice note":"Play voice note");}
   var dur=voicePlayer.duration||(a&&isFinite(a.duration)?a.duration:0);
   var cur=a?a.currentTime:0;
@@ -4245,7 +4957,7 @@ function stopVoicePlayer(){
   voicePlayer={audio:null,id:"",duration:0};
   if(oldId){
     var btn=document.querySelector('[data-act="voice-play"][data-id="'+oldId+'"]');
-    if(btn)btn.textContent="▶";
+    if(btn)btn.innerHTML=ic("play");
     var wave=document.getElementById("vp-wave-"+oldId);
     if(wave){var bars=wave.querySelectorAll("i");
       for(var i=0;i<bars.length;i++)bars[i].classList.remove("on");}
@@ -4442,8 +5154,8 @@ function voiceBarHtml(){
       +'<button type="button" class="round-icon voice-cancel" data-act="voice-cancel" aria-label="Cancel recording">'+ic("trash")+'</button>'
       +'<span class="rec-dot" aria-hidden="true"></span>'
       +'<span class="voice-timer" id="voice-timer">'+voiceDurationLabel(voiceElapsedSec())+'</span>'
-      +'<span class="voice-hint">Recording… tap ⏹ when you are done</span>'
-      +'<button type="button" class="send-btn voice-stop" data-act="voice-stop" aria-label="Stop recording">⏹</button></div></div>';
+      +'<span class="voice-hint">Recording… tap stop when you are done</span>'
+      +'<button type="button" class="send-btn voice-stop" data-act="voice-stop" aria-label="Stop recording">'+ic("square","ic-fill")+'</button></div></div>';
   }
   var v=ui.voice;
   var isCurrent=voicePlayer.id==="__preview"&&voicePlayer.audio;
@@ -4452,7 +5164,7 @@ function voiceBarHtml(){
   var prog=v.durationSec>0?Math.min(1,cur/v.durationSec):0;
   return '<div class="chat-inputbar"><div class="ig-composer voice-bar" aria-label="Voice note preview">'
     +'<button type="button" class="round-icon voice-cancel" data-act="voice-cancel" aria-label="Delete voice note">'+ic("trash")+'</button>'
-    +'<button type="button" class="voice-play preview" data-act="voice-play" data-id="__preview" aria-label="'+(playing?"Pause voice note":"Play voice note")+'">'+(playing?"⏸":"▶")+'</button>'
+    +'<button type="button" class="voice-play preview" data-act="voice-play" data-id="__preview" aria-label="'+(playing?"Pause voice note":"Play voice note")+'">'+(playing?ic("pause"):ic("play"))+'</button>'
     +'<span class="voice-wave" id="vp-wave-__preview">'+voiceBarsHtml("preview"+v.durationSec,prog)+'</span>'
     +'<span class="voice-dur" id="vp-time-__preview">'+voiceDurationLabel(cur>0?cur:v.durationSec)+'</span>'
     +'<button type="button" class="send-btn" data-act="voice-send" aria-label="Send voice note">'+ic("send")+'</button></div></div>';
@@ -4982,7 +5694,7 @@ function viewMessages(){
       :last.type==="image"?""+(last.caption||"Photo")
       :last.type==="file"?""+((last.attachment&&last.attachment.name)||"File")+(last.caption?" · "+last.caption:"")
       :last.text):"";
-    var preview=last?((last.fromId===m.id&&!last.deletedForAll?"You: ":"")+(last.replyToId&&!last.deletedForAll?"↩ ":"")+lastText):"Tap to start chatting";
+    var preview=last?((last.fromId===m.id&&!last.deletedForAll?"You: ":"")+(last.replyToId&&!last.deletedForAll?"Replied: ":"")+lastText):"Tap to start chatting";
     var ring=unread||(isUserOnline(u)&&u.privacy&&u.privacy.showOnline);
     return '<div class="chat-row'+(chat&&chat.id===id?" active":"")+'">'
     +'<button type="button" class="cr-open" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+(unread?", "+unread+" unread":"")+'">'
@@ -5270,7 +5982,7 @@ function viewPaid(){
   +'<div class="card solid stack" style="gap:.6rem"><h3 class="black">'+ic("card")+' Paid Learning — how money works</h3>'
   +'<p class="small">'+ic("gift")+' First paid class per student + teacher + skill: <b>FREE</b> ('+s.freeClassDurationMins+' min intro'+(s.freeClassEnabled?"":", currently off")+').</p>'
   +'<p class="small">'+ic("fileText")+' After that you pay the teacher’s hourly price. Platform fee is <b>'+s.commissionPct+'%</b>; the teacher keeps the rest. The full breakdown is shown before you book.</p>'
-  +'<p class="small">↩️ Refund policy: '+esc(s.refundPolicy)+'</p>'
+  +'<p class="small">'+ic("refresh")+' Refund policy: '+esc(s.refundPolicy)+'</p>'
   +'<p class="small">'+ic("shield")+' Under-18 students need guardian approval for paid sessions.</p></div>'
   +'<div><h3 class="sec-title" style="margin-bottom:.8rem">Paid teachers</h3>'
   +(paidSkills.length?'<div class="grid g3">'+paidSkills.map(function(x){var u=userById(x.userId);
@@ -5329,7 +6041,7 @@ function postCard(p,m){
   +'<p class="dim tiny">@'+esc(author.username)+' · '+ago(p.createdAt)+'</p></div>'
   +(p.userId!==m.id?'<button class="btn btn-o btn-sm" data-act="toggle-follow" data-id="'+author.id+'">'+(isFollowing(m.id,author.id)?ic("check")+" Following":ic("plus")+" Follow")+'</button>':"")
   +'</div><p style="margin-top:.8rem;white-space:pre-wrap;word-break:break-word">'+esc(p.text)+'</p>'
-  +'<div class="row" style="margin-top:.9rem"><button class="btn '+(liked?"btn-p":"btn-g")+' btn-sm" data-act="post-like" data-id="'+p.id+'">'+ic("heart",liked?"ic-fill":"")+' '+p.likes.length+'</button>'
+  +'<div class="row" style="margin-top:.9rem"><button class="btn '+(liked?"btn-p":"btn-g")+' btn-sm" data-act="post-like" data-id="'+p.id+'">'+ic("heart",liked?"ic-fill":"ic-off")+' '+p.likes.length+'</button>'
   +'<span class="dim small">'+ic("message")+' '+p.comments.length+' comment'+(p.comments.length===1?"":"s")+'</span>'
   +(p.userId===m.id?'<button class="btn btn-o btn-sm" data-act="post-delete" data-id="'+p.id+'">'+ic("trash")+' Delete</button>'
     :'<button class="btn btn-o btn-sm" data-act="report-post" data-id="'+p.id+'">'+ic("flag")+' Report</button>')+'</div>'
@@ -5616,7 +6328,7 @@ function viewAiChat(){
   +'<div class="ch-main"><span class="ch-name">AI Assistant</span><br>'
   +(ui.aiPending
     ?'<span class="ch-sub typing-text">typing'+typingDotsHtml()+'</span>'
-    :'<span class="ch-sub ai-sub">● Online · answers from your real profile</span>')
+    :'<span class="ch-sub ai-sub"><span class="pres-dot on" aria-hidden="true"></span>Online · answers from your real profile</span>')
   +'</div>'
   +(ui.aiChat.length?'<button class="round-icon" data-act="ai-clear" aria-label="Clear chat" title="Clear chat">'+ic("trash")+'</button>':"")
   +'</div>'
@@ -5926,177 +6638,396 @@ function viewSchools(){
   +'</div>';
 }
 
-/* ---------- settings: professional grouped screen ----------
- Grouped menu (Account / Notifications / Appearance / Privacy /
- About) with icon rows, subtitles and chevrons; tapping a row opens
- that section as a clean sub-panel with a back button. Every
- existing setting, form field name and action is preserved,
- including the Android App download card. */
+/* ---------- settings: system-Settings style screen ----------
+ Like the phone's own Settings app: big title + "Search settings"
+ pill that filters/highlights rows live, account card at the top,
+ grouped sections (Account / Privacy & Safety / Notifications /
+ Appearance / Learning / About) with colourful icon tiles,
+ current value/state on every row, chevrons for drill-ins and
+ proper switches for on/off. Sub-pages open as drill-ins with a
+ back arrow. Every existing setting, form field name and action
+ is preserved — appearance, account, privacy, notifications,
+ learning, payments, security, help, blocked accounts, appear
+ offline, check for updates, Android App download and log out. */
+function settingsSearchTokens(q){
+  return String(q||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+function settingsSearchMatch(hay,tokens){
+  if(!tokens.length)return true;
+  hay=String(hay||"").toLowerCase();
+  for(var i=0;i<tokens.length;i++){if(hay.indexOf(tokens[i])===-1)return false;}
+  return true;
+}
+/* Live filter as the student types — pure DOM show/hide, no
+ re-render, so typing/focus/scroll are never disturbed. Matched
+ rows get a teal highlight; empty groups fold away; a clear
+ empty state appears when nothing matches. */
+/* Search attrs for Settings rows built outside viewSettings
+   (Check for updates / Android App), honouring the live query. */
+function settingsRowSearchAttrs(hay){
+  var tokens=settingsSearchTokens(ui.settingsSearch||"");
+  var hit=settingsSearchMatch(hay,tokens);
+  return {cls:(tokens.length&&hit)?" set-match":"",
+    attrs:' data-set-search="'+esc(hay)+'"'+(hit?"":" hidden")};
+}
+function filterSettingsSearch(){
+  var input=document.getElementById("set-search");
+  if(!input)return;
+  var q=input.value||"";
+  ui.settingsSearch=q;
+  var tokens=settingsSearchTokens(q);
+  var searching=tokens.length>0;
+  var visible=0;
+  document.querySelectorAll("[data-set-search]").forEach(function(el){
+    var hit=settingsSearchMatch(el.getAttribute("data-set-search"),tokens);
+    el.hidden=!hit;
+    el.classList.toggle("set-match",searching&&hit);
+    if(hit)visible++;
+  });
+  document.querySelectorAll("[data-set-group]").forEach(function(g){
+    var any=false;
+    g.querySelectorAll("[data-set-search]").forEach(function(el){if(!el.hidden)any=true;});
+    g.hidden=!any;
+  });
+  var empty=document.getElementById("set-empty");
+  if(empty){
+    empty.hidden=!(searching&&visible===0);
+    var qEl=document.getElementById("set-empty-q");
+    if(qEl)qEl.textContent=q.trim();
+  }
+  var clear=document.getElementById("set-search-clear");
+  if(clear)clear.hidden=!q;
+  var count=document.getElementById("set-count");
+  if(count)count.textContent=searching?(visible+" setting"+(visible===1?"":"s")+" found"):"";
+}
 function viewSettings(){
   var m=me();var p=m.prefs;
-  function row(tab,icon,title,sub,tone){
-    return '<button type="button" class="set-row" data-act="settings-tab" data-tab="'+tab+'">'
-      +'<span class="set-ic '+(tone||"")+'" aria-hidden="true">'+ic(icon)+'</span>'
-      +'<span class="sr-main"><span class="sr-title">'+title+'</span><span class="sr-sub" style="display:block">'+sub+'</span></span>'
-      +'<span class="set-chev" aria-hidden="true">›</span></button>';
+  var q=ui.settingsSearch||"";
+  var tokens=settingsSearchTokens(q);
+  var searchable=!ui.settingsOpen; /* search attrs only on the main list */
+  var anyVisible=false;
+  function cap(s){s=String(s||"");return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+  function chev(){return '<span class="set-chev" aria-hidden="true">'+ic("chev")+'</span>';}
+  function tile(icon,tone){return '<span class="set-ic '+(tone||"blue")+'" aria-hidden="true">'+ic(icon)+'</span>';}
+  function mainHtml(icon,title,sub,tone,value){
+    return tile(icon,tone)
+      +'<span class="sr-main"><span class="sr-title">'+title+'</span>'
+      +(sub?'<span class="sr-sub">'+sub+'</span>':"")+'</span>'
+      +(value?'<span class="sr-value">'+esc(value)+'</span>':"");
   }
+  /* A searchable row: html + keyword haystack, so groups can fold
+     away when none of their rows match the search. */
+  function item(html,keywords){
+    var hay=String(keywords||"").toLowerCase();
+    if(settingsSearchMatch(hay,tokens))anyVisible=true;
+    return {html:html,hay:hay};
+  }
+  function rowAttrs(hay){
+    if(!searchable)return "";
+    var hit=settingsSearchMatch(hay,tokens);
+    return ' data-set-search="'+esc(hay)+'"'+(hit?"":" hidden");
+  }
+  function rowClass(hay){
+    return (searchable&&tokens.length&&settingsSearchMatch(hay,tokens))?" set-match":"";
+  }
+  function tabRow(tab,icon,title,sub,tone,value,keywords){
+    var hay=(title+" "+sub+" "+(value||"")+" "+(keywords||"")).toLowerCase();
+    return item('<button type="button" class="set-row'+rowClass(hay)+'" data-act="settings-tab" data-tab="'+tab+'"'+rowAttrs(hay)+'>'
+      +mainHtml(icon,title,sub,tone,value)+chev()+'</button>',hay);
+  }
+  function goRow(view,icon,title,sub,tone,value,keywords){
+    var hay=(title+" "+sub+" "+(value||"")+" "+(keywords||"")).toLowerCase();
+    return item('<button type="button" class="set-row'+rowClass(hay)+'" data-act="go" data-view="'+view+'"'+rowAttrs(hay)+'>'
+      +mainHtml(icon,title,sub,tone,value)+chev()+'</button>',hay);
+  }
+  function actRow(act,icon,title,sub,tone,value,keywords,danger){
+    var hay=(title+" "+sub+" "+(value||"")+" "+(keywords||"")).toLowerCase();
+    return item('<button type="button" class="set-row'+(danger?" danger":"")+rowClass(hay)+'" data-act="'+act+'"'+rowAttrs(hay)+'>'
+      +mainHtml(icon,title,sub,tone,value)+(danger?"":chev())+'</button>',hay);
+  }
+  function rawItem(html,keywords){
+    /* Rows built elsewhere (updates / Android App) carry their own
+       data-set-search; reuse it so group folding matches filtering. */
+    var found=/data-set-search="([^"]*)"/.exec(html);
+    return item(html,found?found[1]:String(keywords||"").toLowerCase());
+  }
+  function group(title,items){
+    var any=items.some(function(it){return settingsSearchMatch(it.hay,tokens);});
+    return '<section class="set-group" data-set-group'+(any?"":" hidden")+'>'
+      +(title?'<h3 class="set-group-title">'+esc(title)+'</h3>':"")
+      +'<div class="set-card">'+items.map(function(it){return it.html;}).join("")+'</div></section>';
+  }
+  /* Switch row inside a sub-page form (checkbox keeps its name,
+     so the existing settings-save handler reads it as before). */
   function sw(name,icon,title,sub,checked,tone){
-    return '<label class="set-row set-switch-row"><span class="set-ic '+(tone||"")+'" aria-hidden="true">'+ic(icon)+'</span>'
-      +'<span class="sr-main"><span class="sr-title">'+title+'</span><span class="sr-sub" style="display:block">'+sub+'</span></span>'
+    return '<label class="set-row set-switch-row">'+tile(icon,tone)
+      +'<span class="sr-main"><span class="sr-title">'+title+'</span><span class="sr-sub">'+sub+'</span></span>'
       +'<span class="set-switch"><input type="checkbox" name="'+name+'"'+(checked?" checked":"")+' aria-label="'+title+'"><span class="track"></span></span></label>';
   }
-  var TITLES_SET={appearance:"Appearance",account:"Account",privacy:"Profile & Privacy",notifications:"Notifications",
-    learning:"Learning",payments:"Payments & Billing",security:"Security",help:"Help & Support"};
+  /* Appear-offline: the existing toggle-online action, shown as a
+     proper switch (on = friends see you as offline). */
+  function offlineRow(keywords){
+    var on=!!m.presenceHidden;
+    var title="Appear offline";
+    var sub=on?"On — friends see you as offline":"Off — friends can see when you're online";
+    var hay=(title+" "+sub+" presence online offline status chhupa "+(keywords||"")).toLowerCase();
+    return item('<button type="button" class="set-row'+rowClass(hay)+'" data-act="toggle-online" aria-pressed="'+on+'"'+rowAttrs(hay)+'>'
+      +mainHtml("eye",title,sub,"slate","")
+      +'<span class="set-switch-btn'+(on?" on":"")+'" aria-hidden="true"><span class="knob"></span></span></button>',hay);
+  }
+  function infoRow(icon,title,sub,tone){
+    return '<div class="set-row">'+mainHtml(icon,title,sub,tone,"")+'</div>';
+  }
+  function fieldRow(label,inner){
+    return '<div class="set-field">'+field(label,inner)+'</div>';
+  }
+  var TITLES_SET={appearance:"Appearance",account:"Account",privacy:"Profile &amp; Privacy",notifications:"Notifications",
+    learning:"Learning",payments:"Payments &amp; Billing",security:"Security",help:"Help &amp; Support"};
+  var SUBS_SET={appearance:"Theme, colour and text size on this device.",
+    account:"Your name, Student ID and contact details.",
+    privacy:"Control who can see you and your profile.",
+    notifications:"Choose what Skill Swap alerts you about.",
+    learning:"Your categories, goal and skills.",
+    payments:"Billing details and test-mode transactions.",
+    security:"Password and signed-in devices.",
+    help:"Answers, and a direct line to the admin."};
 
   if(!ui.settingsOpen){
+    var themeLabel={system:"System",light:"Light",dark:"Dark"}[p.theme]||cap(p.theme);
+    var notifOn=[p.notifMessages,p.notifSessions,p.notifMatches,p.notifFeed,p.emailNotifs]
+      .filter(Boolean).length;
+    var blockedCount=db.blocks.filter(function(b){return b.byId===m.id;}).length;
+    var pct=profileCompleteness(m).pct;
+    var email=(authUser&&authUser.email)||m.email||"";
+    var profileHay=(m.fullName+" @"+m.username+" "+m.studentCode+" profile account edit photo xp streak").toLowerCase();
+    var footHay=("about version "+(db.settings.platformName||"Skill Swap")+" student id signed in").toLowerCase();
+    var curVer="Website";
+    try{var cv=currentAppVersion();curVer=cv.name?("App v"+cv.name):(cv.inApp?"Android app":"Website");}catch(e){}
+
     return '<div class="view"><div class="set-wrap">'
-    +'<h2 class="black" style="font-size:1.7rem;letter-spacing:-.02em;margin-bottom:1rem">Settings</h2>'
-    +'<button type="button" class="set-profile" data-act="go" data-view="profile" aria-label="Open my profile">'
-    +avatar(m,64)
+    +'<div class="set-head"><h2 class="set-title">Settings</h2>'
+    +'<div class="set-search"><span class="ss-ic" aria-hidden="true">'+ic("search")+'</span>'
+    +'<input id="set-search" name="settingsSearch" type="text" inputmode="search" autocomplete="off"'
+    +' placeholder="Search settings" aria-label="Search settings" value="'+esc(q)+'">'
+    +'<button type="button" id="set-search-clear" class="set-search-clear" data-act="settings-search-clear"'
+    +' aria-label="Clear search"'+(q?"":" hidden")+'>'+ic("x")+'</button></div>'
+    +'<p id="set-count" class="set-count" aria-live="polite"></p></div>'
+
+    +'<button type="button" class="set-profile'+rowClass(profileHay)+'" data-act="go" data-view="profile"'
+    +' aria-label="Open my profile"'+rowAttrs(profileHay)+'>'
+    +avatar(m,60)
     +'<span class="sp-main"><span class="sp-name" style="display:block">'+esc(m.fullName)+'</span>'
-    +'<span class="dim small" style="display:block">@'+esc(m.username)+' · '+esc(m.studentCode)+'</span>'
-    +'<span class="row" style="gap:.4rem;margin-top:.45rem">'+chipI("star",m.xp+" XP","teal")+chipI("flame",m.streak+" day streak","blue")+'</span>'
+    +'<span class="sp-sub" style="display:block">@'+esc(m.username)+' · '+esc(m.studentCode)+'</span>'
+    +'<span class="row" style="gap:.4rem;margin-top:.5rem">'+chipI("star",m.xp+" XP","teal")+chipI("flame",m.streak+" day streak","blue")+'</span>'
     +completenessMini(m)+'</span>'
-    +'<span class="set-chev" aria-hidden="true">›</span></button>'
+    +chev()+'</button>'
 
-    +'<p class="set-group-title">Account</p><div class="set-card">'
-    +row("account","user","Account details","Name, age, city and Student ID")
-    +row("security","shield","Security & password","Change password, log out everywhere","teal")
-    +row("payments","card","Payments & billing","Billing details, UPI and transactions","sky")
-    +'</div>'
+    +group("Account",[
+      tabRow("account","user","Account details","@"+esc(m.username)+" · "+esc(m.studentCode),"blue",m.city||"",
+        "account khata name age city email username student id"),
+      goRow("edit","edit","Edit profile &amp; skills","Bio, school, skills and availability","sky",pct+"%",
+        "edit profile skills bio school class availability photo badlo"),
+      tabRow("security","shield","Security &amp; password",esc(email),"teal","",
+        "security suraksha password badlo change login devices logout everywhere"),
+      tabRow("payments","card","Payments &amp; billing",
+        p.upiId?"UPI set · Test mode":"Billing details · Test mode","green",p.upiId?"UPI set":"Not set",
+        "payments paisa billing upi transactions refund paid learning")
+    ])
 
-    +'<p class="set-group-title">Notifications</p><div class="set-card">'
-    +row("notifications","bell","Notification preferences","Messages, sessions, matches and reminders")
-    +'</div>'
+    +group("Privacy & Safety",[
+      tabRow("privacy","lock","Profile &amp; privacy",
+        (m.privacy.publicProfile?"Public profile":"Private profile")+" · "
+        +(m.privacy.showOnline?"Online status shown":"Online status hidden"),
+        "amber",m.privacy.publicProfile?"Public":"Private",
+        "privacy gupt public private profile online status school city visible chhupa"),
+      offlineRow("privacy safety"),
+      goRow("saved","ban","Blocked accounts",
+        blockedCount?blockedCount+" blocked account"+(blockedCount===1?"":"s"):"No blocked accounts",
+        "red",blockedCount?String(blockedCount):"None",
+        "blocked block band safety saved unblock")
+    ])
 
-    +'<p class="set-group-title">Appearance</p><div class="set-card">'
-    +row("appearance","palette","Appearance","Theme, accent colour, density and font size","teal")
-    +row("learning","target","Learning preferences","Preferred categories and your learning goal","sky")
-    +'</div>'
+    +group("Notifications",[
+      tabRow("notifications","bell","Notification preferences",
+        notifOn+" of 5 on · Reminder: "+esc(p.sessionReminder),"orange",notifOn+" on",
+        "notifications bell alerts messages sessions matches reminder email awaz")
+    ])
 
-    +'<p class="set-group-title">Privacy</p><div class="set-card">'
-    +row("privacy","lock","Profile & privacy","Who can see your profile, school and online status")
-    +'</div>'
+    +group("Appearance",[
+      tabRow("appearance","palette","Appearance",
+        themeLabel+" · "+cap(p.accent)+" accent · "+cap(p.fontSize)+" text",
+        "rose",themeLabel,
+        "appearance theme dark light rang colour color accent density font size text glass motion animation")
+    ])
 
-    +'<p class="set-group-title">About</p><div class="set-card">'
-    +row("help","message","Help & support","FAQs and contact support","teal")
-    +updateSettingsRowHtml()
-    +'</div><div style="margin-top:.8rem">'+installSettingsCardHtml()+'</div>'
+    +group("Learning",[
+      tabRow("learning","target","Learning preferences",
+        esc(p.learningGoal||p.prefCategories||"Categories and goal not set yet"),
+        "teal",p.learningGoal?"Goal set":"",
+        "learning seekhna categories goal skills wishlist matches ai assistant")
+    ])
 
-    +'<div class="set-card" style="margin-top:1.4rem">'
-    +'<button type="button" class="set-row danger" data-act="logout"><span class="set-ic red" aria-hidden="true">'+ic("logout")+'</span>'
-    +'<span class="sr-main"><span class="sr-title">Log out</span><span class="sr-sub" style="display:block">Signed in as @'+esc(m.username)+'</span></span></button>'
-    +'</div>'
-    +'<div class="site-footer" style="margin-top:1.6rem"><p class="sf-brand"><span class="logo-mark" aria-hidden="true" style="width:32px;height:32px;font-size:.95rem">'+ic("swap")+'</span>'+esc(db.settings.platformName)+'</p>'
-    +'<p class="dim tiny" style="margin-top:.45rem;line-height:1.65">Student Skill Exchange &amp; Learning Platform<br>Student ID '+esc(m.studentCode)+' · Signed in as @'+esc(m.username)+'<br>Students teaching students — learn, teach, swap.</p></div>'
+    +group("About",[
+      tabRow("help","message","Help &amp; support","FAQs and contact support","sky","",
+        "help madad support faq contact question problem"),
+      rawItem(updateSettingsRowHtml(),
+        "check for updates update version naya download app about"),
+      rawItem(installSettingsCardHtml(),
+        "android app download apk install phone about")
+    ])
+
+    +group("",[
+      actRow("logout","logout","Log out","Signed in as @"+esc(m.username),"red","",
+        "log out logout sign out band account",true)
+    ])
+
+    +'<div id="set-empty" class="set-empty"'
+    +((tokens.length&&!anyVisible&&!settingsSearchMatch(profileHay,tokens)
+      &&!settingsSearchMatch(footHay,tokens))?"":" hidden")+'>'
+    +'<span class="se-ic" aria-hidden="true">'+ic("search")+'</span>'
+    +'<p class="se-title">No settings found for “<span id="set-empty-q">'+esc(q.trim())+'</span>”</p>'
+    +'<p class="se-sub">Try “theme”, “password”, “privacy” or “notifications”.</p>'
+    +'<button type="button" class="btn btn-o" data-act="settings-search-clear">Clear search</button></div>'
+
+    +'<div class="set-foot"'+rowAttrs(footHay)+'>'
+    +'<p class="sf-brand"><span class="logo-mark" aria-hidden="true" style="width:32px;height:32px;font-size:.95rem">'+ic("swap")+'</span>'+esc(db.settings.platformName)+'</p>'
+    +'<p class="sf-meta">Student Skill Exchange &amp; Learning Platform<br>'
+    +esc(curVer)+' · Student ID '+esc(m.studentCode)+' · Signed in as @'+esc(m.username)
+    +'<br>Students teaching students — learn, teach, swap.</p></div>'
     +'</div></div>';
   }
 
   var body="";
   if(ui.settingsTab==="appearance"){
     var accents=[["blue","#2563eb"],["teal","#0f766e"],["emerald","#059669"]];
-    body='<div class="stack" style="gap:1.1rem">'
-    +field("Theme",selectInput("theme",[["system","System (follow device)"],["light","Light"],["dark","Dark"]],p.theme))
-    +'<div><p class="bold small" style="margin-bottom:.5rem">Accent colour</p><div class="row">'
+    body='<div class="set-card">'
+    +fieldRow("Theme",selectInput("theme",[["system","System (follow device)"],["light","Light"],["dark","Dark"]],p.theme))
+    +'<div class="set-field"><p class="bold small" style="margin-bottom:.55rem">Accent colour</p><div class="row">'
     +accents.map(function(a){return '<button type="button" class="accent-swatch'+(p.accent===a[0]?" sel":"")+'" style="background:'+a[1]+'" data-act="accent" data-accent="'+a[0]+'" aria-label="'+a[0]+' accent"></button>';}).join("")+'</div></div>'
+    +fieldRow("Surface transparency",selectInput("glassBlur",[["low","Low"],["medium","Medium"],["high","High"]],p.glassBlur))
+    +fieldRow("Density",selectInput("density",[["compact","Compact"],["default","Default"],["comfortable","Comfortable"]],p.density))
+    +fieldRow("Font size",selectInput("fontSize",[["small","Small"],["medium","Medium"],["large","Large"]],p.fontSize))
+    +'</div>'
     +'<div class="set-card">'
-    +sw("glass","layers","Translucent surfaces","Glass-style cards and bars",p.glass)
+    +sw("glass","layers","Translucent surfaces","Glass-style cards and bars",p.glass,"sky")
     +sw("reduceMotion","wind","Reduce motion","Fewer animations across the app",p.reduceMotion,"teal")
     +'</div>'
-    +field("Surface transparency",selectInput("glassBlur",[["low","Low"],["medium","Medium"],["high","High"]],p.glassBlur))
-    +field("Density",selectInput("density",[["compact","Compact"],["default","Default"],["comfortable","Comfortable"]],p.density))
-    +field("Font size",selectInput("fontSize",[["small","Small"],["medium","Medium"],["large","Large"]],p.fontSize))
-    +'<p class="dim small">Appearance changes apply live and are saved as a preference on this device.</p></div>';
+    +'<p class="set-note">Appearance changes apply live and are saved as a preference on this device.</p>';
   }else if(ui.settingsTab==="account"){
-    body='<div class="stack" style="gap:1rem">'
-    +'<div class="set-card">'
-    +'<div class="set-row"><span class="set-ic" aria-hidden="true">'+ic("idCard")+'</span><span class="sr-main"><span class="sr-title">'+esc(m.studentCode)+'</span><span class="sr-sub" style="display:block">Student ID · permanent, never reassigned</span></span></div>'
-    +'<div class="set-row"><span class="set-ic teal" aria-hidden="true">'+ic("user")+'</span><span class="sr-main"><span class="sr-title">@'+esc(m.username)+'</span><span class="sr-sub" style="display:block">Username</span></span></div>'
-    +'<div class="set-row"><span class="set-ic sky" aria-hidden="true">'+ic("mail")+'</span><span class="sr-main"><span class="sr-title">'+esc((authUser&&authUser.email)||m.email)+'</span><span class="sr-sub" style="display:block">Email · verified '+ic("checkCircle")+'</span></span></div>'
+    body='<div class="set-card">'
+    +infoRow("idCard",esc(m.studentCode),"Student ID · permanent, never reassigned","blue")
+    +infoRow("user","@"+esc(m.username),"Username","teal")
+    +infoRow("mail",esc((authUser&&authUser.email)||m.email),"Email · verified "+ic("checkCircle"),"sky")
     +'</div>'
-    +field("Full name",textInput("fullName",m.fullName,"","text","required"))
-    +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
-    +field("Age",textInput("age",m.age,"","number",'min="8" max="30" required'))
-    +field("City",textInput("city",m.city,"Your city"))+'</div>'
-    +'<div class="row"><button type="button" class="btn btn-g btn-sm" data-act="go" data-view="edit">'+ic("edit")+' Edit full profile &amp; skills</button>'
-    +'<button type="button" class="btn btn-red btn-sm" data-act="logout">'+ic("logout")+' Log out</button></div></div>';
+    +'<div class="set-card">'
+    +fieldRow("Full name",textInput("fullName",m.fullName,"","text","required"))
+    +fieldRow("Age",textInput("age",m.age,"","number",'min="8" max="30" required'))
+    +fieldRow("City",textInput("city",m.city,"Your city"))
+    +'</div>'
+    +'<div class="set-card">'
+    +goRow("edit","edit","Edit full profile &amp; skills","Bio, school, skills and availability","sky","","").html
+    +actRow("logout","logout","Log out","Signed in as @"+esc(m.username),"red","","",true).html
+    +'</div>';
   }else if(ui.settingsTab==="privacy"){
-    body='<div class="stack" style="gap:1rem">'
-    +'<div class="set-card">'
-    +sw("publicProfile","globe","Public profile","Visible in Explore, Matches & New Members",m.privacy.publicProfile)
-    +sw("showOnline","eye","Online status","Show my online status & last seen",m.privacy.showOnline,"teal")
-    +sw("showSchool","school","School & board","Show my school & board on my profile",m.privacy.showSchool,"sky")
-    +sw("showCity","pin","City","Show my city on my profile",m.privacy.showCity)
+    body='<div class="set-card">'
+    +sw("publicProfile","globe","Public profile","Visible in Explore, Matches &amp; New Members",m.privacy.publicProfile,"sky")
+    +sw("showOnline","eye","Online status","Show my online status &amp; last seen",m.privacy.showOnline,"green")
+    +sw("showSchool","school","School &amp; board","Show my school &amp; board on my profile",m.privacy.showSchool,"orange")
+    +sw("showCity","pin","City","Show my city on my profile",m.privacy.showCity,"rose")
     +'</div>'
-    +'<p class="dim small">Private profiles are hidden from Explore, Matches and New Members. People you are already connected with can still message you. Your phone number and email are never shown publicly.</p>'
-    +'<div class="row"><button type="button" class="btn btn-g btn-sm" data-act="toggle-online">'+(m.presenceHidden?'<span class="pres-dot off" aria-hidden="true"></span>Appearing Offline — tap to go Online':'<span class="pres-dot on" aria-hidden="true"></span>Online — tap to go Offline')+'</button>'
-    +'<button type="button" class="btn btn-o btn-sm" data-act="go" data-view="saved">'+ic("ban")+' Manage blocked accounts</button></div></div>';
-  }else if(ui.settingsTab==="notifications"){
-    body='<div class="stack" style="gap:1rem">'
+    +'<p class="set-note">Private profiles are hidden from Explore, Matches and New Members. People you are already connected with can still message you. Your phone number and email are never shown publicly.</p>'
     +'<div class="set-card">'
-    +sw("notifMessages","message","Message alerts","Get notified about new messages",p.notifMessages)
-    +sw("notifSessions","calendar","Session alerts","Session booking & reminder alerts",p.notifSessions,"teal")
-    +sw("notifMatches","sparkles","Match alerts","New Smart Match alerts",p.notifMatches,"sky")
-    +sw("notifFeed","globe","Community alerts","Community feed activity alerts",p.notifFeed)
+    +offlineRow("").html
+    +goRow("saved","ban","Blocked accounts","Manage blocked accounts","red","","").html
+    +'</div>';
+  }else if(ui.settingsTab==="notifications"){
+    body='<div class="set-card">'
+    +sw("notifMessages","message","Message alerts","Get notified about new messages",p.notifMessages,"blue")
+    +sw("notifSessions","calendar","Session alerts","Session booking &amp; reminder alerts",p.notifSessions,"rose")
+    +sw("notifMatches","sparkles","Match alerts","New Smart Match alerts",p.notifMatches,"amber")
+    +sw("notifFeed","globe","Community alerts","Community feed activity alerts",p.notifFeed,"sky")
     +sw("emailNotifs","mail","Email notifications","Preference only — notification emails are not sent yet",p.emailNotifs,"teal")
     +'</div>'
-    +field("Session reminder",selectInput("sessionReminder",["15 minutes before","1 hour before","1 day before","No reminder"],p.sessionReminder))
+    +'<div class="set-card">'
+    +fieldRow("Session reminder",selectInput("sessionReminder",["15 minutes before","1 hour before","1 day before","No reminder"],p.sessionReminder))
     +'</div>';
   }else if(ui.settingsTab==="learning"){
-    body='<div class="stack" style="gap:1rem">'
-    +field("Preferred skill categories (comma separated)",textInput("prefCategories",p.prefCategories,"e.g. Music, Technology, Academics"))
-    +field("My learning goal",textInput("learningGoal",p.learningGoal,"e.g. Learn Guitar in 3 months"))
-    +'<p class="small">Teaches: '+skillChips(m)+'</p><p class="small">Wants to learn: '+wantChips(m)+'</p>'
-    +'<div class="row"><button type="button" class="btn btn-g btn-sm" data-act="go" data-view="edit">'+ic("edit")+' Manage my skills</button>'
-    +'<button type="button" class="btn btn-g btn-sm" data-act="go" data-view="matches">'+ic("sparkles")+' Smart Matches &amp; wishlist</button>'
-    +'<button type="button" class="btn btn-g btn-sm" data-act="ai-open">'+ic("bot")+' AI Assistant</button></div></div>';
+    body='<div class="set-card">'
+    +fieldRow("Preferred skill categories (comma separated)",textInput("prefCategories",p.prefCategories,"e.g. Music, Technology, Academics"))
+    +fieldRow("My learning goal",textInput("learningGoal",p.learningGoal,"e.g. Learn Guitar in 3 months"))
+    +'</div>'
+    +'<div class="set-card">'
+    +'<div class="set-field"><p class="small"><b>Teaches:</b> '+skillChips(m)+'</p>'
+    +'<p class="small" style="margin-top:.45rem"><b>Wants to learn:</b> '+wantChips(m)+'</p></div>'
+    +'</div>'
+    +'<div class="set-card">'
+    +goRow("edit","edit","Manage my skills","Skills you teach and want to learn","sky","","").html
+    +goRow("matches","sparkles","Smart Matches &amp; wishlist","Find students who match your skills","amber","","").html
+    +actRow("ai-open","bot","AI Assistant","Ask anything about learning","teal","","").html
+    +'</div>';
   }else if(ui.settingsTab==="payments"){
     var myTxns=db.txns.filter(function(t){return t.userId===m.id||t.teacherId===m.id;}).slice(-5).reverse();
-    body='<div class="stack" style="gap:1rem">'
-    +'<p class="noticebox small">Payments run in <b>test mode</b> — no real money moves and no card details are collected.</p>'
-    +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'
-    +field("Billing name",textInput("billingName",p.billingName,"Guardian / payer name"))
-    +field("Billing city",textInput("billingCity",p.billingCity,"City"))
-    +field("Billing state",textInput("billingState",p.billingState,"State"))
-    +field("PIN code",textInput("billingPin",p.billingPin,"PIN code"))
-    +field("UPI ID (for teacher payouts, never public)",textInput("upiId",p.upiId,"name@upi"))+'</div>'
-    +'<p class="small dim">Refund policy: '+esc(db.settings.refundPolicy)+'</p>'
-    +(myTxns.length?'<div><p class="bold small" style="margin-bottom:.4rem">Recent transactions (test mode)</p>'
-      +myTxns.map(function(t){return '<p class="small" style="border-bottom:1px solid var(--border);padding:.45rem 0">'+fmtDate(t.createdAt)+' · '+esc(t.label)+' · <b>₹'+t.amount+'</b> · '+esc(t.status)+'</p>';}).join("")+'</div>'
-      :'<p class="dim small">No transactions yet.</p>')
-    +'<button type="button" class="btn btn-g btn-sm" data-act="go" data-view="paid" style="align-self:flex-start">'+ic("card")+' Open Paid Learning</button></div>';
-  }else if(ui.settingsTab==="security"){
-    body='<div class="stack" style="gap:1rem">'
+    body='<p class="noticebox small">Payments run in <b>test mode</b> — no real money moves and no card details are collected.</p>'
     +'<div class="set-card">'
-    +'<div class="set-row"><span class="set-ic" aria-hidden="true">'+ic("mail")+'</span><span class="sr-main"><span class="sr-title">'+esc((authUser&&authUser.email)||m.email)+'</span><span class="sr-sub" style="display:block">Email · verified '+ic("checkCircle")+'</span></span></div>'
-    +'<div class="set-row"><span class="set-ic teal" aria-hidden="true">'+ic("idCard")+'</span><span class="sr-main"><span class="sr-title">'+esc(m.studentCode)+'</span><span class="sr-sub" style="display:block">Student ID</span></span></div>'
+    +fieldRow("Billing name",textInput("billingName",p.billingName,"Guardian / payer name"))
+    +fieldRow("Billing city",textInput("billingCity",p.billingCity,"City"))
+    +fieldRow("Billing state",textInput("billingState",p.billingState,"State"))
+    +fieldRow("PIN code",textInput("billingPin",p.billingPin,"PIN code"))
+    +fieldRow("UPI ID (for teacher payouts, never public)",textInput("upiId",p.upiId,"name@upi"))
     +'</div>'
-    +'<p class="dim small">Your password is handled only by Supabase Auth — it is never stored in Skill Swap app data. Email confirmation and password-reset links are also handled by Supabase.</p>'
-    +'<form data-form="change-password" class="stack" style="gap:.8rem"><h4 class="black">Change password</h4>'
-    +field("Current password",textInput("current","","Current password","password",'autocomplete="current-password" required'))
-    +field("New password (at least 8 characters, letters + numbers)",textInput("next","","New password","password",'autocomplete="new-password" required'))
-    +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Change password</button></form>'
-    +'<div class="row"><button type="button" class="btn btn-o btn-sm" data-act="logout-all">'+ic("logout")+' Log out from all devices</button>'
-    +'<button type="button" class="btn btn-red btn-sm" data-act="logout">Log out</button></div></div>';
+    +'<p class="set-note">Refund policy: '+esc(db.settings.refundPolicy)+'</p>'
+    +'<div class="set-card">'
+    +(myTxns.length
+      ?myTxns.map(function(t){
+          return '<div class="set-row">'+mainHtml("card",esc(t.label),
+            fmtDate(t.createdAt)+" · "+esc(t.status),"green","₹"+t.amount)+'</div>';
+        }).join("")
+      :infoRow("card","No transactions yet","Recent test-mode transactions will appear here","slate"))
+    +'</div>'
+    +'<div class="set-card">'
+    +goRow("paid","card","Paid Learning","Book paid classes with teachers","green","","").html
+    +'</div>';
+  }else if(ui.settingsTab==="security"){
+    body='<div class="set-card">'
+    +infoRow("mail",esc((authUser&&authUser.email)||m.email),"Email · verified "+ic("checkCircle"),"sky")
+    +infoRow("idCard",esc(m.studentCode),"Student ID","blue")
+    +'</div>'
+    +'<p class="set-note">Your password is handled only by Supabase Auth — it is never stored in Skill Swap app data. Email confirmation and password-reset links are also handled by Supabase.</p>'
+    +'<form data-form="change-password" class="set-card">'
+    +fieldRow("Current password",textInput("current","","Current password","password",'autocomplete="current-password" required'))
+    +fieldRow("New password (at least 8 characters, letters + numbers)",textInput("next","","New password","password",'autocomplete="new-password" required'))
+    +'<div class="set-field"><button class="btn btn-p" type="submit">Change password</button></div>'
+    +'</form>'
+    +'<div class="set-card">'
+    +actRow("logout-all","logout","Log out from all devices","End every signed-in session, including this one","orange","","").html
+    +actRow("logout","logout","Log out","Signed in as @"+esc(m.username),"red","","",true).html
+    +'</div>';
   }else{
-    body='<div class="stack" style="gap:1rem">'
-    +'<div class="stack" style="gap:.7rem">'
+    body='<div class="set-card">'
     +[["How does the free first class work?","Your first paid class with every new teacher, per skill, is free. After that the teacher’s hourly price applies, with the platform fee shown before you book."],
        ["How do I get the school verified badge?","Pick your school in the School Directory (or suggest it). An admin reviews it — the badge appears only after approval. Unverified entries are always marked."],
        ["Is my phone number public?","No. Phone numbers, emails and guardian contacts are never shown publicly. Messaging happens inside Skill Swap after a connection is accepted."],
        ["Where is my data stored?","Your account and shared Skill Swap data are stored in Supabase, so the same ID works on every phone. This browser keeps only your login session and appearance preferences."],
        ["Voice & video calling?","Connected students can voice/video call from the chat header, chat list, student profiles and cards, Smart Matches, Connections, Sessions, Requests, Paid Learning and the Learning Room - wherever the voice call button is, the video call button is right beside it, and during a voice call the Video on button turns your camera on without hanging up. Calls need camera/mic permission and both students online in Skill Swap. On weak data the call automatically lowers video quality — and pauses video if needed — so the voice stays clear, and it tries to reconnect by itself if the network drops. The website has the same call features as the app: minimise to a floating window, pop the call out over other tabs/apps, tap your own camera to make it full screen, flip front/back camera, tap the video to hide the buttons, and share your screen (Chrome/Edge on a computer; phone browsers do not allow screen sharing). On very strict networks (some office/college Wi-Fi) a call may still not connect without a TURN relay server, which is not set up yet — try mobile data if that happens."]]
-      .map(function(f){return '<details class="card" style="padding:1rem"><summary class="bold" style="cursor:pointer">'+esc(f[0])+'</summary><p class="dim small" style="margin-top:.5rem">'+esc(f[1])+'</p></details>';}).join("")
-    +'</div><form data-form="support" class="stack" style="gap:.8rem"><h4 class="black">Contact support</h4>'
+      .map(function(f){
+        return '<details class="set-faq"><summary><span class="fq-main">'+esc(f[0])+'</span>'+chev()+'</summary>'
+          +'<p class="fq-body">'+esc(f[1])+'</p></details>';
+      }).join("")
+    +'</div>'
+    +'<form data-form="support" class="set-card">'
+    +'<div class="set-field"><p class="bold" style="margin-bottom:.55rem">Contact support</p>'
     +'<textarea class="input" name="text" rows="3" placeholder="Describe your problem or question…" required></textarea>'
-    +'<button class="btn btn-p btn-sm" type="submit" style="align-self:flex-start">Send to admin</button></form></div>';
+    +'<button class="btn btn-p" type="submit" style="margin-top:.8rem">Send to admin</button></div>'
+    +'</form>';
   }
-  return '<div class="view"><div class="set-wrap stack" style="gap:1rem">'
-  +'<div class="set-panel-head"><button type="button" class="set-back" data-act="settings-back" aria-label="Back to Settings">‹</button>'
-  +'<h2 class="black" style="font-size:1.45rem;letter-spacing:-.02em">'+(TITLES_SET[ui.settingsTab]||"Settings")+'</h2></div>'
+  return '<div class="view"><div class="set-wrap">'
+  +'<div class="set-panel-head"><button type="button" class="set-back" data-act="settings-back" aria-label="Back to Settings">'+ic("back")+'</button>'
+  +'<div style="flex:1;min-width:0"><h2 class="set-panel-title">'+(TITLES_SET[ui.settingsTab]||"Settings")+'</h2>'
+  +'<p class="set-panel-sub">'+(SUBS_SET[ui.settingsTab]||"")+'</p></div></div>'
   +((ui.settingsTab==="security"||ui.settingsTab==="help")
-    ?'<div class="card solid">'+body+'</div>'
-    :'<form data-form="settings-save" class="card solid">'+body+'<button class="btn btn-p set-save" type="submit" style="margin-top:1.2rem">Save changes</button></form>')
+    ?'<div class="set-form" style="margin-top:1.15rem">'+body+'</div>'
+    :'<form data-form="settings-save" class="set-form" style="margin-top:1.15rem">'+body
+      +'<button class="btn btn-p set-save" type="submit">Save changes</button></form>')
   +'</div></div>';
 }
 
@@ -6179,24 +7110,28 @@ async function doLogout(allDevices){
   toast(allDevices?"Logged out from all devices. Please log in again.":"Logged out. See you soon!");
 }
 
-/* ColorOS-style spring dock: pointerdown pops the tapped icon
- immediately; the tap is remembered briefly so after navigation
- replaces the DOM, the fresh dock lifts the neighbours in a wave
- and the gradient pill glides (spring easing, squash-and-stretch)
- from the old item to the tapped one. On app open / return the
- icons bounce in staggered, like unlocking. Transform/opacity
- only via WAAPI; navigation, badges, labels and handlers are
- untouched. Reduced motion: everything snaps, no bounce. */
-var dockPopView="",dockPopAt=0;
-function dockPopCls(view){return (view&&view===dockPopView&&Date.now()-dockPopAt<900)?" dock-pop":"";}
-var dockFx=null;              /* {kind:"dock"|"side",from:idx,to:idx,at:ms} */
+/* Smooth glide dock: the tap is remembered briefly so after
+ navigation replaces the DOM, the blue-to-teal gradient pill
+ slides straight from the old item to the tapped one with a
+ soft ease-out and settles exactly there — no overshoot, no
+ neighbour wave, no squash-and-stretch. The active icon turns
+ white/filled with a gentle glow and slight scale-up (CSS);
+ pressing shrinks it a touch while the finger is down (CSS
+ :active). On app open / return the whole dock fades and
+ slides up once, gently, under 400ms. Transform/opacity only
+ via WAAPI; navigation, badges, labels and handlers are
+ untouched and taps are never blocked. Sidebar / drawer items
+ need no JS: their calm highlight is pure CSS. Reduced motion
+ (or a floating call): everything snaps, no glide. */
+var dockTapAt=0;
+var dockFx=null;              /* {from:idx,to:idx,at:ms} */
 var dockHadNav=false;         /* previous render contained a dock */
-var dockEnterPending=true;    /* bounce-in on next dock render */
+var dockEnterPending=true;    /* gentle entrance on next dock render */
 var dockEnterUntil=0,dockEnterReplays=0,dockHiddenAt=0;
 function dockReduced(){
   try{
-    /* Call floating over the app: dock snaps, no bounce/wave/glide
-       competing with the two live videos. */
+    /* Call floating over the app: dock snaps, no glide or
+       entrance competing with the two live videos. */
     if(document.body.classList.contains("call-floating"))return true;
     if(document.documentElement.getAttribute("data-motion")==="reduced")return true;
     return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -6216,7 +7151,8 @@ function dockPillGeom(btn){
   return {x:btn.offsetLeft+ic.offsetLeft,y:btn.offsetTop+ic.offsetTop,w:ic.offsetWidth,h:ic.offsetHeight};
 }
 /* Place the pill under btn; if fromBtn is a different item, glide
- there with a spring + squash-and-stretch overshoot. */
+ straight there with a soft ease-out — it arrives and stops,
+ never overshooting past the tapped item. */
 function dockPillPlace(nav,btn,fromBtn){
   if(!nav||!btn||!dockVisible(nav))return;
   var g=dockPillGeom(btn);if(!g||!g.w)return;
@@ -6226,56 +7162,32 @@ function dockPillPlace(nav,btn,fromBtn){
   if(fromBtn&&fromBtn!==btn){var fg=dockPillGeom(fromBtn);if(fg)fromX=fg.x;}
   pill.style.transform="translateX("+g.x+"px)";
   if(fromX===null||fromX===g.x||dockReduced()||!pill.animate)return;
-  var dir=g.x>fromX?1:-1;
+  try{if(pill.getAnimations)pill.getAnimations().forEach(function(a){a.cancel();});}catch(e){}
   nav.classList.add("dock-sliding");
   var anim=pill.animate([
-    {transform:"translateX("+fromX+"px) scale(1,1)"},
-    {transform:"translateX("+((fromX+g.x)/2)+"px) scale(1.22,.9)",offset:.42},
-    {transform:"translateX("+(g.x+dir*7)+"px) scale(1.06,.96)",offset:.68},
-    {transform:"translateX("+(g.x-dir*2)+"px) scale(.98,1.02)",offset:.85},
-    {transform:"translateX("+g.x+"px) scale(1,1)"}
-  ],{duration:520,easing:"cubic-bezier(.34,1.3,.64,1)"});
+    {transform:"translateX("+fromX+"px)"},
+    {transform:"translateX("+g.x+"px)"}
+  ],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
   var done=function(){nav.classList.remove("dock-sliding");};
   if(anim){anim.onfinish=done;anim.oncancel=done;}
-  setTimeout(done,620);
+  clearTimeout(nav._dockSlideT);nav._dockSlideT=setTimeout(done,500);
 }
-/* Neighbours lift in a wave, strongest next to the tapped icon.
- amp<1 gives the sidebar its milder version. */
-function dockWave(btns,idx,iconSel,amp){
-  if(dockReduced()||idx<0)return;
-  btns.forEach(function(b,i){
-    var d=Math.abs(i-idx);if(!d||d>3)return;
-    var ic=b.querySelector(iconSel);if(!ic||!ic.animate)return;
-    var lift=[0,5,2.5,1][d]*amp,sc=1+[0,.16,.08,.03][d]*amp;
-    ic.animate([
-      {transform:"scale(1) translateY(0)"},
-      {transform:"scale("+sc+") translateY("+(-lift)+"px)",offset:.45},
-      {transform:"scale(.97) translateY(0)",offset:.74},
-      {transform:"scale(1) translateY(0)"}
-    ],{duration:500,delay:d*45,easing:"cubic-bezier(.34,1.4,.64,1)"});
-  });
-}
-/* Unlock-style staggered bounce-in: icons rise, overshoot, settle.
- Whole run stays under ~600ms even with 8 dock items. */
+/* Gentle entrance: the whole dock fades in and slides up a
+ little, once. No stagger, no overshoot, under 400ms. The
+ dock is centred with translateX(-50%), so the keyframes
+ carry that through. */
 function dockEnter(nav){
-  if(!nav||dockReduced()||!dockVisible(nav))return;
+  if(!nav||dockReduced()||!dockVisible(nav)||!nav.animate)return;
   if(document.body.classList.contains("chat-open")||document.body.classList.contains("ai-open"))return;
-  dockBtns(nav).forEach(function(b,i){
-    if(!b.animate)return;
-    b.animate([
-      {transform:"translateY(26px) scale(.6)",opacity:0},
-      {transform:"translateY(-4px) scale(1.07)",opacity:1,offset:.62},
-      {transform:"translateY(1px) scale(.98)",offset:.82},
-      {transform:"translateY(0) scale(1)",opacity:1}
-    ],{duration:380,delay:i*30,easing:"cubic-bezier(.34,1.45,.64,1)",fill:"backwards"});
-  });
-  var pill=nav.querySelector(".dock-pill");
-  if(pill&&pill.animate)pill.animate([{opacity:0},{opacity:1}],{duration:340,delay:60,easing:"ease-out",fill:"backwards"});
-  dockEnterUntil=Date.now()+640;
+  nav.animate([
+    {transform:"translate(-50%,14px)",opacity:0},
+    {transform:"translate(-50%,0)",opacity:1}
+  ],{duration:360,easing:"cubic-bezier(.22,1,.36,1)"});
+  dockEnterUntil=Date.now()+360;
 }
 /* Called at the end of render(): (re)place the pill, replay a
- just-tapped wave/slide on the fresh DOM, and bounce in when the
- dock first appears or the app was just reopened/returned to. */
+ just-tapped glide on the fresh DOM, and fade/slide in when
+ the dock first appears or the app was just reopened. */
 function dockAfterRender(){
   try{
     var nav=document.querySelector(".bottomnav");
@@ -6283,13 +7195,8 @@ function dockAfterRender(){
     var activeIdx=dockActiveIdx(btns);
     var fx=(dockFx&&Date.now()-dockFx.at<900)?dockFx:null;
     if(nav&&activeIdx>=0){
-      var fromBtn=(fx&&fx.kind==="dock"&&fx.from>=0&&fx.from!==activeIdx&&btns[fx.from])?btns[fx.from]:null;
+      var fromBtn=(fx&&fx.from>=0&&fx.from!==activeIdx&&btns[fx.from])?btns[fx.from]:null;
       dockPillPlace(nav,btns[activeIdx],fromBtn);
-      if(fx&&fx.kind==="dock")dockWave(btns,activeIdx,".ic",1);
-    }
-    if(fx&&fx.kind==="side"){
-      var items=Array.prototype.slice.call(document.querySelectorAll(".sidebar .navitem"));
-      dockWave(items,dockActiveIdx(items),".nic",.55);
     }
     if(fx)dockFx=null;
     var appeared=!!nav&&!dockHadNav;
@@ -6302,53 +7209,44 @@ function dockAfterRender(){
         dockAfterRender._seen=true;
         setTimeout(function(){dockEnter(document.querySelector(".bottomnav"));},130);
       }else dockEnter(nav);
-    }else if(nav&&Date.now()<dockEnterUntil-290&&dockEnterReplays<1){
-      /* DOM replaced early in the bounce-in (data refresh): replay
-         once on the fresh dock so the unlock feel is not cut. */
+    }else if(nav&&Date.now()<dockEnterUntil-180&&dockEnterReplays<1){
+      /* DOM replaced early in the entrance (data refresh): replay
+         once on the fresh dock so it is not cut off mid-fade. */
       dockEnterReplays++;dockEnter(nav);
     }
   }catch(e){}
 }
 function dockTap(t){
   var nav=t.closest?t.closest(".bottomnav"):null;
-  dockPopView=t.getAttribute("data-view")||"";dockPopAt=Date.now();
-  t.classList.remove("dock-pop");void t.offsetWidth;t.classList.add("dock-pop");
-  if(nav){
-    var btns=dockBtns(nav),idx=btns.indexOf(t);
-    if(t.hasAttribute("data-target")){
-      /* Landing dock: a scroll tap triggers no navigation render,
-         so wave + move the active pill right away. */
-      var prev=btns[dockActiveIdx(btns)]||null;
-      btns.forEach(function(b){b.classList.toggle("active",b===t);});
-      dockWave(btns,idx,".ic",1);
-      dockPillPlace(nav,t,prev);
-      dockFx=null;
-    }else{
-      /* App dock: wave + pill glide replay on the fresh DOM in
-         dockAfterRender, together with the navigation. */
-      dockFx={kind:"dock",from:dockActiveIdx(btns),to:idx,at:Date.now()};
-    }
-  }else if(t.classList.contains("navitem")){
-    var side=t.closest?t.closest(".sidebar"):null;
-    if(side){
-      var items=Array.prototype.slice.call(side.querySelectorAll(".navitem"));
-      dockFx={kind:"side",from:dockActiveIdx(items),to:items.indexOf(t),at:Date.now()};
-    }
+  if(!nav)return;
+  dockTapAt=Date.now();
+  var btns=dockBtns(nav),idx=btns.indexOf(t);
+  if(t.hasAttribute("data-target")){
+    /* Landing dock: a scroll tap triggers no navigation render,
+       so move the active pill right away. */
+    var prev=btns[dockActiveIdx(btns)]||null;
+    btns.forEach(function(b){b.classList.toggle("active",b===t);});
+    dockPillPlace(nav,t,prev);
+    dockFx=null;
+  }else{
+    /* App dock: the pill glide replays on the fresh DOM in
+       dockAfterRender, together with the navigation. */
+    dockFx={from:dockActiveIdx(btns),to:idx,at:Date.now()};
   }
 }
 try{document.addEventListener("pointerdown",function(e){
-  var t=e.target&&e.target.closest?e.target.closest(".bottomnav button,.navitem"):null;
+  var t=e.target&&e.target.closest?e.target.closest(".bottomnav button"):null;
   if(t)dockTap(t);
 },{passive:true});}catch(e){}
 try{document.addEventListener("click",function(e){
   /* Keyboard activation has no pointerdown: record the tap so the
      pill still glides after navigation. Pointer taps already did
      (this listener is registered before the app's click handler). */
-  var t=e.target&&e.target.closest?e.target.closest(".bottomnav button,.navitem"):null;
-  if(!t||Date.now()-dockPopAt<500)return;
+  var t=e.target&&e.target.closest?e.target.closest(".bottomnav button"):null;
+  if(!t||Date.now()-dockTapAt<500)return;
   dockTap(t);
 });}catch(e){}
-/* Returning to the app: bounce in again, like unlocking — but not
+/* Returning to the app: fade/slide in again, gently — but not
  for a sub-2s flicker (permission dialog, quick app switch). */
 function dockReturn(){
   var nav=document.querySelector(".bottomnav");
@@ -6383,7 +7281,7 @@ function go(view){
     if(ui.voice&&ui.voice.state==="recording")cancelVoiceNote(true);
     try{closeChatCamera(true);}catch(e){}
   }
-  if(view==="settings")ui.settingsOpen=false;ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
+  if(view==="settings"){ui.settingsOpen=false;ui.settingsSearch="";}ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
 
 /* ---------- render router ---------- */
 var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","requests","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
@@ -6469,7 +7367,7 @@ function render(){
   $("#app").innerHTML=html;
   if(sameView){var viewEl=document.querySelector("#app .view");if(viewEl)viewEl.classList.add("view-noanim");}
   syncBodyScroll();
-  dockAfterRender(); /* ColorOS spring dock: pill, wave, bounce-in */
+  dockAfterRender(); /* smooth glide dock: pill slide + gentle entrance */
   var aiLogNew=document.getElementById("ai-chatlog");
   if(aiLogNew)aiLogNew.scrollTop=aiStick?aiLogNew.scrollHeight:(aiScrollTop||0);
   var aiComposerEl=document.getElementById("ai-q");
@@ -7843,8 +8741,8 @@ function showCallUI(){
      for approval, connecting and active voice/video — so the user
      can always shrink the call to the floating window and keep
      using the app while the request/call continues. */
-  +'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimize call" title="Minimize"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
-  +((cs.phase==="active"||cs.phase==="connecting")&&showVideo?'<button type="button" class="call-min-btn call-pip-btn'+(cs.pipOn?" on":"")+'" id="call-pip-btn" data-act="call-pip" aria-label="Pop out floating window" title="Pop out floating window (stays over other apps/tabs)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></button>':"")
+  +'<button type="button" class="call-min-btn" data-act="call-minimise" aria-label="Minimize call" title="Minimize">'+ic("chev")+'</button>'
+  +((cs.phase==="active"||cs.phase==="connecting")&&showVideo?'<button type="button" class="call-min-btn call-pip-btn'+(cs.pipOn?" on":"")+'" id="call-pip-btn" data-act="call-pip" aria-label="Pop out floating window" title="Pop out floating window (stays over other apps/tabs)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></button>':"")
   +(peer?'<span class="call-float-avatar">'+avatar(peer,56)+'</span>':"")
   /* My own avatar for the floating/PiP window when there is no
      self video to show (voice call, camera off, waiting). */
@@ -8703,7 +9601,7 @@ function removeCallUI(){
   var host=document.getElementById("call-host");
   if(host)host.innerHTML="";
   syncBodyScroll();
-  syncCallFloating(); /* call over: blur/bounce/renders return */
+  syncCallFloating(); /* call over: blur/glide/renders return */
 }
 
 /* ---------- click actions ---------- */
@@ -8723,6 +9621,12 @@ document.addEventListener("click",function(e){
   if(act==="upd-later"){dismissAppUpdate();return;}
   if(act==="upd-download"){noteAppUpdateDownload();return;} /* anchor still opens the APK */
   if(act==="upd-check"){checkForAppUpdate({manual:true});return;}
+  if(act==="settings-search-clear"){
+    ui.settingsSearch="";
+    var ss=document.getElementById("set-search");
+    if(ss){ss.value="";filterSettingsSearch();ss.focus();}
+    return;
+  }
   if(act==="ask-yes"){var fn=ui.askFn;closeModal();if(fn)fn();return;}
   if(act==="logout"){askBox("Log out?","You will be logged out of Skill Swap on this device.","Log out",function(){doLogout(false);});return;}
   if(act==="logout-all"){askBox("Log out from all devices?","Every signed-in session for your account will be ended, including this one.","Log out everywhere",function(){doLogout(true);});return;}
@@ -9460,6 +10364,9 @@ function debounceSearchRender(){
   searchDebounceTimer=setTimeout(function(){searchDebounceTimer=null;renderPreservingInput();},160);
 }
 document.addEventListener("input",function(e){
+  /* Settings search filters rows live in the DOM (no re-render,
+     so typing and focus stay put), like phone Settings. */
+  if(e.target&&e.target.id==="set-search")filterSettingsSearch();
   if(e.target&&e.target.id==="chat-search"){
     ui.chatSearch=e.target.value;ui.chatListLimit=50;
     debounceSearchRender();
@@ -9495,6 +10402,9 @@ document.addEventListener("focusout",function(e){
   }
 });
 document.addEventListener("keydown",function(e){
+  if(e.target&&e.target.id==="set-search"&&e.key==="Escape"){
+    e.target.value="";filterSettingsSearch();return;
+  }
   /* Desktop: Enter = send, Shift+Enter = new line. On phones Enter
  keeps a new line; sending happens with the send button. */
   if(e.target&&(e.target.id==="msg-input"||e.target.id==="ai-q")&&e.key==="Enter"&&!e.shiftKey
@@ -9607,10 +10517,12 @@ function installNavHtml(){
   return '<button class="navitem install-app-btn" data-act="install-app"><span class="nic" aria-hidden="true">'+ic("smartphone")+'</span>Install App</button>';
 }
 function installSettingsCardHtml(){
-  return '<div class="card"><div class="row" style="align-items:center"><span class="logo-mark" aria-hidden="true">'+ic("smartphone")+'</span><div style="flex:1;min-width:200px">'
-    +'<h3 class="black" style="font-size:1rem">Android App</h3>'
-    +'<p class="dim small">Download and install the official Skill Swap Android app (APK).</p></div>'
-    +'<a class="btn btn-o btn-sm" href="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk" download>'+ic("smartphone")+' Download Android App</a></div></div>';
+  /* System-Settings row in the About group (same APK link as before). */
+  var sa=settingsRowSearchAttrs("android app download apk install phone about official skill swap");
+  return '<div class="set-row'+sa.cls+'"'+sa.attrs+'><span class="set-ic blue" aria-hidden="true">'+ic("smartphone")+'</span>'
+    +'<span class="sr-main"><span class="sr-title">Android App</span>'
+    +'<span class="sr-sub">Download and install the official Skill Swap Android app (APK)</span></span>'
+    +'<span class="upd-action"><a class="btn btn-o btn-sm" href="https://adarsh2109-ai.github.io/skillswapofficial/Skill-Swap.apk" download>'+ic("download")+' Download</a></span></div>';
   /* legacy install card below is unreachable */
   if(isStandaloneApp()||appJustInstalled){
     return '<div class="card"><div class="row"><span style="font-size:1.8rem" aria-hidden="true">'+ic("checkCircle")+'</span><div style="flex:1;min-width:220px">'
@@ -10077,7 +10989,7 @@ function showUpdateBanner(info,cur,attempt){
   el.id="upd-banner";el.className="upd-banner";
   el.setAttribute("role","region");el.setAttribute("aria-label","App update available");
   el.innerHTML='<div class="upd-head"><span class="upd-ic" aria-hidden="true">'
-    +'<svg viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg></span>'
+    +ic("download")+'</span>'
     +'<div style="flex:1;min-width:0"><p class="upd-title">New version available</p>'
     +'<p class="upd-sub">'+esc(sub)+'</p>'
     +(info.notes?'<p class="upd-notes">'+esc(info.notes)+'</p>':"")
@@ -10117,14 +11029,15 @@ function updateSettingsRowHtml(){
     /* First time Settings opens, check quietly in the background. */
     setTimeout(function(){if(updateState.status==="idle")checkForAppUpdate({});},0);
   }
-  return '<div class="set-row" id="upd-settings-row"><span class="set-ic sky" aria-hidden="true">'+ic("arrowUp")+'</span>'
+  var sa=settingsRowSearchAttrs("check for updates update version naya download app about current latest website "+sub.toLowerCase());
+  return '<div class="set-row'+sa.cls+'" id="upd-settings-row"'+sa.attrs+'><span class="set-ic sky" aria-hidden="true">'+ic("arrowUp")+'</span>'
     +'<span class="sr-main"><span class="sr-title">Check for updates</span>'
-    +'<span class="sr-sub" style="display:block">'+esc(sub)+'</span></span>'
+    +'<span class="sr-sub">'+esc(sub)+'</span></span>'
     +'<span class="upd-action">'+action+'</span></div>';
 }
 function refreshUpdateSettingsRow(){
   var el=document.getElementById("upd-settings-row");
-  if(el)el.outerHTML=updateSettingsRowHtml();
+  if(el){el.outerHTML=updateSettingsRowHtml();filterSettingsSearch();}
 }
 function checkForAppUpdate(opts){
   opts=opts||{};
