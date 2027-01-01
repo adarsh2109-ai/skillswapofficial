@@ -2892,6 +2892,176 @@ body.call-floating .bottomnav .dock-pill{box-shadow:none}
 }
 :root[data-motion="reduced"] .bottomnav button:not(.active) .ic .svgic{transition:none}
 
+/* ============================================================
+   Messages redesign: deep charcoal chat surfaces with a soft
+   smoky glow at the top, big "Chats" title, frosted circular
+   buttons, story-style avatar row, white filter chip, clean
+   conversation rows, large-radius grey bubbles, green time
+   labels and a long dark composer pill with a separate round
+   + button. Scoped to .msgwrap so the navy/blue-teal app, the
+   Glass 5 dock, the New Year layer and the AI chat stay as-is.
+   Local variables force the charcoal look in both themes.
+   ============================================================ */
+.msgwrap{
+  --chat-bg:#0a0a0b;--bubble-other:#232326;
+  --text:#f5f5f7;--dim:#a7abb3;--faint:#7e828a;
+  --surface:#1b1b1e;--surface2:#232327;--surface3:#2f2f34;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.17);
+  --head-bg:rgba(11,11,12,.66);
+  --accent-soft:rgba(255,255,255,.10);--teal-soft:rgba(52,211,153,.15);
+  --accent-500:#7dd3fc;--teal-500:#2dd4bf;--green:#34d399;
+  --shadow-sm:0 6px 18px rgba(0,0,0,.35);
+  color:var(--text);
+}
+.msgwrap .msg-list,.msgwrap .chat-pane{
+  border:1px solid rgba(255,255,255,.08);border-radius:28px;
+  background:
+    radial-gradient(130% 360px at 50% -110px,rgba(255,255,255,.17),rgba(255,255,255,.05) 45%,transparent 72%),
+    linear-gradient(180deg,#17181b 0,#0c0c0e 280px,#09090a 100%);
+  box-shadow:0 18px 44px rgba(0,0,0,.42);
+}
+.msgwrap .dot.off{display:none}
+.msgwrap .dot{border-color:#101012}
+.msgwrap .dm-topbar,.msgwrap .chat-searchbar,.msgwrap .active-row,.msgwrap .chat-filters{flex:none}
+/* Chat list header */
+.msgwrap .dm-topbar{padding:1.15rem 1.15rem .35rem;align-items:center}
+.msgwrap .dm-title{font-size:1.95rem;font-weight:800;letter-spacing:-.032em;line-height:1.1;color:#fff}
+.dm-actions{display:flex;gap:.55rem;flex:none}
+.frost-btn{width:44px;height:44px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;position:relative}
+.frost-btn svg{width:22px;height:22px}
+.frost-btn:hover{background:rgba(255,255,255,.16)}
+.frost-btn .req-dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:999px;background:#e5484d;border:2px solid #17181b}
+/* Search pill (revealed from the header search button) */
+.msgwrap .chat-searchbar{padding:.55rem 1.15rem .2rem}
+.msgwrap .chat-searchwrap{background:rgba(255,255,255,.08);border:1px solid transparent;border-radius:999px;padding:0 1rem}
+.msgwrap .chat-searchwrap:focus-within{border-color:rgba(255,255,255,.28);box-shadow:none}
+.msgwrap .chat-searchbar input{color:#fff;min-height:2.8rem}
+.msgwrap .chat-searchbar input::placeholder{color:#8a8f98}
+/* Story-style avatar row */
+.msgwrap .active-row{gap:1.05rem;padding:.8rem 1.15rem .45rem}
+.msgwrap .active-friend{gap:.42rem}
+.msgwrap .active-friend .ring{padding:2.5px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.28) 60%,rgba(255,255,255,.55));box-shadow:none}
+.msgwrap .active-friend .ring .avatar{border:3px solid #101012;box-shadow:none}
+.msgwrap .active-friend .af-name{font-size:.76rem;font-weight:600;color:var(--dim);max-width:68px}
+/* Filter chips */
+.chat-filters{display:flex;gap:.55rem;flex-wrap:wrap;padding:.7rem 1.15rem .85rem}
+.chat-chip{border:0;background:#26262b;color:#ececee;border-radius:999px;padding:.52rem 1.15rem;font-weight:650;font-size:.92rem;min-height:40px;display:inline-flex;align-items:center;gap:.4rem}
+.chat-chip:hover{background:#303036}
+.chat-chip.active{background:#fff;color:#000}
+.chat-chip .chip-count{font-size:.76rem;font-weight:800;background:#e5484d;color:#fff;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 .32rem}
+.chat-chip.active .chip-count{background:#000;color:#fff}
+/* Conversation rows */
+.msgwrap .chat-rows{padding:0 0 1rem}
+.msgwrap .chat-row{padding:0 1.15rem;border-radius:0;background:transparent;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
+.msgwrap .chat-row:hover{background:rgba(255,255,255,.035)}
+.msgwrap .chat-row.active{background:rgba(255,255,255,.06);box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
+.msgwrap .chat-row:active{transform:none;background:rgba(255,255,255,.06)}
+.msgwrap .cr-open{gap:.95rem;padding:.85rem 0}
+.msgwrap .cr-main{display:flex;flex-direction:column;min-width:0}
+.msgwrap .cr-top{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}
+.msgwrap .chat-row .cr-name{font-size:1.03rem;font-weight:700;color:#fff;letter-spacing:-.012em}
+.msgwrap .chat-row .cr-name.unread{font-weight:800}
+.msgwrap .cr-time{font-size:.78rem;color:var(--faint);flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.msgwrap .cr-last{display:flex;justify-content:space-between;gap:.6rem;align-items:center;margin-top:.22rem}
+.msgwrap .chat-row .cr-preview{font-size:.9rem;color:var(--dim)}
+.msgwrap .chat-row .cr-preview.unread{color:#fff;font-weight:650}
+.msgwrap .cr-preview.typing{color:var(--green)}
+.cr-ticks{color:#8a8f98;font-weight:800;letter-spacing:-.2em;margin-right:.42rem;font-size:.86em}
+.cr-ticks.read{color:#22c55e}
+.cr-badge{background:#e5484d;color:#fff;min-width:23px;height:23px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;padding:0 .38rem;flex:none}
+/* Open chat header */
+.msgwrap .chat-head{gap:.6rem;padding:.7rem .9rem;background:var(--head-bg);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-bottom:1px solid rgba(255,255,255,.07)}
+.msgwrap .chat-head .ch-name{font-size:1.06rem;font-weight:750;color:#fff;letter-spacing:-.012em}
+.msgwrap .chat-head .ch-sub{font-size:.83rem;color:var(--dim)}
+.presence-online{color:#34d399;font-weight:650}
+.msgwrap .ig-head-btn{width:44px;height:44px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.msgwrap .ig-head-btn svg{width:23px;height:23px}
+.msgwrap .ig-head-btn:hover{background:rgba(255,255,255,.16)}
+.msgwrap .chat-back svg{width:24px;height:24px}
+/* Bubbles */
+.msgwrap .chat-body{background:transparent;padding:1.05rem 1rem .7rem;gap:3px}
+.msgwrap .msg-row>.avatar,.msgwrap .msg-av-spacer{display:none}
+.msgwrap .swipe-reply{left:4px;background:rgba(255,255,255,.10);color:#fff}
+.msgwrap .msg-row.me .swipe-reply{left:auto;right:4px}
+.msgwrap .msg-stack{max-width:min(76%,540px)}
+.msg-group-time{font-size:.72rem;font-weight:700;color:#34d399;margin:.6rem .4rem .3rem;align-self:flex-start;font-variant-numeric:tabular-nums}
+.msgwrap .msg-row.me .msg-group-time{align-self:flex-end}
+.msgwrap .chat-body .bubble{max-width:100%;padding:.68rem 1rem;border-radius:22px;background:#232326;color:#f2f2f4;font-size:.96rem;line-height:1.45;box-shadow:none}
+.msgwrap .chat-body .bubble.me{background:#3d3d43;color:#fff;box-shadow:none}
+.msgwrap .chat-body .bubble.g-first{border-bottom-left-radius:8px}
+.msgwrap .chat-body .bubble.g-mid{border-top-left-radius:8px;border-bottom-left-radius:8px}
+.msgwrap .chat-body .bubble.g-last{border-top-left-radius:8px}
+.msgwrap .chat-body .bubble.me.g-first{border-bottom-left-radius:22px;border-bottom-right-radius:8px}
+.msgwrap .chat-body .bubble.me.g-mid{border-radius:22px 8px 8px 22px}
+.msgwrap .chat-body .bubble.me.g-last{border-top-left-radius:22px;border-top-right-radius:8px}
+.bubble-sender{display:block;font-size:.78rem;font-weight:750;color:#c9ccd2;margin-bottom:.16rem}
+.msgwrap .chat-body .bubble.has-media{padding:.32rem .32rem .45rem;border-radius:24px;max-width:100%}
+.msgwrap .chat-body .bubble.has-media .bubble-sender{margin:.32rem .5rem .38rem}
+.msgwrap .msg-img{border-radius:19px;max-height:420px}
+.msgwrap .msg-video{border-radius:19px}
+.msgwrap .chat-body .bubble .meta{color:#34d399;opacity:.95;font-size:.72rem}
+.msgwrap .chat-body .bubble.deleted{background:transparent;border:1px dashed rgba(255,255,255,.22);color:var(--dim)}
+.msgwrap .reply-quote{background:rgba(255,255,255,.08)}
+.msgwrap .chat-body .bubble.me .reply-quote{background:rgba(255,255,255,.13);color:#fff}
+.msgwrap .date-sep,.msgwrap .call-log{background:rgba(255,255,255,.07);border:0;color:var(--dim);box-shadow:none}
+.msgwrap .seen-line{color:var(--dim);font-size:.76rem}
+.msgwrap .chat-body .typing-bubble{background:#232326;border-radius:22px 22px 22px 8px;padding:.78rem 1rem}
+.msgwrap .typing-bubble span,.msgwrap .typing-bubble span:nth-child(2),.msgwrap .typing-bubble span:nth-child(3){background:#9aa0a8}
+.msgwrap .reaction-chip{background:#1d1d20;border:1px solid rgba(255,255,255,.17);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.msgwrap .reaction-chip.own{border-color:rgba(52,211,153,.65);background:rgba(52,211,153,.16)}
+.msgwrap .voice-play{background:rgba(255,255,255,.11);color:#fff}
+.msgwrap .chat-body .bubble.me .voice-play{background:rgba(255,255,255,.17)}
+.msgwrap .voice-bars i.on{background:#34d399}
+.msgwrap .chat-body .bubble.me .voice-bars i.on{background:#fff}
+.msgwrap .file-card{background:rgba(255,255,255,.08)}
+.msgwrap .chat-body .bubble.me .file-card{background:rgba(255,255,255,.12)}
+.msgwrap .chat-empty .ce-name{color:#fff}
+.msgwrap .chat-placeholder{color:var(--dim)}
+/* Reply / edit bars, attach sheet + preview */
+.msgwrap .reply-bar{background:#1d1d20;border:1px solid rgba(255,255,255,.09);border-radius:18px;margin:.5rem .8rem 0}
+.msgwrap .edit-bar{border-color:rgba(52,211,153,.45)}
+.msgwrap .attach-sheet{background:transparent;padding:.6rem .8rem .1rem}
+.msgwrap .attach-opt{background:#232327;color:#fff;border-radius:18px;box-shadow:none}
+.msgwrap .attach-opt:hover{background:#2c2c31}
+.msgwrap .attach-preview{background:transparent;padding:.65rem .8rem .1rem}
+.msgwrap .attach-preview .ap-caption{background:#232327;border:1px solid rgba(255,255,255,.10);color:#fff}
+/* Composer: separate round + and one long dark pill */
+.msgwrap .chat-inputbar{gap:.6rem;padding:.6rem .8rem calc(.7rem + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(9,9,10,.88) 32%)}
+.composer-plus{width:52px;height:52px;min-height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:#26262b;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;transition:transform .18s ease,background-color .18s ease}
+.composer-plus svg{width:26px;height:26px}
+.composer-plus:hover{background:#303036}
+.composer-plus.open{transform:rotate(45deg);background:#fff}
+.msgwrap .ig-composer{background:#232327;border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:.35rem .4rem .35rem 1.05rem;box-shadow:0 12px 32px rgba(0,0,0,.38);align-items:flex-end;gap:.25rem}
+.msgwrap .ig-composer:focus-within{border-color:rgba(255,255,255,.24);box-shadow:0 12px 32px rgba(0,0,0,.38)}
+.msgwrap .chat-input{padding:.62rem .2rem;min-height:42px;color:#fff}
+.msgwrap .chat-input::placeholder{color:#8a8f98}
+.msgwrap .ig-tools{gap:.15rem;margin-bottom:1px}
+.msgwrap .ig-tool{width:40px;height:40px;min-height:40px;color:#ececee}
+.msgwrap .ig-tool svg{width:24px;height:24px}
+.msgwrap .ig-tool:hover{background:rgba(255,255,255,.08)}
+.msgwrap .ig-send{width:42px;height:42px;min-height:42px;border-radius:999px;background:#fff;color:#000;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-bottom:0}
+.msgwrap .ig-send svg{width:21px;height:21px}
+.msgwrap .ig-send.ig-send-save{width:auto;padding:0 1rem;font-weight:750;gap:.35rem}
+.msgwrap .ig-send:disabled{opacity:.4}
+/* Voice recording / pause / preview bar in the same pill */
+.msgwrap .voice-bar{background:#232327;border-radius:999px;padding:.35rem .4rem;align-items:center}
+.msgwrap .voice-bar .round-icon{background:rgba(255,255,255,.09);color:#fff;border:0;width:42px;height:42px;min-height:42px}
+.msgwrap .voice-bar .voice-cancel{color:#f87171}
+.msgwrap .voice-bar .send-btn,.msgwrap .voice-bar .voice-stop{background:#fff;color:#000;box-shadow:none;width:46px;height:46px;min-height:46px}
+.msgwrap .voice-play.preview{background:#fff;color:#000}
+.msgwrap .voice-hint{color:var(--dim)}
+.msgwrap .voice-timer,.msgwrap .voice-dur{color:#fff}
+@media(max-width:860px){
+  .msgwrap .msg-list{border:0;border-radius:0;box-shadow:none;min-height:calc(100dvh - 2rem)}
+  .msgwrap .chat-pane{border:0;border-radius:0;box-shadow:none}
+  .msgwrap .dm-topbar{padding-top:calc(1.15rem + env(safe-area-inset-top,0px))}
+  .msgwrap .chat-head{padding-top:calc(.7rem + env(safe-area-inset-top,0px))}
+  .msgwrap .chat-rows{padding-bottom:7.5rem}
+  .msgwrap .msg-stack{max-width:82%}
+  .msgwrap .chat-body .bubble{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.composer-plus{transition:none}}
+
 </style>
 </head>
 <body>
@@ -2937,7 +3107,7 @@ var ui = { view:"loading", studentId:null, chatWith:null, sessionId:null, settin
   explore:{q:"",cat:"",level:"",mode:"",city:""}, school:{q:"",state:"",district:"",city:"",board:""},
   feedScope:"all", matchTab:"all", drawer:false, aiOut:"", certResult:"", authMsg:"", authErr:"",
   pendingEmail:"", registerDraft:{}, profileSetup:null, connectionError:"", authBusy:false,
-  askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"",
+  askFn:null, bookSkillId:null, rateStars:5, emojiFor:"", chatSearch:"", chatFilter:"all", chatSearchOpen:false,
   attachOpen:false, pendingAttach:null, attachCaption:"", attachBusy:false, sendingAttachId:"", sendingMsgIds:{}, failedMsgIds:{}, voice:null, replyTo:null, editingMsg:null, aiReturn:"dashboard",
   aiChat:[], aiPending:0, aiDraft:"",
   /* Long lists render in pages (Show more) so first paint + scroll stay
@@ -5125,9 +5295,18 @@ function igIcon(name){return ic(name);}
 function igPresence(u){
   if(!u)return "";
   if(!u.privacy||!u.privacy.showOnline)return "@"+esc(u.username);
-  if(isUserOnline(u))return "Active now";
+  if(isUserOnline(u))return '<span class="presence-online">Online</span>';
   if(!u.lastSeen||u.presenceHidden)return "@"+esc(u.username);
-  return "Active "+ago(u.lastSeen);
+  return "Last seen "+ago(u.lastSeen);
+}
+/* Double ticks in the chat list for my own last message:
+   green when read, grey when sent, single while sending. */
+function chatTicksHtml(last,m){
+  if(!last||last.fromId!==m.id||last.deletedForAll||last.type==="call")return "";
+  var state=msgSendState(last);
+  if(state==="sending")return '<span class="cr-ticks" aria-hidden="true">✓</span>';
+  if(state==="failed")return '<span class="cr-ticks" style="color:#f87171" aria-hidden="true">!</span>';
+  return '<span class="cr-ticks'+(last.read?" read":"")+'" aria-hidden="true">✓✓</span>';
 }
 function igTimeAgo(ts){
   if(!ts)return "";
@@ -5979,7 +6158,7 @@ function updateTypingUI(){
   for(var i=0;i<previews.length;i++){
     var el=previews[i],id=el.getAttribute("data-chat-preview");
     if(isTypingPeer(id)){el.textContent=typingLabel(typingKindOf(id))+"…";el.classList.add("typing");}
-    else{el.textContent=el.getAttribute("data-orig")||"";el.classList.remove("typing");}
+    else{el.innerHTML=el.getAttribute("data-orig")||"";el.classList.remove("typing");}
   }
 }
 function scheduleTypingExpiry(){
@@ -7592,22 +7771,29 @@ function chatBubbleHtml(x,m,chat,prev,next){
   var mediaHtml=attachBubbleHtml(x);
   var state=msgSendState(x);
   var chipHtml=reactionChipHtml(x,m);
+  /* Green exact-time label above each message group; grouped
+     follow-ups keep their exact time inside the bubble instead,
+     so a time is always visible on every message. */
+  var groupStart=!samePrev;
+  var metaInner=(x.editedAt?"Edited":"")
+    +(!groupStart?(x.editedAt?" · ":"")+msgTimeLabel(x.createdAt):"")
+    +(state==="sending"
+      ?(x.editedAt||!groupStart?" · ":"")+'<span class="sending-note">'+ic("hourglass")+' Sending…</span>'
+      :state==="failed"
+      ?(x.editedAt||!groupStart?" · ":"")+'<span class="msg-failed">Not sent · <button type="button" class="msg-retry" data-act="msg-retry" data-id="'+esc(x.id)+'">Retry</button></span>'
+      :"");
   return '<div class="msg-row'+(mine?" me":"")+(chipHtml?" has-reactions":"")+'">'
     +'<span class="swipe-reply" aria-hidden="true">'+igIcon("reply")+'</span>'
     +(mine?"":(sameNext?'<span class="msg-av-spacer"></span>':avatar(chat,28)))
-    +'<div class="msg-stack"><div class="bubble'+(mine?" me":"")+gcls
+    +'<div class="msg-stack">'
+    +(groupStart?'<span class="msg-group-time">'+msgTimeLabel(x.createdAt)+'</span>':"")
+    +'<div class="bubble'+(mine?" me":"")+gcls
     +(mediaHtml?" has-media":"")+'" data-msg-id="'+esc(x.id)
     +'" tabindex="0" role="button" aria-label="Message. Swipe or long-press to reply or react">'
+    +(!mine&&groupStart?'<span class="bubble-sender">'+esc(chat.fullName)+'</span>':"")
     +replyQuoteHtml(x,m,chat)
     +(mediaHtml||esc(x.text))
-    +'<div class="meta msg-time'+(x.editedAt?" msg-edited":"")+'">'
-    +(x.editedAt?"Edited · ":"")+msgTimeLabel(x.createdAt)
-    +(state==="sending"
-      ?' · <span class="sending-note">'+ic("hourglass")+' Sending…</span>'
-      :state==="failed"
-      ?' · <span class="msg-failed">Not sent · <button type="button" class="msg-retry" data-act="msg-retry" data-id="'+esc(x.id)+'">Retry</button></span>'
-      :"")
-    +'</div>'
+    +(metaInner?'<div class="meta msg-time'+(x.editedAt?" msg-edited":"")+'">'+metaInner+'</div>':"")
     +'</div>'+chipHtml+'</div></div>';
 }
 function updateChatListPreview(otherId){
@@ -7627,13 +7813,13 @@ function updateChatListPreview(otherId){
     :last.type==="file"?((last.attachment&&last.attachment.name)||"File")
       +(last.caption?" · "+last.caption:"")
     :last.text;
-  var preview=(last.fromId===m.id&&!last.deletedForAll?"You: ":"")
-    +(last.replyToId&&!last.deletedForAll?"Replied: ":"")+lastText;
-  if(!isTypingPeer(otherId))el.textContent=preview;
-  el.setAttribute("data-orig",preview);
+  var preview=(last.replyToId&&!last.deletedForAll?"Replied: ":"")+lastText;
+  var previewHtml=chatTicksHtml(last,m)+esc(preview);
+  if(!isTypingPeer(otherId))el.innerHTML=previewHtml;
+  el.setAttribute("data-orig",previewHtml);
   var row=el.closest?el.closest(".cr-open"):null;
   var ago=row?row.querySelector(".cr-ago"):null;
-  if(ago)ago.textContent=" · "+chatTimeLabel(last.createdAt);
+  if(ago)ago.textContent=chatTimeLabel(last.createdAt);
 }
 /* Append one bubble without rebuilding the chat. Falls back to a
    full render whenever grouping/date/empty-state would change. */
@@ -7679,7 +7865,7 @@ function tryAppendChatBubble(x){
   if(x.fromId===m.id&&!msgSendState(x)){
     var seenLine=document.createElement("div");
     seenLine.className="seen-line";
-    seenLine.textContent=x.read?"Seen":"Sent";
+    seenLine.innerHTML='<span class="cr-ticks'+(x.read?" read":"")+'" aria-hidden="true">✓✓</span>'+(x.read?"Seen":"Sent");
     if(slot)log.insertBefore(seenLine,slot);else log.appendChild(seenLine);
   }
   if(nearBottom||x.fromId===m.id)log.scrollTop=log.scrollHeight;
@@ -7723,9 +7909,17 @@ function viewMessages(){
     if(msg.fromId===pid&&!msg.read&&!msg.deletedForAll)info.unread++;
   });
   var q=(ui.chatSearch||"").trim().toLowerCase();
-  var ids=Object.keys(partners).filter(function(id){var u=userById(id);if(!u||isBlocked(m.id,id))return false;
-    if(q&&(u.fullName+" "+u.username+" "+u.studentCode).toLowerCase().indexOf(q)===-1)return false;return true;})
+  var favIds={};
+  db.favTeachers.forEach(function(f){if(f.userId===m.id)favIds[f.teacherId]=true;});
+  var chatFilter=ui.chatFilter==="unread"||ui.chatFilter==="favourites"?ui.chatFilter:"all";
+  var allIds=Object.keys(partners).filter(function(id){var u=userById(id);return !!u&&!isBlocked(m.id,id);})
     .sort(function(a,b){return (partners[b]||0)-(partners[a]||0);});
+  var unreadTotal=allIds.reduce(function(sum,id){return sum+((threadInfo[id]||{}).unread||0);},0);
+  var ids=allIds.filter(function(id){var u=userById(id);
+    if(q&&(u.fullName+" "+u.username+" "+u.studentCode).toLowerCase().indexOf(q)===-1)return false;
+    if(chatFilter==="unread"&&!((threadInfo[id]||{}).unread>0))return false;
+    if(chatFilter==="favourites"&&!favIds[id])return false;
+    return true;});
   var chat=ui.chatWith?userById(ui.chatWith):null;
   if(chat&&isBlocked(m.id,chat.id))chat=null;
   var shownIds=ids.slice(0,ui.chatListLimit);
@@ -7740,34 +7934,53 @@ function viewMessages(){
       :last.type==="image"?""+(last.caption||"Photo")
       :last.type==="file"?""+((last.attachment&&last.attachment.name)||"File")+(last.caption?" · "+last.caption:"")
       :last.text):"";
-    var preview=last?((last.fromId===m.id&&!last.deletedForAll?"You: ":"")+(last.replyToId&&!last.deletedForAll?"Replied: ":"")+lastText):"Tap to start chatting";
-    var ring=unread||(isUserOnline(u)&&u.privacy&&u.privacy.showOnline);
+    var preview=last?((last.replyToId&&!last.deletedForAll?"Replied: ":"")+lastText):"Tap to start chatting";
+    var previewHtml=chatTicksHtml(last,m)+esc(preview);
     return '<div class="chat-row'+(chat&&chat.id===id?" active":"")+'">'
     +'<button type="button" class="cr-open" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+(unread?", "+unread+" unread":"")+'">'
-    +(ring?'<span class="ring">'+avatar(u,56)+'</span>':avatar(u,56))
-    +'<span class="cr-main"><span class="cr-name'+(unread?" unread":"")+'">'+esc(u.fullName)+'</span>'
-    +'<span class="cr-last"><span class="cr-preview'+(unread?" unread":"")+(isTypingPeer(id)?" typing":"")+'" data-chat-preview="'+id+'" data-orig="'+esc(preview)+'">'+esc(isTypingPeer(id)?typingLabel(typingKindOf(id))+"…":preview)+'</span>'
-    +(last?'<span class="cr-preview"><span class="cr-ago"> · '+chatTimeLabel(last.createdAt)+'</span></span>':"")
+    +avatar(u,56)
+    +'<span class="cr-main"><span class="cr-top"><span class="cr-name'+(unread?" unread":"")+'">'+esc(u.fullName)+'</span>'
+    +(last?'<span class="cr-time cr-ago">'+chatTimeLabel(last.createdAt)+'</span>':"")
+    +'</span>'
+    +'<span class="cr-last"><span class="cr-preview'+(unread?" unread":"")+(isTypingPeer(id)?" typing":"")+'" data-chat-preview="'+id+'" data-orig="'+esc(previewHtml)+'">'+(isTypingPeer(id)?esc(typingLabel(typingKindOf(id))+"…"):previewHtml)+'</span>'
+    +(unread?'<span class="cr-badge" aria-hidden="true">'+(unread>99?"99+":unread)+'</span>':"")
     +'</span></span>'
-    +(unread?'<span class="cr-dot" aria-hidden="true"></span>':"")
-    +'</button>'
-    +callPairHtml(u,"row")
-    +'<button type="button" class="cr-cam" data-act="open-chat-camera" data-id="'+id+'" aria-label="Send a photo to '+esc(u.fullName)+'" title="Send a photo">'+igIcon("camera")+'</button></div>';}).join("")
+    +'</button></div>';}).join("")
     +showMoreBtn("chats",shownIds.length,ids.length,"chats")
     :(q?'<p class="empty">No chats match “'+esc(ui.chatSearch)+'”.</p>'
+      :chatFilter==="unread"?'<p class="empty">No unread chats. You are all caught up.</p>'
+      :chatFilter==="favourites"?'<p class="empty">No favourite chats yet. Open a student profile and tap Favourite teacher to add them here.</p>'
       :emptyState("message","No conversations yet","Connect with a student from Explore or Smart Matches, then message, voice call or video call them here.",emptyBtn("explore","Explore students",true)+emptyBtn("matches","Smart Matches")));
-  var activeIds=q?[]:Object.keys(partners).filter(function(id){var u=userById(id);return u&&isUserOnline(u)&&u.privacy&&u.privacy.showOnline&&!isBlocked(m.id,id);})
-    .sort(function(a,b){return (partners[b]||0)-(partners[a]||0);}).slice(0,14);
-  var activeHtml=activeIds.length?'<div class="active-row" aria-label="Friends online now">'
+  /* Story-style row: real connected students, online first. */
+  var activeIds=q?[]:allIds.slice().sort(function(a,b){
+      var ao=isUserOnline(userById(a))&&userById(a).privacy&&userById(a).privacy.showOnline?1:0;
+      var bo=isUserOnline(userById(b))&&userById(b).privacy&&userById(b).privacy.showOnline?1:0;
+      return bo-ao||((partners[b]||0)-(partners[a]||0));}).slice(0,14);
+  var activeHtml=activeIds.length?'<div class="active-row" aria-label="Your connections">'
     +activeIds.map(function(id){var u=userById(id);
-      return '<button type="button" class="active-friend" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+' (online now)"><span class="ring">'+avatar(u,54)+'</span><span class="af-name">'+esc(u.fullName.split(" ")[0])+'</span></button>';}).join("")
+      var online=isUserOnline(u)&&u.privacy&&u.privacy.showOnline;
+      return '<button type="button" class="active-friend" data-act="open-chat" data-id="'+id+'" aria-label="Chat with '+esc(u.fullName)+(online?" (online now)":"")+'"><span class="ring">'+avatar(u,56)+'</span><span class="af-name">'+esc(u.fullName.split(" ")[0])+'</span></button>';}).join("")
     +'</div>':"";
+  var pendingReq=pendingRequestsCount(m.id);
+  var filtersHtml='<div class="chat-filters" role="group" aria-label="Filter chats">'
+    +[["all","All"],["unread","Unread"],["favourites","Favourites"]].map(function(f){
+      return '<button type="button" class="chat-chip'+(chatFilter===f[0]?" active":"")+'" data-act="chat-filter" data-filter="'+f[0]+'" aria-pressed="'+(chatFilter===f[0]?"true":"false")+'">'+f[1]
+        +(f[0]==="unread"&&unreadTotal?'<span class="chip-count">'+(unreadTotal>99?"99+":unreadTotal)+'</span>':"")
+        +'</button>';}).join("")
+    +'</div>';
   var listHtml='<div class="msg-list">'
-    +'<div class="dm-topbar"><span class="dm-user">'+esc(m.username)+igIcon("chev")+'</span>'
-    +'<button type="button" class="dm-new" data-act="dm-new" aria-label="New message">'+igIcon("edit")+'</button></div>'
-    +'<form data-form="chat-search" class="chat-searchbar" role="search"><span class="chat-searchwrap">'+igIcon("search")
-    +'<input id="chat-search" name="q" type="search" placeholder="Search" value="'+esc(ui.chatSearch||"")+'" autocomplete="off" aria-label="Search chats"></span></form>'
+    +'<div class="dm-topbar"><span class="dm-title">Chats</span>'
+    +'<span class="dm-actions">'
+    +'<button type="button" class="frost-btn" data-act="chat-search-toggle" aria-label="'+(ui.chatSearchOpen||q?"Close search":"Search chats")+'" aria-expanded="'+(ui.chatSearchOpen||q?"true":"false")+'">'+igIcon("search")+'</button>'
+    +'<button type="button" class="frost-btn" data-act="dm-new" aria-label="New message">'+igIcon("edit")+'</button>'
+    +'<button type="button" class="frost-btn" data-act="go" data-view="requests" aria-label="Connection requests'+(pendingReq?", "+pendingReq+" pending":"")+'">'+igIcon("dots")+(pendingReq?'<span class="req-dot" aria-hidden="true"></span>':"")+'</button>'
+    +'</span></div>'
+    +((ui.chatSearchOpen||q)
+      ?'<form data-form="chat-search" class="chat-searchbar" role="search"><span class="chat-searchwrap">'+igIcon("search")
+        +'<input id="chat-search" name="q" type="search" placeholder="Search chats" value="'+esc(ui.chatSearch||"")+'" autocomplete="off" aria-label="Search chats"></span></form>'
+      :"")
     +activeHtml
+    +filtersHtml
     +'<div class="chat-rows">'+rowsHtml+'</div></div>';
   var chatHtml="";
   if(chat){
@@ -7790,14 +8003,14 @@ function viewMessages(){
     var lastMsg=msgs[msgs.length-1];
     if(lastMsg&&lastMsg.fromId===m.id&&!lastMsg.deletedForAll&&lastMsg.type!=="call"
       &&!msgSendState(lastMsg))
-      bodyHtml+='<div class="seen-line">'+(lastMsg.read?"Seen":"Sent")+'</div>';
+      bodyHtml+='<div class="seen-line"><span class="cr-ticks'+(lastMsg.read?" read":"")+'" aria-hidden="true">✓✓</span>'+(lastMsg.read?"Seen":"Sent")+'</div>';
     bodyHtml+='<div id="typing-slot">'+(isTypingPeer(chat.id)?typingBubbleHtml():"")+'</div>';
     chatHtml='<section class="chat-pane" aria-label="Chat with '+esc(chat.fullName)+'">'
     +'<div class="chat-head"><button class="ig-head-btn chat-back" data-act="chat-back" aria-label="Back to chat list">'+igIcon("back")+'</button>'
-    +avatar(chat,36)
+    +avatar(chat,44)
     +'<button class="ch-main" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile"><span class="ch-name">'+esc(chat.fullName)+'</span><br><span class="ch-sub" id="chat-presence">'+(isTypingPeer(chat.id)?'<span class="typing-text">'+typingLabel(typingKindOf(chat.id))+typingDotsHtml()+'</span>':igPresence(chat))+'</span></button>'
     +callPairHtml(chat,"head")
-    +'<button class="ig-head-btn" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile">'+igIcon("info")+'</button></div>'
+    +'<button class="ig-head-btn" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile">'+igIcon("dots")+'</button></div>'
     +'<div class="chatlog chat-body" id="chatlog">'+bodyHtml+'</div>'
     +replyBarHtml(m,chat)
     +editBarHtml(m,chat)
@@ -7811,15 +8024,15 @@ function viewMessages(){
     +(ui.pendingAttach?attachPreviewHtml():"")
     +(ui.voice?voiceBarHtml()
       :'<form data-form="send-msg" class="chat-inputbar"><input type="hidden" name="toId" value="'+chat.id+'">'
+      +(ui.editingMsg&&ui.editingMsg.toId===chat.id?""
+        :'<button type="button" class="composer-plus'+(ui.attachOpen?" open":"")+'" data-act="attach-toggle" aria-label="Attach: camera, photos, files" aria-expanded="'+(ui.attachOpen?"true":"false")+'">'+igIcon("plus")+'</button>')
       +'<div class="ig-composer">'
-      +(ui.editingMsg&&ui.editingMsg.toId===chat.id?"":'<button type="button" class="ig-cam-btn" data-act="attach-camera" aria-label="Take a photo">'+igIcon("camera")+'</button>')
-      +'<textarea class="chat-input" id="msg-input" name="text" rows="1" placeholder="'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?"Edit message...":ui.replyTo&&ui.replyTo.toId===chat.id?"Reply...":"Message...")+'" autocomplete="off" aria-label="'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?"Edit your message":"Type a message")+'"></textarea>'
+      +'<textarea class="chat-input" id="msg-input" name="text" rows="1" placeholder="'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?"Edit message...":ui.replyTo&&ui.replyTo.toId===chat.id?"Reply...":"Type here")+'" autocomplete="off" aria-label="'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?"Edit your message":"Type a message")+'"></textarea>'
       +'<span class="ig-tools" id="ig-tools">'
+      +(ui.editingMsg&&ui.editingMsg.toId===chat.id?"":'<button type="button" class="ig-tool" data-act="attach-camera" aria-label="Take a photo">'+igIcon("camera")+'</button>')
       +'<button type="button" class="ig-tool" id="voice-mic-btn" data-act="voice-start" aria-label="Record a voice note">'+igIcon("mic")+'</button>'
-      +'<button type="button" class="ig-tool" data-act="attach-photos" aria-label="Send a photo from gallery">'+igIcon("image")+'</button>'
-      +'<button type="button" class="ig-tool'+(ui.attachOpen?" plus-open":"")+'" data-act="attach-toggle" aria-label="More options: camera, photos, files" aria-expanded="'+(ui.attachOpen?"true":"false")+'">'+igIcon("plusCircle")+'</button>'
       +'</span>'
-      +'<button class="ig-send composer-hidden" id="msg-send-btn" type="submit" aria-label="'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?"Save edited message":"Send message")+'">'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?ic("check")+" Save":"Send")+'</button>'
+      +'<button class="ig-send composer-hidden'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?" ig-send-save":"")+'" id="msg-send-btn" type="submit" aria-label="'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?"Save edited message":"Send message")+'">'+(ui.editingMsg&&ui.editingMsg.toId===chat.id?ic("check")+" Save":ic("send"))+'</button>'
       +'</div></form>')
     +'<input class="hidden-file" id="attach-camera-input" type="file" accept="image/*" capture="environment" aria-hidden="true" tabindex="-1">'
     +'<input class="hidden-file" id="attach-photos-input" type="file" accept="image/*" aria-hidden="true" tabindex="-1">'
@@ -12534,7 +12747,16 @@ document.addEventListener("click",function(e){
       if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.replyTo=null;ui.editingMsg=null;}
       ui.chatWith=id;ui.chatLimit=120;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
       go("messages");markChatReadFast(id);break;}
-    case "dm-new":{var cs=document.getElementById("chat-search");if(cs){cs.focus();cs.scrollIntoView({block:"nearest"});}break;}
+    case "dm-new":{ui.chatSearchOpen=true;render();var cs=document.getElementById("chat-search");if(cs){cs.focus();cs.scrollIntoView({block:"nearest"});}break;}
+    case "chat-search-toggle":{
+      ui.chatSearchOpen=!ui.chatSearchOpen;
+      if(!ui.chatSearchOpen)ui.chatSearch="";
+      ui.chatListLimit=50;render();
+      if(ui.chatSearchOpen){var cs2=document.getElementById("chat-search");if(cs2)cs2.focus();}
+      break;}
+    case "chat-filter":
+      ui.chatFilter=el.getAttribute("data-filter")||"all";
+      ui.chatListLimit=50;render();break;
     case "open-chat-camera":{
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
       if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.replyTo=null;ui.editingMsg=null;}
