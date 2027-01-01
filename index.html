@@ -2585,6 +2585,91 @@ button.set-row,a.set-row,label.set-row{cursor:pointer}
 :root[data-motion="reduced"] .prof-menu-panel,
 :root[data-motion="reduced"] .prof-grid>.prof-sec{animation:none}
 
+/* ============================================================
+   New Year 2027 layer (date-gated in JS: 1–7 Jan 2027 local,
+   then it disappears on its own). Gold is an accent only —
+   navy/blue-teal stays dominant. Pure CSS/SVG sparkles,
+   transform/opacity animation only, pointer-events none so
+   nothing ever blocks a tap, paused during a floating call.
+   ============================================================ */
+.ny-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.34rem .85rem;border-radius:999px;
+  background:linear-gradient(90deg,#f7d774,#f5c451 55%,#e8a93d);color:#2a1e04;
+  font-size:.82rem;font-weight:800;letter-spacing:.01em;box-shadow:0 6px 16px rgba(245,196,81,.35)}
+.ny-badge svg{width:14px;height:14px;flex:none}
+.ny-ribbon{height:3px;border-radius:99px;margin:.9rem 0 0;
+  background:linear-gradient(90deg,transparent,#f5c451 28%,#14b8a6 72%,transparent)}
+.ny-hero{position:relative}
+.ny-hero>*{position:relative;z-index:1}
+.ny-fw{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.ny-hero>.ny-fw{position:absolute;z-index:0}
+.ny-spark{position:absolute;color:#f5c451;opacity:.5;animation:nyTwinkle 2.8s ease-in-out infinite}
+.ny-spark svg{display:block;width:100%;height:100%}
+.ny-spark:nth-child(1){top:5%;left:3%;width:18px;height:18px}
+.ny-spark:nth-child(2){top:12%;left:16%;width:11px;height:11px;animation-delay:.5s}
+.ny-spark:nth-child(3){top:4%;left:38%;width:13px;height:13px;animation-delay:1.1s}
+.ny-spark:nth-child(4){top:16%;left:55%;width:17px;height:17px;animation-delay:.25s}
+.ny-spark:nth-child(5){top:6%;right:20%;width:11px;height:11px;animation-delay:1.6s}
+.ny-spark:nth-child(6){top:20%;right:5%;width:19px;height:19px;animation-delay:.8s}
+.ny-spark:nth-child(7){bottom:16%;left:8%;width:12px;height:12px;animation-delay:1.3s}
+.ny-spark:nth-child(8){bottom:8%;left:30%;width:16px;height:16px;animation-delay:.4s}
+.ny-spark:nth-child(9){bottom:20%;left:62%;width:11px;height:11px;animation-delay:1.9s}
+.ny-spark:nth-child(10){bottom:10%;right:14%;width:15px;height:15px;animation-delay:.65s}
+.ny-spark:nth-child(11){top:42%;left:47%;width:10px;height:10px;animation-delay:2.2s}
+.ny-spark:nth-child(12){top:38%;right:34%;width:12px;height:12px;animation-delay:1.45s}
+.ny-spark:nth-child(3n){color:#2dd4bf}
+.ny-spark:nth-child(4n){color:#7dd3fc}
+.ny-burst{position:absolute;top:7%;right:7%;width:92px;height:92px;border-radius:50%;
+  border:2px solid rgba(245,196,81,.55);opacity:0;animation:nyBurst 3.8s ease-out infinite}
+.ny-burst.b2{top:auto;bottom:12%;left:42%;right:auto;width:64px;height:64px;
+  border-color:rgba(45,212,191,.5);animation-delay:1.9s}
+@keyframes nyTwinkle{0%,100%{transform:scale(.6) rotate(0deg);opacity:.22}50%{transform:scale(1.12) rotate(22deg);opacity:.85}}
+@keyframes nyBurst{0%{transform:scale(.25);opacity:.75}70%{opacity:.18}100%{transform:scale(1.15);opacity:0}}
+:root[data-theme="light"] .ny-spark{color:#d97706}
+:root[data-theme="light"] .ny-spark:nth-child(3n){color:#0d9488}
+:root[data-theme="light"] .ny-spark:nth-child(4n){color:#0284c7}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .ny-spark{color:#d97706}
+  :root:not([data-theme="dark"]) .ny-spark:nth-child(3n){color:#0d9488}
+  :root:not([data-theme="dark"]) .ny-spark:nth-child(4n){color:#0284c7}
+}
+/* Dashboard hero + goal banner */
+.ny-dash{position:relative;overflow:hidden}
+.ny-dash::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:2;
+  background:linear-gradient(90deg,#f5c451,#14b8a6 70%,transparent)}
+.ny-dash>.row{position:relative;z-index:1}
+.dash-hero .chip.ny-chip{background:linear-gradient(90deg,#f7d774,#f5c451);color:#2a1e04;border-color:transparent;font-weight:800}
+.ny-banner{display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;cursor:pointer;
+  padding:.95rem 1.1rem;color:var(--text);
+  background:linear-gradient(90deg,rgba(245,196,81,.17),rgba(13,148,136,.10)),var(--surface);
+  border:1px solid rgba(245,196,81,.5)}
+.ny-banner:hover{border-color:#f5c451}
+.ny-banner .ny-ic{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:14px;background:linear-gradient(135deg,#f7d774,#e8a93d);color:#2a1e04}
+.ny-banner .ny-ic svg{width:22px;height:22px}
+.ny-banner .ny-main{flex:1;min-width:0}
+.ny-banner .ny-title{display:block;font-weight:800;line-height:1.3}
+.ny-banner .ny-sub{display:block;color:var(--dim);font-size:.87rem;margin-top:.15rem;line-height:1.4;overflow-wrap:anywhere}
+.ny-banner .ny-go{flex:none;font-weight:800;font-size:.88rem;color:#d97706;white-space:nowrap}
+:root[data-theme="dark"] .ny-banner .ny-go{color:#f5c451}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ny-banner .ny-go{color:#f5c451}}
+@media(max-width:420px){.ny-banner .ny-go{display:none}}
+/* Login / register greeting line */
+.ny-auth-line{display:flex;align-items:center;gap:.45rem;margin:-.65rem 0 1.05rem;
+  font-weight:800;font-size:.93rem;color:#b45309}
+.ny-auth-line svg{width:15px;height:15px;flex:none}
+:root[data-theme="dark"] .ny-auth-line{color:#f5c451}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ny-auth-line{color:#f5c451}}
+/* Splash accent (class added by the splash script when in window) */
+.splash .ny-splash{display:none}
+.splash.ny .ny-splash{display:flex;align-items:center;gap:.5rem;color:#f5c451;font-weight:800;font-size:.98rem}
+.splash .ny-splash svg{width:16px;height:16px;flex:none}
+.splash.ny .splash-bar>span{background:linear-gradient(90deg,#2563eb,#f5c451,#14b8a6)}
+/* Calm rules: reduced motion + floating call pause */
+@media(prefers-reduced-motion:reduce){.ny-spark,.ny-burst{animation:none}.ny-burst{display:none}}
+:root[data-motion="reduced"] .ny-spark,:root[data-motion="reduced"] .ny-burst{animation:none}
+:root[data-motion="reduced"] .ny-burst{display:none}
+body.call-floating .ny-spark,body.call-floating .ny-burst{animation-play-state:paused}
+
 </style>
 </head>
 <body>
@@ -2600,10 +2685,12 @@ button.set-row,a.set-row,label.set-row{cursor:pointer}
 <linearGradient id="ssg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
 <linearGradient id="ssg-slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6c6dc"/><stop offset=".55" stop-color="#7e93b3"/><stop offset="1" stop-color="#54677f"/></linearGradient>
 </defs></svg>
-<div id="splash" class="splash" aria-hidden="true"><svg class="splash-logo" role="img" aria-label="Skill Swap logo" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='url(#ssg-base)'/><g fill='none' stroke='#ffffff' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'><path d='M148 198 H332'/><path d='M288 152 L336 198 L288 244'/><path d='M364 314 H180'/><path d='M224 268 L176 314 L224 360'/></g></svg><p class="splash-name">Skill Swap</p><p class="splash-tag">Students teaching students — learn, teach, swap.</p><div class="splash-bar"><span></span></div></div>
+<div id="splash" class="splash" aria-hidden="true"><svg class="splash-logo" role="img" aria-label="Skill Swap logo" xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='url(#ssg-base)'/><g fill='none' stroke='#ffffff' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'><path d='M148 198 H332'/><path d='M288 152 L336 198 L288 244'/><path d='M364 314 H180'/><path d='M224 268 L176 314 L224 360'/></g></svg><p class="splash-name">Skill Swap</p><p class="splash-tag">Students teaching students — learn, teach, swap.</p><p class="ny-splash"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z"/></svg>Happy New Year 2027<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z"/></svg></p><div class="splash-bar"><span></span></div></div>
 <script>/* Splash must never trap the page: hide+remove it on its own timer,
-   independent of the CDN/main script loading. It is pointer-events:none too. */
+   independent of the CDN/main script loading. It is pointer-events:none too.
+   New Year accent shows only 1–7 Jan 2027 (local date), then never again. */
 (function(){var sp=document.getElementById("splash");if(!sp)return;
+var now=new Date();if(now>=new Date(2027,0,1)&&now<new Date(2027,0,8))sp.classList.add("ny");
 setTimeout(function(){sp.classList.add("hide");
 setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},300);},3000);})();</script>
 <div id="app" class="content"></div>
@@ -4153,6 +4240,26 @@ function textInput(name,val,ph,type,extra){return '<input class="input" name="'+
 function selectInput(name,options,val){return '<select class="input" name="'+name+'">'+options.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(v)===String(val)?" selected":"")+'>'+esc(l)+'</option>';}).join("")+'</select>';}
 function checkInput(name,label,checked){return '<label class="check"><input type="checkbox" name="'+name+'"'+(checked?" checked":"")+'> <span>'+esc(label)+'</span></label>';}
 
+/* ---------- New Year 2027 layer (date-gated) ----------
+   Visible only from 1 Jan 2027 to 7 Jan 2027 inclusive, by the
+   viewer's local date. From 8 Jan 2027 it disappears by itself —
+   no code change needed. Gold sparkles are inline SVG (no emoji
+   icons); decoration is pointer-events:none (see .ny-fw CSS). */
+function nyActiveAt(d){var t=d.getTime();return t>=new Date(2027,0,1).getTime()&&t<new Date(2027,0,8).getTime();}
+function nyOn(){return nyActiveAt(new Date());}
+function nySpark(){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z"/></svg>';}
+function nyFireworks(){var s="";for(var i=0;i<12;i++)s+='<span class="ny-spark">'+nySpark()+'</span>';
+  return '<span class="ny-fw" aria-hidden="true">'+s+'<span class="ny-burst"></span><span class="ny-burst b2"></span></span>';}
+function nyBadge(){return '<span class="ny-badge">'+nySpark()+'Happy New Year 2027'+nySpark()+'</span>';}
+function nyGoalBanner(m){
+  var goal=(m.prefs&&m.prefs.learningGoal)||"";
+  return '<button type="button" class="card ny-banner" data-act="settings-tab" data-tab="learning">'
+  +'<span class="ny-ic" aria-hidden="true">'+nySpark()+'</span>'
+  +'<span class="ny-main"><span class="ny-title">New year, new skills — set your 2027 learning goal</span>'
+  +'<span class="ny-sub">'+(goal?'Your goal: '+esc(goal)+' · Tap to update it':'One small goal for 2027 — tap to set it in Learning preferences')+'</span></span>'
+  +'<span class="ny-go" aria-hidden="true">'+(goal?"Update":"Set goal")+' →</span></button>';
+}
+
 /* ---------- landing & auth ---------- */
 function oldLocalNoticeHtml(){
   if(!localPrefs.oldLocalNotice)return "";
@@ -4165,11 +4272,13 @@ function viewLanding(){
   return '<div class="wrap view">'
   +'<header class="spread landing-head"><div class="row"><span class="logo-mark" aria-hidden="true">'+ic("swap")+'</span><span><span class="black" style="font-size:1.2rem;display:block;line-height:1.15">'+esc(s.platformName)+'</span><span class="dim tiny bold">Student Skill Exchange &amp; Learning Platform</span></span></div>'
   +'<div class="row">'+syncIndicatorHtml()+installBtnHtml("btn-sm")+'<button class="btn btn-g" data-act="go" data-view="login">Log in</button><button class="btn btn-p" data-act="go" data-view="register">Join free</button></div></header>'
+  +(nyOn()?'<div class="ny-ribbon" aria-hidden="true"></div>':"")
   +(canShowInstall()?'<div style="margin-bottom:1rem">'+installBannerHtml()+'</div>':"")
   +oldLocalNoticeHtml()
   +(s.announcement?'<p class="noticebox" style="margin-bottom:1rem">'+esc(s.announcement)+'</p>':"")
-  +'<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:center;gap:2rem;padding:2.5rem 0">'
-  +'<div>'+chip("Students teaching students","gray")
+  +'<section class="grid'+(nyOn()?" ny-hero":"")+'" style="grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:center;gap:2rem;padding:2.5rem 0">'
+  +(nyOn()?nyFireworks():"")
+  +'<div><div class="row" style="gap:.5rem">'+(nyOn()?nyBadge():"")+chip("Students teaching students","gray")+'</div>'
   +'<h1 class="hero-h" style="margin-top:1rem">You teach Guitar,<br>they will teach you <span class="grad-text">Maths.</span></h1>'
   +'<p class="dim" style="font-size:1.02rem;margin-top:1rem;max-width:32rem">Skill Swap connects students who teach what they know and learn what they want — free through skill exchange, or through safe paid sessions with guardian-approved payments.</p>'
   +'<div class="row" style="margin-top:1.4rem"><button class="btn btn-p" data-act="go" data-view="register">Create free account</button>'+installBtnHtml()+'<button class="btn btn-g" data-act="go" data-view="login">I already have an account</button></div>'
@@ -4226,6 +4335,7 @@ function authShell(title,sub,inner){
   +'<div class="card auth-card"><div class="auth-brand"><span class="logo-mark" aria-hidden="true">'+ic("swap")+'</span>'
   +'<span><span class="black" style="font-size:1.12rem;display:block;line-height:1.15">'+esc((db.settings&&db.settings.platformName)||"Skill Swap")+'</span>'
   +'<span class="dim tiny bold">Student Skill Exchange &amp; Learning Platform</span></span></div>'
+  +(nyOn()?'<p class="ny-auth-line">'+nySpark()+'Happy New Year 2027'+nySpark()+'</p>':"")
   +'<h2 class="black" style="font-size:1.85rem;letter-spacing:-.025em">'+esc(title)+'</h2><p class="dim" style="margin:.45rem 0 1.4rem;line-height:1.55">'+esc(sub)+'</p>'
   +(ui.authErr?'<p class="errbox" style="margin-bottom:1rem" role="alert">'+esc(ui.authErr)+'</p>':"")
   +(ui.authMsg?'<p class="okbox" style="margin-bottom:1rem" role="status">'+esc(ui.authMsg)+'</p>':"")
@@ -4403,17 +4513,18 @@ function sessionCard(sess,m){
   +(acts?'<div class="row" style="margin-top:.8rem">'+acts+'</div>':"")+'</article>';
 }
 function viewDashboard(){
-  var m=me();
+  var m=me();var ny=nyOn();
   var upcoming=db.sessions.filter(function(s){return (s.studentId===m.id||s.teacherId===m.id)&&(s.status==="pending"||s.status==="accepted");}).slice(0,4);
   var pendingReq=pendingRequestsCount(m.id);
   var quick=[["explore","compass","Explore Students"],["matches","sparkles","Smart Matches"],["messages","message","Messages"],["requests","inbox","Requests"],["sessions","calendar","Sessions"],["connections","users","Connections"],["paid","card","Paid Learning"],["feed","globe","Community Feed"],["profile","user","My Profile"],["achievements","award","Achievements"],["progress","chartUp","Skill Progress"],["favourites","star","Favourites & Wishlist"],["saved","bookmark","Saved Profiles"],["schools","school","School Directory"],["leaderboard","trophy","Leaderboard & Badges"],["certificates","grad","Certificates"],["notifications","bell","Alerts"],["settings","settings","Settings"]];
   if(m.isAdmin)quick.push(["admin","shield","Admin Panel"]);
   return '<div class="view stack">'+oldLocalNoticeHtml()+installBannerHtml()
-  +'<div class="card hero-card dash-hero"><div class="row">'+avatar(m,72)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.75rem;letter-spacing:-.02em">Hello, '+esc(m.fullName.split(" ")[0])+'</h2>'
-  +'<p class="row" style="gap:.4rem;margin-top:.45rem">'+chip(m.studentCode,"blue")+chipI("star",m.xp+" XP","teal")+chipI("flame",m.streak+" day streak","blue")+'<span class="dim small">'+onlineText(m)+'</span></p>'
+  +'<div class="card hero-card dash-hero'+(ny?" ny-dash":"")+'">'+(ny?nyFireworks():"")+'<div class="row">'+avatar(m,72)+'<div style="flex:1;min-width:220px"><h2 class="black" style="font-size:1.75rem;letter-spacing:-.02em">'+(ny?"Happy New Year, ":"Hello, ")+esc(m.fullName.split(" ")[0])+'</h2>'
+  +'<p class="row" style="gap:.4rem;margin-top:.45rem">'+chip(m.studentCode,"blue")+(ny?'<span class="chip ny-chip">2027</span>':"")+chipI("star",m.xp+" XP","teal")+chipI("flame",m.streak+" day streak","blue")+'<span class="dim small">'+onlineText(m)+'</span></p>'
   +'<p class="small" style="margin-top:.3rem">'+skillChips(m)+' '+wantChips(m)+'</p></div>'
   +'<div class="row" style="gap:.55rem"><button class="btn btn-p" data-act="go" data-view="matches">Find my match</button>'
   +'<button class="btn btn-o" data-act="go" data-view="explore">Explore students</button></div></div></div>'
+  +(ny?nyGoalBanner(m):"")
   +completenessCard(m)
   +'<div class="grid stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
   +[["users","Connections",db.connections.filter(function(c){return c.status==="accepted"&&(c.fromId===m.id||c.toId===m.id);}).length],
@@ -12407,7 +12518,7 @@ document.addEventListener("click",function(e){
       if(logEl2)logEl2.scrollTop=oldTop+(logEl2.scrollHeight-oldH);
       break;}
     case "match-tab":ui.matchTab=el.getAttribute("data-tab");render();break;
-    case "settings-tab":ui.settingsTab=el.getAttribute("data-tab");ui.settingsOpen=true;render();window.scrollTo(0,0);break;
+    case "settings-tab":ui.view="settings";ui.drawer=false;ui.settingsTab=el.getAttribute("data-tab");ui.settingsOpen=true;render();window.scrollTo(0,0);break;
     case "settings-back":ui.settingsOpen=false;render();window.scrollTo(0,0);break;
     case "accent":m.prefs.accent=el.getAttribute("data-accent");save();render();toast("Accent colour updated");break;
     case "explore-clear":ui.explore={q:"",cat:"",level:"",mode:"",city:""};ui.exploreLimit=30;render();break;
