@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<script>/* Weak phone (little RAM / few cores / data saver)? Solid glass
+   instead of backdrop blur — blur repaints every scroll frame and is
+   the first thing to drop frames. Decided before first paint. */
+(function(){try{var n=navigator;if((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.connection&&n.connection.saveData))document.documentElement.classList.add("perf-lite");}catch(e){}})();</script>
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://ukhovpznelrjpvgknzua.supabase.co" crossorigin>
@@ -380,7 +384,7 @@ section[id]{scroll-margin-top:5.5rem}
 .tab:hover:not(:disabled){color:var(--text);background:var(--accent-soft)}
 .tab.active{background:var(--grad);color:#fff;border-color:transparent}
 .progress{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
-.progress>div{height:100%;border-radius:999px;background:var(--grad);transition:width .4s ease}
+.progress>div{height:100%;width:100%;transform-origin:0 50%;border-radius:999px;background:var(--grad);transition:transform .45s ease}
 table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
 table.tbl th{text-align:left;padding:.6rem .55rem;border-bottom:1px solid var(--border-strong);color:var(--dim);font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;vertical-align:top}
 table.tbl td{text-align:left;padding:.65rem .55rem;border-bottom:1px solid var(--border);vertical-align:top}
@@ -864,8 +868,8 @@ body.chat-open .ai-fab{display:none!important}
   background:#0b0d11;
   display:flex;flex-direction:column;overflow:hidden;
 }
-.call-remote{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover;background:#05080f;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease,transform .35s ease}
-.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:top .35s ease,right .35s ease,width .35s ease,height .35s ease,border-radius .35s ease,transform .35s ease,box-shadow .2s ease}
+.call-remote{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover;background:#05080f;transition:transform .3s ease}
+.call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s ease}
 .call-local.mirror{transform:scaleX(-1)}
 @media(min-width:768px){.call-local{width:164px;height:219px}}
 /* Drag the small self-view anywhere on the call screen (WhatsApp
@@ -1399,7 +1403,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:url("data:
 .complete-card .cc-pct{color:var(--teal-500)}
 .complete-card .cc-sub{color:var(--dim);font-size:.88rem;margin-top:.2rem;line-height:1.45}
 .complete-bar{height:9px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:.65rem}
-.complete-bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#14b8a6);transition:width .5s var(--ease)}
+.complete-bar>div{height:100%;width:100%;transform-origin:0 50%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#14b8a6);transition:transform .5s var(--ease)}
 .cc-mini{display:block;margin-top:.6rem}
 .cc-mini .complete-bar{margin-top:.35rem;height:7px}
 .cc-mini .cc-sub{color:var(--dim);font-size:.8rem;font-weight:600}
@@ -2803,7 +2807,7 @@ body.call-floating .ny-spark,body.call-floating .ny-burst{animation-play-state:p
 /* Unlit tabs rest dim, like a dark stage outside the beam. */
 .bottomnav button:not(.active) .ic .svgic{
   filter:saturate(.28) brightness(.85);opacity:.52;
-  transition:filter .25s ease-out,opacity .25s ease-out;
+  transition:opacity .25s ease-out;
 }
 .bottomnav button:not(.active) .lb{opacity:.52}
 @media(hover:hover){
@@ -3061,6 +3065,395 @@ body.call-floating .bottomnav .dock-pill{box-shadow:none}
   .msgwrap .chat-body .bubble{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.composer-plus{transition:none}}
+
+/* ============================================================
+   120Hz smoothness pass: same design, cheaper frames. A web
+   page cannot set the display rate — the goal is that every
+   scroll and animation fits inside one frame even at 120fps
+   (8.3ms), so a 120Hz phone actually shows 120Hz.
+   1. Glass blur is the costliest paint while scrolling (the
+      dock + top bar re-blur the page under them every frame):
+      smaller radii, one less filter pass, slightly more solid
+      glass so the look and readability stay the same.
+   2. Transitions animate transform/opacity/colour only —
+      box-shadow and filter transitions repaint every frame.
+   3. Background rebuilds never land mid-scroll/mid-touch, and
+      typing/composer work is coalesced to one run per frame.
+   4. View entrances a touch shorter/snappier, no bounce.
+   5. Weak phones (html.perf-lite, set in <head>): solid glass,
+      simpler card shadow, no entrance/New Year animation.
+   ============================================================ */
+html{-webkit-text-size-adjust:100%}
+:root{--stage-glass:rgba(13,21,37,.70);--stage-glass-strong:rgba(13,21,37,.88);
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(2,8,23,.28),0 14px 30px rgba(2,8,23,.32)}
+:root[data-theme="light"]{--stage-glass:rgba(255,255,255,.64);--stage-glass-strong:rgba(255,255,255,.88);
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(30,64,175,.07),0 14px 30px rgba(30,64,175,.12)}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    --stage-glass:rgba(255,255,255,.64);--stage-glass-strong:rgba(255,255,255,.88);
+    --shadow-card:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(30,64,175,.07),0 14px 30px rgba(30,64,175,.12)}}
+.bottomnav{-webkit-backdrop-filter:blur(10px) saturate(1.45);backdrop-filter:blur(10px) saturate(1.45)}
+.topbar,.landing-head{-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4)}
+.drawer-panel{-webkit-backdrop-filter:blur(12px) saturate(1.45);backdrop-filter:blur(12px) saturate(1.45)}
+@media(min-width:1024px){
+  .sidebar{-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}}
+.chat-head{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.msgwrap .chat-head{-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25)}
+.frost-btn,.msgwrap .ig-head-btn{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* Paint-free transitions (shadow/filter states still apply, instantly) */
+.card.hoverable{transition:border-color .18s ease,transform .18s var(--ease-out)}
+.btn{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s var(--ease-out)}
+.input{transition:border-color .16s ease,background-color .16s ease}
+.chat-input{transition:border-color .15s ease}
+.chat-searchwrap,.ig-composer{transition:border-color .16s ease}
+.set-search input{transition:border-color .16s ease,background-color .16s ease}
+.navitem{transition:background-color .25s ease-out,color .25s ease-out,transform .18s ease-out}
+.navitem .nic,.navitem>span:first-child{transition:transform .26s cubic-bezier(.22,1,.36,1),color .25s ease-out,background-color .25s ease-out}
+.navitem:active .nic,.navitem:active>span:first-child{transition:transform .12s cubic-bezier(.22,1,.36,1),color .25s ease-out,background-color .25s ease-out}
+.bottomnav button:not(.active) .ic .svgic{transition:opacity .25s ease-out}
+/* Call swap: final geometry applies instantly (animating
+   top/right/width/height re-layouts both videos every frame);
+   JS adds a transform/opacity settle on top. Transform transition
+   stays for the self-tile snap glide after a drag. */
+.call-remote,.call-local{transition:transform .3s ease}
+/* Progress fills scale on the compositor instead of animating width */
+.progress>div,.complete-bar>div{width:100%;transform-origin:0 50%;transition:transform .45s var(--ease)}
+/* Chat history deliberately has NO content-visibility: rows are
+   short and many enter per frame, so painting on entry cost more
+   than compositing the pre-painted list (measured). History is
+   already capped (120) and tall cards/rows keep theirs above. */
+/* Snappier entrances (transform + opacity only, as before) */
+.view{animation:viewIn .26s var(--ease-out) backwards}
+.view>*:not(.msgwrap):not(.chat-pane){animation:riseIn .28s var(--ease-out) backwards}
+.view>*:nth-child(2){animation-delay:.02s}.view>*:nth-child(3){animation-delay:.04s}
+.view>*:nth-child(4){animation-delay:.06s}.view>*:nth-child(5){animation-delay:.08s}
+.view>*:nth-child(6){animation-delay:.1s}.view>*:nth-child(n+7){animation-delay:.1s}
+.grid>.card,.feat-grid>.feat-tile{animation:riseIn .26s var(--ease-out) backwards}
+/* New Year sparkles pause offscreen (JS toggles .ny-paused) */
+.ny-fw.ny-paused .ny-spark,.ny-fw.ny-paused .ny-burst{animation-play-state:paused}
+/* Weak phone: solid glass, flat shadow, still entrances */
+html.perf-lite{--stage-glass:rgba(13,21,37,.94);--stage-glass-strong:rgba(13,21,37,.97);
+  --shadow-card:0 4px 14px rgba(2,8,23,.30)}
+html.perf-lite[data-theme="light"]{--stage-glass:rgba(255,255,255,.94);--stage-glass-strong:rgba(255,255,255,.97);
+  --shadow-card:0 4px 14px rgba(30,64,175,.10)}
+@media(prefers-color-scheme:light){
+  html.perf-lite:not([data-theme="light"]):not([data-theme="dark"]){
+    --stage-glass:rgba(255,255,255,.94);--stage-glass-strong:rgba(255,255,255,.97);
+    --shadow-card:0 4px 14px rgba(30,64,175,.10)}}
+html.perf-lite .bottomnav,html.perf-lite .topbar,html.perf-lite .landing-head,
+html.perf-lite .drawer-panel,html.perf-lite .sidebar,html.perf-lite .chat-head,
+html.perf-lite .msgwrap .chat-head,html.perf-lite .frost-btn,
+html.perf-lite .msgwrap .ig-head-btn{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.perf-lite .view,html.perf-lite .view>*:not(.msgwrap):not(.chat-pane),
+html.perf-lite .grid>.card,html.perf-lite .feat-grid>.feat-tile{animation:none}
+html.perf-lite .ny-spark,html.perf-lite .ny-burst{animation:none}
+@media(prefers-reduced-motion:reduce){
+  .view,.view>*:not(.msgwrap):not(.chat-pane),.grid>.card,.feat-grid>.feat-tile{animation:none}
+  .ny-spark,.ny-burst{animation:none}
+}
+
+/* ============================================================
+   Messages square gradient header: the top of the chat list is
+   one big square-ish rounded card in the Skill Swap blue→teal
+   gradient holding the "Chats" heading, frosted round buttons,
+   the search pill and the story avatar row; the charcoal
+   conversation list (chips, rows, red badges) stays below it.
+   Entry animation is deliberately DRAMATIC and unmissable:
+   on entering Messages the blue card starts fully above its
+   place (translateY(-110%), clipped by the list) and slides
+   DOWN into place like a curtain (~720ms, smooth decelerate,
+   no bounce, no fade masking the travel) with
+   heading/search/avatars staggering in as it lands and the
+   filter chips + chat list fading/rising in after it.
+   Opening a chat carries the same blue box DOWN into the
+   chat: the open-chat header is the blue square panel and it
+   slides down into place the same way, messages rising in
+   after it lands; Back slides it back up.
+   Transform/opacity only, classes added once per view entry
+   from JS (never on background re-renders), backdrop blur
+   paused on the moving parts so 120Hz frames stay cheap.
+   ============================================================ */
+.msgwrap .dm-hero{flex:none;margin:.85rem .85rem .25rem;border-radius:30px;
+  padding:1.2rem 1.15rem 1.1rem;color:#fff;
+  background:
+    radial-gradient(125% 155% at 88% -35%,rgba(125,211,252,.60),rgba(125,211,252,0) 55%),
+    radial-gradient(90% 120% at -10% 115%,rgba(45,212,191,.45),rgba(45,212,191,0) 60%),
+    linear-gradient(148deg,#1e6fe8 0%,#0d8fc4 52%,#0d9488 115%);
+  box-shadow:0 16px 34px rgba(13,110,180,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.msgwrap .dm-hero .dm-topbar{padding:0;align-items:flex-start}
+.msgwrap .dm-hero .dm-title{font-size:2.15rem}
+.dm-titlewrap{display:flex;flex-direction:column;min-width:0}
+.dm-sub{display:block;color:rgba(255,255,255,.88);font-size:.86rem;font-weight:650;margin-top:.18rem}
+.msgwrap .dm-hero .frost-btn{background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.38)}
+.msgwrap .dm-hero .frost-btn:hover{background:rgba(255,255,255,.32)}
+.msgwrap .dm-hero .frost-btn .req-dot{border-color:#1288b8}
+.msgwrap .dm-hero .chat-searchbar{padding:.95rem 0 0}
+.msgwrap .dm-hero .chat-searchwrap{background:rgba(255,255,255,.95);border-radius:999px;padding:0 1.05rem;
+  box-shadow:0 8px 20px rgba(8,60,110,.25)}
+.msgwrap .dm-hero .chat-searchwrap:focus-within{border-color:#fff;box-shadow:0 8px 20px rgba(8,60,110,.25),0 0 0 3px rgba(255,255,255,.45)}
+.msgwrap .dm-hero .chat-searchwrap svg{color:#2563eb}
+.msgwrap .dm-hero .chat-searchbar input{color:#0f2a4a;min-height:2.95rem;font-weight:600}
+.msgwrap .dm-hero .chat-searchbar input::placeholder{color:#5b7a99}
+.msgwrap .dm-hero .active-row{padding:1.05rem 0 .05rem;gap:1rem}
+.msgwrap .dm-hero .active-friend .ring{background:rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(8,60,110,.28)}
+.msgwrap .dm-hero .active-friend .ring .avatar{border-color:rgba(255,255,255,.55)}
+.msgwrap .dm-hero .active-friend .af-name{color:#fff;font-weight:700}
+.msgwrap .dm-hero .dot{border-color:#fff}
+.msgwrap .chat-filters{padding-top:.85rem}
+/* Dramatic slide-down of the blue square card on Messages
+   entry: it starts fully above the screen (translateY(-110%)
+   of its own height, clipped by .msg-list's overflow:hidden)
+   and travels the whole way down at full opacity — a curtain
+   coming down, not a fade. 720ms with an iOS-style decelerate
+   spreads the motion across the duration instead of spending
+   it all in the first frames. Transform only, no bounce. */
+@keyframes dmHeroIn{from{transform:translateY(-110%)}to{transform:translateY(0)}}
+@keyframes dmHeroItem{from{transform:translateY(-16px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes dmListIn{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+.msgwrap .dm-hero.anim{animation:dmHeroIn .72s cubic-bezier(.32,.72,0,1) backwards;will-change:transform}
+/* Heading, search and avatars stagger in as the card lands */
+.msgwrap .dm-hero.anim .dm-topbar{animation:dmHeroItem .44s cubic-bezier(.32,.72,0,1) .30s backwards}
+.msgwrap .dm-hero.anim .chat-searchbar{animation:dmHeroItem .44s cubic-bezier(.32,.72,0,1) .40s backwards}
+.msgwrap .dm-hero.anim .active-row{animation:dmHeroItem .44s cubic-bezier(.32,.72,0,1) .50s backwards}
+.msgwrap .dm-hero.anim .frost-btn{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Filter chips + chat list fade/rise in after the blue card lands */
+.msgwrap .msg-list.list-anim .chat-filters{animation:dmListIn .5s cubic-bezier(.32,.72,0,1) .42s backwards;will-change:transform,opacity}
+.msgwrap .msg-list.list-anim .chat-rows{animation:dmListIn .5s cubic-bezier(.32,.72,0,1) .52s backwards;will-change:transform,opacity}
+/* Open-chat header IS the blue box: the same square blue→teal
+   gradient panel as the Messages list header (.dm-hero), carried
+   into the chat itself — avatar with online dot, name,
+   Online/last seen and frosted circular back/voice/video/more
+   buttons in white on the gradient. The charcoal chat body and
+   composer below stay exactly as they were. */
+.msgwrap .chat-head{flex:none;position:relative;z-index:3;
+  margin:.85rem .85rem .25rem;border-radius:30px;border-bottom:0;
+  padding:1.05rem 1.1rem;color:#fff;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:
+    radial-gradient(125% 155% at 88% -35%,rgba(125,211,252,.60),rgba(125,211,252,0) 55%),
+    radial-gradient(90% 120% at -10% 115%,rgba(45,212,191,.45),rgba(45,212,191,0) 60%),
+    linear-gradient(148deg,#1e6fe8 0%,#0d8fc4 52%,#0d9488 115%);
+  box-shadow:0 16px 34px rgba(13,110,180,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.msgwrap .chat-head .ch-main{color:#fff}
+.msgwrap .chat-head .ch-sub{color:rgba(255,255,255,.88)}
+.msgwrap .chat-head .presence-online,.msgwrap .chat-head .typing-text{color:#6ee7b7;font-weight:700}
+.msgwrap .chat-head .avatar{box-shadow:0 0 0 2.5px rgba(255,255,255,.85)}
+.msgwrap .chat-head .dot{border-color:#fff}
+.msgwrap .chat-head .ig-head-btn{background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.38);color:#fff;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.msgwrap .chat-head .ig-head-btn:hover{background:rgba(255,255,255,.32)}
+/* Opening a chat: the blue box comes DOWN into the chat — the
+   panel starts fully above its place (translateY(-110%) of its
+   own height, clipped by the pane) and slides down into the
+   chat at full opacity like the Messages card descending,
+   ~680ms smooth decelerate, transform only, no bounce. The
+   messages and composer fade/rise in after it lands. Back
+   reverses it: the panel slides back up out of the chat while
+   the body fades, then the list's blue card slides down again. */
+@keyframes chatHeadIn{from{transform:translateY(-110%)}to{transform:translateY(0)}}
+@keyframes chatHeadOut{from{transform:translateY(0)}to{transform:translateY(-110%)}}
+@keyframes chatBodyIn{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes chatBodyOut{from{transform:translateY(0);opacity:1}to{transform:translateY(18px);opacity:0}}
+.msgwrap .chat-pane.head-in .chat-head{animation:chatHeadIn .68s cubic-bezier(.32,.72,0,1) backwards;will-change:transform}
+.msgwrap .chat-pane.head-in .chat-body{animation:chatBodyIn .5s cubic-bezier(.32,.72,0,1) .38s backwards;will-change:transform,opacity}
+.msgwrap .chat-pane.head-in .chat-inputbar,.msgwrap .chat-pane.head-in .voice-bar,
+.msgwrap .chat-pane.head-in .reply-bar,.msgwrap .chat-pane.head-in .edit-bar,
+.msgwrap .chat-pane.head-in .attach-sheet,.msgwrap .chat-pane.head-in .attach-preview{
+  animation:chatBodyIn .5s cubic-bezier(.32,.72,0,1) .46s backwards;will-change:transform,opacity}
+.msgwrap .chat-pane.pane-leaving .chat-head{animation:chatHeadOut .34s cubic-bezier(.4,0,.2,1) forwards;will-change:transform}
+.msgwrap .chat-pane.pane-leaving .chat-body,.msgwrap .chat-pane.pane-leaving .chat-inputbar,
+.msgwrap .chat-pane.pane-leaving .voice-bar,.msgwrap .chat-pane.pane-leaving .reply-bar,
+.msgwrap .chat-pane.pane-leaving .edit-bar,.msgwrap .chat-pane.pane-leaving .attach-sheet,
+.msgwrap .chat-pane.pane-leaving .attach-preview{
+  animation:chatBodyOut .3s cubic-bezier(.4,0,.2,1) forwards;will-change:transform,opacity}
+@media(max-width:860px){
+  .msgwrap .dm-hero{margin:calc(.7rem + env(safe-area-inset-top,0px)) .7rem .2rem;border-radius:28px}
+  .msgwrap .dm-hero .dm-topbar{padding-top:0}
+  .msgwrap .chat-head{margin:calc(.7rem + env(safe-area-inset-top,0px)) .7rem .2rem;border-radius:28px;padding-top:1.05rem}
+  /* While the blue panel slides back up, the list is already
+     revealed behind the chat instead of a blank screen */
+  .msgwrap.has-chat.chat-leaving .msg-list{display:flex}
+  .msgwrap.has-chat.chat-leaving .chat-pane{z-index:95}
+}
+@media(prefers-reduced-motion:reduce){
+  .msgwrap .dm-hero.anim,.msgwrap .dm-hero.anim .dm-topbar,
+  .msgwrap .dm-hero.anim .chat-searchbar,.msgwrap .dm-hero.anim .active-row,
+  .msgwrap .msg-list.list-anim .chat-filters,
+  .msgwrap .msg-list.list-anim .chat-rows,
+  .msgwrap .chat-pane.head-in .chat-head,.msgwrap .chat-pane.head-in .chat-body,
+  .msgwrap .chat-pane.head-in .chat-inputbar,.msgwrap .chat-pane.head-in .voice-bar,
+  .msgwrap .chat-pane.head-in .reply-bar,.msgwrap .chat-pane.head-in .edit-bar,
+  .msgwrap .chat-pane.head-in .attach-sheet,.msgwrap .chat-pane.head-in .attach-preview,
+  .msgwrap .chat-pane.pane-leaving .chat-head,.msgwrap .chat-pane.pane-leaving .chat-body,
+  .msgwrap .chat-pane.pane-leaving .chat-inputbar,.msgwrap .chat-pane.pane-leaving .voice-bar,
+  .msgwrap .chat-pane.pane-leaving .reply-bar,.msgwrap .chat-pane.pane-leaving .edit-bar,
+  .msgwrap .chat-pane.pane-leaving .attach-sheet,
+  .msgwrap .chat-pane.pane-leaving .attach-preview{animation:none}
+}
+:root[data-motion="reduced"] .msgwrap .dm-hero.anim,
+:root[data-motion="reduced"] .msgwrap .dm-hero.anim .dm-topbar,
+:root[data-motion="reduced"] .msgwrap .dm-hero.anim .chat-searchbar,
+:root[data-motion="reduced"] .msgwrap .dm-hero.anim .active-row,
+:root[data-motion="reduced"] .msgwrap .msg-list.list-anim .chat-filters,
+:root[data-motion="reduced"] .msgwrap .msg-list.list-anim .chat-rows,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .chat-head,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .chat-body,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .chat-inputbar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .voice-bar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .reply-bar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .edit-bar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .attach-sheet,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .attach-preview,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .chat-head,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .chat-body,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .chat-inputbar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .voice-bar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .reply-bar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .edit-bar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .attach-sheet,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .attach-preview{animation:none}
+
+/* ============================================================
+   Open chat = the blue box come ALL the way down. The Messages
+   list keeps its square blue→teal header card on top with the
+   charcoal list below; opening a chat carries that same panel
+   down to fill the whole chat screen — header (back, avatar,
+   name, Online, frosted voice/video/more pills) inside its top,
+   every message scrolling ON the gradient in light glass
+   bubbles, rounded corners with a small black margin around
+   it, and only the composer bar black below the panel.
+   Opening animates the panel expanding DOWN from header height
+   to full chat height (clip-path inset, ~650ms, messages
+   revealed as the blue descends); Back shrinks it back up to
+   header height before the list returns. Clip/transform/
+   opacity only, no backdrop blur on the moving panel, so
+   120Hz frames stay cheap. Reduced motion and a floating call
+   get the static panel. Blue→teal only, no purple.
+   ============================================================ */
+.msgwrap .chat-pane:not(.chat-placeholder){background:#0a0a0b}
+.msgwrap .chat-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  margin:.85rem .85rem .3rem;border-radius:30px;overflow:hidden;position:relative;color:#fff;
+  background:
+    radial-gradient(125% 60% at 88% -12%,rgba(125,211,252,.60),rgba(125,211,252,0) 55%),
+    radial-gradient(90% 55% at -10% 112%,rgba(45,212,191,.45),rgba(45,212,191,0) 60%),
+    linear-gradient(165deg,#1e6fe8 0%,#0d8fc4 48%,#0d9488 108%);
+  box-shadow:0 16px 34px rgba(13,110,180,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+/* Header sits inside the panel top, no card of its own */
+.msgwrap .chat-panel .chat-head{margin:0;border-radius:0;background:transparent;
+  box-shadow:none;padding:1.05rem 1.1rem .55rem}
+.msgwrap .chat-panel .chat-body{background:transparent;padding:.55rem 1rem .8rem}
+.msgwrap .chat-panel .chat-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35)}
+.msgwrap .chat-panel .attach-sheet,.msgwrap .chat-panel .attach-preview{flex:none}
+/* Light glass bubbles on the gradient: incoming lighter with
+   dark text, own slightly darker with white text */
+.msgwrap .chat-panel .chat-body .bubble{background:rgba(255,255,255,.88);color:#123653;
+  box-shadow:0 4px 14px rgba(6,50,90,.18)}
+.msgwrap .chat-panel .chat-body .bubble.me{background:rgba(16,52,92,.46);color:#fff;
+  box-shadow:0 4px 14px rgba(6,50,90,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.msgwrap .chat-panel .chat-body .bubble .meta{color:#0b6e63;opacity:1}
+.msgwrap .chat-panel .chat-body .bubble.me .meta{color:rgba(255,255,255,.88)}
+.msgwrap .chat-panel .ticks{color:#a5f3fc}
+.msgwrap .chat-panel .bubble-sender{color:#0e5a8a}
+.msgwrap .chat-panel .chat-body .bubble.me .bubble-sender{color:#bae6fd}
+.msgwrap .chat-panel .msg-failed{color:#b91c1c}
+.msgwrap .chat-panel .chat-body .bubble.me .msg-failed{color:#fecaca}
+.msgwrap .chat-panel .chat-body .bubble.deleted{background:rgba(255,255,255,.16);
+  border:1px dashed rgba(255,255,255,.55);color:rgba(255,255,255,.94);box-shadow:none}
+.msgwrap .chat-panel .reply-quote{background:rgba(13,95,160,.13)}
+.msgwrap .chat-panel .reply-quote .rq-name{color:#0b6e63}
+.msgwrap .chat-panel .chat-body .bubble.me .reply-quote{background:rgba(255,255,255,.20);color:#fff}
+.msgwrap .chat-panel .chat-body .bubble.me .reply-quote .rq-name{color:#a7f3d0}
+.msgwrap .chat-panel .file-card{background:rgba(13,95,160,.13)}
+.msgwrap .chat-panel .chat-body .bubble.me .file-card{background:rgba(255,255,255,.20);color:#fff}
+.msgwrap .chat-panel .voice-play{background:rgba(13,95,160,.15);color:#0b5a8a}
+.msgwrap .chat-panel .chat-body .bubble.me .voice-play{background:rgba(255,255,255,.24);color:#fff}
+.msgwrap .chat-panel .voice-bars i.on{background:#0d9488}
+.msgwrap .chat-panel .chat-body .bubble.me .voice-bars i.on{background:#fff}
+.msgwrap .chat-panel .chat-body .typing-bubble{background:rgba(255,255,255,.88)}
+.msgwrap .chat-panel .typing-bubble span{background:#2563eb}
+.msgwrap .chat-panel .typing-bubble span:nth-child(2){background:#0d9488}
+.msgwrap .chat-panel .typing-bubble span:nth-child(3){background:#059669}
+.msgwrap .chat-panel .date-sep,.msgwrap .chat-panel .call-log{
+  background:rgba(255,255,255,.24);color:#fff;box-shadow:none}
+.msgwrap .chat-panel .seen-line{color:rgba(255,255,255,.92)}
+.msgwrap .chat-panel .cr-ticks{color:rgba(255,255,255,.75)}
+.msgwrap .chat-panel .cr-ticks.read{color:#6ee7b7}
+.msgwrap .chat-panel .msg-group-time{color:#d1fae5}
+.msgwrap .chat-panel .reaction-chip{background:rgba(255,255,255,.94);color:#123653;
+  border-color:rgba(255,255,255,.65);box-shadow:0 6px 16px rgba(6,50,90,.30)}
+.msgwrap .chat-panel .reaction-chip.own{background:#ccfbf1;border-color:#2dd4bf}
+.msgwrap .chat-panel .swipe-reply{background:rgba(255,255,255,.30);color:#fff}
+.msgwrap .chat-panel .chat-empty{color:rgba(255,255,255,.90)}
+.msgwrap .chat-panel .chat-empty .avatar{box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.msgwrap .chat-panel .chat-earlier .btn{background:rgba(255,255,255,.22);color:#fff;
+  border:1px solid rgba(255,255,255,.45)}
+/* Reply/edit bars + attach sheet ride on the panel as light cards */
+.msgwrap .chat-panel .reply-bar{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.6);
+  color:#123653;margin:.45rem .8rem .55rem}
+.msgwrap .chat-panel .edit-bar{border-color:#2dd4bf}
+.msgwrap .chat-panel .reply-bar .rb-name{color:#0b6e63}
+.msgwrap .chat-panel .reply-bar .rb-text{color:#3d5a73}
+.msgwrap .chat-panel .reply-bar .rb-icon{background:rgba(13,148,136,.16);color:#0b6e63}
+.msgwrap .chat-panel .reply-bar .rb-cancel{color:#3d5a73}
+.msgwrap .chat-panel .attach-opt{background:rgba(255,255,255,.92);color:#123653}
+.msgwrap .chat-panel .attach-opt:hover{background:#fff}
+.msgwrap .chat-panel .attach-preview .ap-caption{background:rgba(255,255,255,.96);
+  border-color:rgba(255,255,255,.6);color:#123653}
+.msgwrap .chat-panel .attach-preview .ap-caption::placeholder{color:#5b7a99}
+.msgwrap .chat-panel .attach-busy{color:#fff}
+/* Composer stays a black pill bar below the blue panel */
+.msgwrap .chat-pane .chat-inputbar{flex:none;background:#0a0a0b;
+  padding:.45rem .8rem calc(.65rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* The descent: panel clip opens from header height (~84px) to
+   the full chat height, messages revealed as the blue comes
+   down; composer fades/rises in under it. Back reverses. */
+@keyframes chatPanelIn{from{clip-path:inset(0 0 calc(100% - 84px) 0 round 30px)}
+  to{clip-path:inset(0 0 0 0 round 30px)}}
+@keyframes chatPanelOut{from{clip-path:inset(0 0 0 0 round 30px)}
+  to{clip-path:inset(0 0 calc(100% - 84px) 0 round 30px)}}
+@keyframes chatPanelContent{from{opacity:.25}to{opacity:1}}
+@keyframes chatComposerIn{from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}}
+.msgwrap .chat-pane.head-in .chat-panel{
+  animation:chatPanelIn .65s cubic-bezier(.32,.72,0,1) backwards;will-change:clip-path}
+.msgwrap .chat-pane.head-in .chat-head,
+.msgwrap .chat-pane.head-in .reply-bar,.msgwrap .chat-pane.head-in .edit-bar,
+.msgwrap .chat-pane.head-in .attach-sheet,
+.msgwrap .chat-pane.head-in .attach-preview{animation:none}
+.msgwrap .chat-pane.head-in .chat-body{
+  animation:chatPanelContent .65s cubic-bezier(.32,.72,0,1) backwards;will-change:opacity}
+.msgwrap .chat-pane.head-in .chat-inputbar{
+  animation:chatComposerIn .45s cubic-bezier(.32,.72,0,1) .30s backwards;
+  will-change:transform,opacity}
+.msgwrap .chat-pane.pane-leaving .chat-panel{
+  animation:chatPanelOut .34s cubic-bezier(.4,0,.2,1) forwards;will-change:clip-path}
+.msgwrap .chat-pane.pane-leaving .chat-head,.msgwrap .chat-pane.pane-leaving .chat-body,
+.msgwrap .chat-pane.pane-leaving .voice-bar,.msgwrap .chat-pane.pane-leaving .reply-bar,
+.msgwrap .chat-pane.pane-leaving .edit-bar,.msgwrap .chat-pane.pane-leaving .attach-sheet,
+.msgwrap .chat-pane.pane-leaving .attach-preview{animation:none}
+@media(max-width:860px){
+  .msgwrap .chat-panel{margin:calc(.7rem + env(safe-area-inset-top,0px)) .7rem .25rem;
+    border-radius:28px}
+  .msgwrap .chat-panel .chat-head{padding-top:1rem}
+  @keyframes chatPanelIn{from{clip-path:inset(0 0 calc(100% - 84px) 0 round 28px)}
+    to{clip-path:inset(0 0 0 0 round 28px)}}
+  @keyframes chatPanelOut{from{clip-path:inset(0 0 0 0 round 28px)}
+    to{clip-path:inset(0 0 calc(100% - 84px) 0 round 28px)}}
+}
+/* Static panel: reduced motion or a floating call */
+@media(prefers-reduced-motion:reduce){
+  .msgwrap .chat-pane.head-in .chat-panel,.msgwrap .chat-pane.head-in .chat-body,
+  .msgwrap .chat-pane.head-in .chat-inputbar,
+  .msgwrap .chat-pane.pane-leaving .chat-panel{animation:none}
+}
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .chat-panel,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .chat-body,
+:root[data-motion="reduced"] .msgwrap .chat-pane.head-in .chat-inputbar,
+:root[data-motion="reduced"] .msgwrap .chat-pane.pane-leaving .chat-panel,
+body.call-floating .msgwrap .chat-pane.head-in .chat-panel,
+body.call-floating .msgwrap .chat-pane.head-in .chat-body,
+body.call-floating .msgwrap .chat-pane.head-in .chat-inputbar,
+body.call-floating .msgwrap .chat-pane.pane-leaving .chat-panel{animation:none}
 
 </style>
 </head>
@@ -3537,10 +3930,17 @@ reply:'<path class="s" stroke="@@@" d="m9.5 6.3-5 4.9 5 4.9M4.5 11.2h10.1a5.1 5.
 play:'<polygon class="f" fill="@@@" stroke="@@@" points="8.5 5.1 18.9 12 8.5 18.9"/>',
 pause:'<rect class="f" fill="@@@" stroke="@@@" x="6.7" y="5.1" width="3.9" height="13.8" rx="1.95"/><rect class="f" fill="@@@" stroke="@@@" x="13.4" y="5.1" width="3.9" height="13.8" rx="1.95"/>'
 };
+/* Icon markup is static: build each once, reuse the string on every
+   render (a view rebuild asks for hundreds of icons). */
+var icCache={};
 function ic(name,cls){
+  var key=name+"|"+(cls||"");
+  if(icCache[key])return icCache[key];
   var g=ICON_GRAD[name]||"base";
   var body=(ICON_PATHS[name]||"").split("@@@").join("url(#ssg-"+g+")");
-  return '<svg class="svgic ic-'+name+(cls?" "+cls:"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+body+'</svg>';
+  var html='<svg class="svgic ic-'+name+(cls?" "+cls:"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+body+'</svg>';
+  icCache[key]=html;
+  return html;
 }
 function chipI(name,text,tone){return '<span class="chip '+(tone||"")+'">'+ic(name)+esc(text)+'</span>';}
 function starRow(n){var s="";for(var i=0;i<Math.max(0,Math.min(5,n||0));i++)s+=ic("star");return '<span class="star-row" aria-label="'+(n||0)+' out of 5 stars">'+s+'</span>';}
@@ -3966,7 +4366,18 @@ function removeRecordFromDb(collection,recordId){
  taps still render instantly via render(). */
 var softRenderTimer=null,softRenderWaited=0,lastScrollAt=0;
 var softRenderDeferred=false,lastSoftRenderAt=0;
-try{window.addEventListener("scroll",function(){lastScrollAt=Date.now();},{passive:true});}catch(e){}
+/* Capture phase: inner scrollers (chat list, chat history) do not
+   bubble scroll to window, but capture on document sees them all —
+   a background rebuild must never land mid-scroll anywhere. */
+try{document.addEventListener("scroll",function(){lastScrollAt=Date.now();},{passive:true,capture:true});}catch(e){}
+/* Same for a finger held down (drag, long-press, swipe): rebuilding
+   under it drops the gesture's frame. Capped by softRenderWaited. */
+var pointerDownAt=0;
+try{
+  document.addEventListener("pointerdown",function(){pointerDownAt=Date.now();},{passive:true,capture:true});
+  document.addEventListener("pointerup",function(){pointerDownAt=0;},{passive:true,capture:true});
+  document.addEventListener("pointercancel",function(){pointerDownAt=0;},{passive:true,capture:true});
+}catch(e){}
 function scheduleSoftRender(){
   /* PiP hides the whole app: rebuilding its DOM behind two live
      videos is pure lag. Defer; syncCallFloating flushes on exit.
@@ -3983,7 +4394,7 @@ function scheduleSoftRender(){
   softRenderTimer=setTimeout(function(){
     softRenderTimer=null;
     if(document.body.classList.contains("pip-mode")){softRenderDeferred=true;return;}
-    if(Date.now()-lastScrollAt<180&&softRenderWaited<900){
+    if((Date.now()-lastScrollAt<180||(pointerDownAt&&Date.now()-pointerDownAt<4000))&&softRenderWaited<900){
       softRenderWaited+=60;scheduleSoftRender();return;
     }
     softRenderWaited=0;lastSoftRenderAt=Date.now();
@@ -4550,12 +4961,12 @@ function completenessCard(u){
   if(c.pct>=100)return '<div class="card complete-card"><div class="cc-main">'
     +'<p class="cc-title">Profile complete <span class="cc-pct">100%</span></p>'
     +'<p class="cc-sub">Your profile has everything students need to find and trust you.</p>'
-    +'<div class="complete-bar"><div style="width:100%"></div></div></div>'
+    +'<div class="complete-bar"><div style="transform:scaleX(1)"></div></div></div>'
     +'<span class="vbadge">'+VERIFIED_SVG+'Complete</span></div>';
   return '<div class="card complete-card"><div class="cc-main">'
     +'<p class="cc-title">Profile strength <span class="cc-pct">'+c.pct+'%</span></p>'
     +'<p class="cc-sub">Next step: '+esc(c.missing[0])+'. A complete profile gets more matches and requests.</p>'
-    +'<div class="complete-bar"><div style="width:'+c.pct+'%"></div></div></div>'
+    +'<div class="complete-bar"><div style="transform:scaleX('+(c.pct/100)+')"></div></div></div>'
     +'<button class="btn btn-p" data-act="go" data-view="edit">Complete profile</button></div>';
 }
 function completenessMini(u){
@@ -6104,26 +6515,36 @@ window.addEventListener("beforeunload",function(){try{stopChatCameraTracks();}ca
  app_records — same sync path as photo/file attachments. Recording
  can be paused to listen before sending, then resumed into the same
  note (see the voice-notes section below). */
+/* Coalesced to one run per frame: fast typing fires input faster
+   than the display refreshes, and each run forces layout (height
+   auto -> scrollHeight read -> height write). One read, one write. */
+var composerRaf=0,composerPendingEl=null;
 function updateComposer(el){
-  el=el||document.getElementById("msg-input");if(!el)return;
-  var log=document.getElementById("chatlog");
-  var nearBottom=!log||(log.scrollHeight-log.scrollTop-log.clientHeight<140);
-  el.style.height="auto";
-  var max=120;
-  el.style.height=Math.min(el.scrollHeight,max)+"px";
-  el.style.overflowY=el.scrollHeight>max?"auto":"hidden";
-  var hasText=!!el.value.trim();
-  var editing=!!ui.editingMsg;
-  var mic=document.getElementById("voice-mic-btn");
-  var send=document.getElementById("msg-send-btn");
-  var tools=document.getElementById("ig-tools");
-  if(mic)mic.classList.toggle("composer-hidden",hasText||editing);
-  if(tools)tools.classList.toggle("composer-hidden",hasText||editing);
-  if(send){
-    send.classList.toggle("composer-hidden",!hasText&&!editing);
-    send.disabled=editing&&!hasText;
-  }
-  if(log&&nearBottom)log.scrollTop=log.scrollHeight;
+  composerPendingEl=el||document.getElementById("msg-input");
+  if(!composerPendingEl||composerRaf)return;
+  composerRaf=requestAnimationFrame(function(){
+    composerRaf=0;
+    var el=composerPendingEl;composerPendingEl=null;
+    if(!el||!el.isConnected)return;
+    var log=document.getElementById("chatlog");
+    var nearBottom=!log||(log.scrollHeight-log.scrollTop-log.clientHeight<140);
+    el.style.height="auto";
+    var max=120,sh=el.scrollHeight;
+    el.style.height=Math.min(sh,max)+"px";
+    el.style.overflowY=sh>max?"auto":"hidden";
+    var hasText=!!el.value.trim();
+    var editing=!!ui.editingMsg;
+    var mic=document.getElementById("voice-mic-btn");
+    var send=document.getElementById("msg-send-btn");
+    var tools=document.getElementById("ig-tools");
+    if(mic)mic.classList.toggle("composer-hidden",hasText||editing);
+    if(tools)tools.classList.toggle("composer-hidden",hasText||editing);
+    if(send){
+      send.classList.toggle("composer-hidden",!hasText&&!editing);
+      send.disabled=editing&&!hasText;
+    }
+    if(log&&nearBottom)log.scrollTop=log.scrollHeight;
+  });
 }
 var typingChannel=null,typingChannelPeer="",typingChannelReady=false;
 var typingOutChannel=null,typingOutPeer="",typingOutReady=false;
@@ -7968,18 +8389,24 @@ function viewMessages(){
         +(f[0]==="unread"&&unreadTotal?'<span class="chip-count">'+(unreadTotal>99?"99+":unreadTotal)+'</span>':"")
         +'</button>';}).join("")
     +'</div>';
+  var onlineNow=activeIds.filter(function(id){var u=userById(id);
+    return isUserOnline(u)&&u.privacy&&u.privacy.showOnline;}).length;
+  /* Square blue→teal gradient header card: heading, frosted
+ buttons, search pill and the story avatar row live inside it;
+ the charcoal filter chips + conversation list stay below. */
   var listHtml='<div class="msg-list">'
-    +'<div class="dm-topbar"><span class="dm-title">Chats</span>'
+    +'<div class="dm-hero">'
+    +'<div class="dm-topbar"><span class="dm-titlewrap"><span class="dm-title">Chats</span>'
+    +(onlineNow?'<span class="dm-sub">'+onlineNow+' online now</span>':"")
+    +'</span>'
     +'<span class="dm-actions">'
-    +'<button type="button" class="frost-btn" data-act="chat-search-toggle" aria-label="'+(ui.chatSearchOpen||q?"Close search":"Search chats")+'" aria-expanded="'+(ui.chatSearchOpen||q?"true":"false")+'">'+igIcon("search")+'</button>'
     +'<button type="button" class="frost-btn" data-act="dm-new" aria-label="New message">'+igIcon("edit")+'</button>'
     +'<button type="button" class="frost-btn" data-act="go" data-view="requests" aria-label="Connection requests'+(pendingReq?", "+pendingReq+" pending":"")+'">'+igIcon("dots")+(pendingReq?'<span class="req-dot" aria-hidden="true"></span>':"")+'</button>'
     +'</span></div>'
-    +((ui.chatSearchOpen||q)
-      ?'<form data-form="chat-search" class="chat-searchbar" role="search"><span class="chat-searchwrap">'+igIcon("search")
-        +'<input id="chat-search" name="q" type="search" placeholder="Search chats" value="'+esc(ui.chatSearch||"")+'" autocomplete="off" aria-label="Search chats"></span></form>'
-      :"")
+    +'<form data-form="chat-search" class="chat-searchbar" role="search"><span class="chat-searchwrap">'+igIcon("search")
+    +'<input id="chat-search" name="q" type="search" placeholder="Search chats" value="'+esc(ui.chatSearch||"")+'" autocomplete="off" aria-label="Search chats"></span></form>'
     +activeHtml
+    +'</div>'
     +filtersHtml
     +'<div class="chat-rows">'+rowsHtml+'</div></div>';
   var chatHtml="";
@@ -8006,8 +8433,12 @@ function viewMessages(){
       bodyHtml+='<div class="seen-line"><span class="cr-ticks'+(lastMsg.read?" read":"")+'" aria-hidden="true">✓✓</span>'+(lastMsg.read?"Seen":"Sent")+'</div>';
     bodyHtml+='<div id="typing-slot">'+(isTypingPeer(chat.id)?typingBubbleHtml():"")+'</div>';
     chatHtml='<section class="chat-pane" aria-label="Chat with '+esc(chat.fullName)+'">'
+    /* The blue box, come all the way down: header + messages live
+       inside one big blue→teal panel; only the composer below it
+       stays black. */
+    +'<div class="chat-panel">'
     +'<div class="chat-head"><button class="ig-head-btn chat-back" data-act="chat-back" aria-label="Back to chat list">'+igIcon("back")+'</button>'
-    +avatar(chat,44)
+    +avatar(chat,48)
     +'<button class="ch-main" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile"><span class="ch-name">'+esc(chat.fullName)+'</span><br><span class="ch-sub" id="chat-presence">'+(isTypingPeer(chat.id)?'<span class="typing-text">'+typingLabel(typingKindOf(chat.id))+typingDotsHtml()+'</span>':igPresence(chat))+'</span></button>'
     +callPairHtml(chat,"head")
     +'<button class="ig-head-btn" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile">'+igIcon("dots")+'</button></div>'
@@ -8022,6 +8453,7 @@ function viewMessages(){
       +'</div>':"")
     +(ui.attachBusy?'<div class="attach-preview attach-busy" role="status">'+ic("hourglass")+' Preparing…</div>':"")
     +(ui.pendingAttach?attachPreviewHtml():"")
+    +'</div>'
     +(ui.voice?voiceBarHtml()
       :'<form data-form="send-msg" class="chat-inputbar"><input type="hidden" name="toId" value="'+chat.id+'">'
       +(ui.editingMsg&&ui.editingMsg.toId===chat.id?""
@@ -8314,7 +8746,7 @@ function viewProfile(){
   var prog=db.progress.filter(function(p){return p.userId===m.id;});
   var progressCard=profSection("chartUp","green","Skill Progress Tracker","How much of each skill you have completed",
     (prog.length?prog.map(function(p){return '<div style="margin-bottom:1rem"><div class="spread"><p class="bold small">'+esc(p.skillName)+'</p><p class="dim small">'+p.percent+'% complete</p></div>'
-      +'<div class="progress" style="margin:.4rem 0"><div style="width:'+p.percent+'%"></div></div>'
+      +'<div class="progress" style="margin:.4rem 0"><div style="transform:scaleX('+(p.percent/100)+')"></div></div>'
       +'<div class="row"><button class="btn btn-g btn-sm" data-act="prog-minus" data-id="'+p.id+'">− 10%</button>'
       +'<button class="btn btn-g btn-sm" data-act="prog-plus" data-id="'+p.id+'">+ 10%</button>'
       +'<button class="btn btn-o btn-sm" data-act="prog-delete" data-id="'+p.id+'">'+ic("trash")+' Remove</button></div></div>';}).join("")
@@ -8436,7 +8868,7 @@ function viewProgress(){
   return '<div class="view stack">'
   +pageHead("Skill Progress","Track how much of each skill you have completed. Update it after every session — it also shows on your profile.")
   +(prog.length?'<div class="grid g2">'+prog.map(function(x){return '<article class="card"><div class="spread"><p class="bold">'+esc(x.skillName)+'</p><p class="dim small">'+x.percent+'% complete</p></div>'
-    +'<div class="progress" style="margin:.6rem 0"><div style="width:'+x.percent+'%"></div></div>'
+    +'<div class="progress" style="margin:.6rem 0"><div style="transform:scaleX('+(x.percent/100)+')"></div></div>'
     +(x.percent>=100?'<p>'+chipI("checkCircle","Skill complete!","green")+'</p>':"")
     +'<div class="row" style="margin-top:.6rem"><button class="btn btn-g btn-sm" data-act="prog-minus" data-id="'+x.id+'">− 10%</button>'
     +'<button class="btn btn-g btn-sm" data-act="prog-plus" data-id="'+x.id+'">+ 10%</button>'
@@ -8448,7 +8880,7 @@ function viewProgress(){
   +field("Done %",textInput("percent","10","","number",'min="0" max="100" required'))+'</div>'
   +'<button class="btn btn-p" type="submit" style="align-self:flex-start">Track this skill</button></form>'
   +(Object.keys(bySkill).length?'<div class="card"><h3 class="black" style="margin-bottom:.6rem">'+ic("grad")+' Certificate progress (3 completed sessions = certificate)</h3>'
-    +Object.keys(bySkill).map(function(k){var n=Math.min(bySkill[k],3);return '<div style="margin-bottom:.7rem"><div class="spread"><span class="bold small">'+esc(k)+'</span><span class="dim small">'+bySkill[k]+' / 3 sessions</span></div><div class="progress" style="margin-top:.35rem"><div style="width:'+(n/3*100)+'%"></div></div></div>';}).join("")+'</div>':"")
+    +Object.keys(bySkill).map(function(k){var n=Math.min(bySkill[k],3);return '<div style="margin-bottom:.7rem"><div class="spread"><span class="bold small">'+esc(k)+'</span><span class="dim small">'+bySkill[k]+' / 3 sessions</span></div><div class="progress" style="margin-top:.35rem"><div style="transform:scaleX('+(n/3)+')"></div></div></div>';}).join("")+'</div>':"")
   +'<div class="row"><button class="btn btn-g btn-sm" data-act="go" data-view="sessions">'+ic("calendar")+' My sessions</button>'
   +'<button class="btn btn-g btn-sm" data-act="go" data-view="achievements">'+ic("award")+' Achievements</button>'
   +'<button class="btn btn-g btn-sm" data-act="ai-open" data-kind="roadmap">'+ic("bot")+' AI roadmap</button></div></div>';
@@ -8512,7 +8944,7 @@ function viewCertificates(){
   return '<div class="view stack">'
   +pageHead("My Certificates","Complete 3 sessions of the same skill to earn a certificate with a unique, verifiable ID.")
   +(Object.keys(bySkill).length?'<div class="card"><h3 class="black" style="margin-bottom:.6rem">Progress towards certificates</h3>'
-    +Object.keys(bySkill).map(function(k){var n=Math.min(bySkill[k],3);return '<div style="margin-bottom:.7rem"><div class="spread"><span class="bold small">'+esc(k)+'</span><span class="dim small">'+bySkill[k]+' / 3 sessions</span></div><div class="progress" style="margin-top:.35rem"><div style="width:'+(n/3*100)+'%"></div></div></div>';}).join("")+'</div>':"")
+    +Object.keys(bySkill).map(function(k){var n=Math.min(bySkill[k],3);return '<div style="margin-bottom:.7rem"><div class="spread"><span class="bold small">'+esc(k)+'</span><span class="dim small">'+bySkill[k]+' / 3 sessions</span></div><div class="progress" style="margin-top:.35rem"><div style="transform:scaleX('+(n/3)+')"></div></div></div>';}).join("")+'</div>':"")
   +(mine.length?'<div class="stack" style="gap:1rem">'+mine.map(certCard).join("")+'</div>'
     :emptyState("grad","No certificates yet","Book sessions from Explore or Paid Learning — after 3 completed sessions of a skill, your certificate appears here.",emptyBtn("explore","Book a session",true)))
   +'<form data-form="cert-verify" class="card solid stack" style="gap:.8rem"><h3 class="black">'+ic("search")+' Verify a certificate</h3>'
@@ -8594,18 +9026,25 @@ function closeAiChat(){
 }
 /* Auto-growing AI composer, same feel as the Messages composer:
  grows upward to ~5 lines, send button lights up when there is text. */
+var aiComposerRaf=0,aiComposerPendingEl=null;
 function updateAiComposer(el){
-  el=el||document.getElementById("ai-q");if(!el)return;
-  var log=document.getElementById("ai-chatlog");
-  var nearBottom=!log||(log.scrollHeight-log.scrollTop-log.clientHeight<160);
-  el.style.height="auto";
-  var max=136;
-  el.style.height=Math.min(el.scrollHeight,max)+"px";
-  el.style.overflowY=el.scrollHeight>max?"auto":"hidden";
-  var send=document.getElementById("ai-send-btn");
-  if(send){send.disabled=!el.value.trim();
-    send.classList.toggle("composer-hidden",!el.value.trim());}
-  if(log&&nearBottom)log.scrollTop=log.scrollHeight;
+  aiComposerPendingEl=el||document.getElementById("ai-q");
+  if(!aiComposerPendingEl||aiComposerRaf)return;
+  aiComposerRaf=requestAnimationFrame(function(){
+    aiComposerRaf=0;
+    var el=aiComposerPendingEl;aiComposerPendingEl=null;
+    if(!el||!el.isConnected)return;
+    var log=document.getElementById("ai-chatlog");
+    var nearBottom=!log||(log.scrollHeight-log.scrollTop-log.clientHeight<160);
+    el.style.height="auto";
+    var max=136,sh=el.scrollHeight;
+    el.style.height=Math.min(sh,max)+"px";
+    el.style.overflowY=sh>max?"auto":"hidden";
+    var send=document.getElementById("ai-send-btn");
+    if(send){send.disabled=!el.value.trim();
+      send.classList.toggle("composer-hidden",!el.value.trim());}
+    if(log&&nearBottom)log.scrollTop=log.scrollHeight;
+  });
 }
 /* Every question gets a visible reply: the question bubble and a typing
  indicator appear immediately, then the answer bubble is scrolled into
@@ -9398,10 +9837,10 @@ function dockPillPlace(nav,btn,fromBtn){
   var anim=pill.animate([
     {transform:"translateX("+fromX+"px)"},
     {transform:"translateX("+g.x+"px)"}
-  ],{duration:480,easing:"cubic-bezier(.22,1,.36,1)"});
+  ],{duration:400,easing:"cubic-bezier(.22,1,.36,1)"});
   var done=function(){nav.classList.remove("dock-sliding");};
   if(anim){anim.onfinish=done;anim.oncancel=done;}
-  clearTimeout(nav._dockSlideT);nav._dockSlideT=setTimeout(done,560);
+  clearTimeout(nav._dockSlideT);nav._dockSlideT=setTimeout(done,480);
 }
 /* Gentle entrance: the whole dock fades in and slides up a
  little, once. No stagger, no overshoot, under 400ms. The
@@ -9662,8 +10101,65 @@ window.addEventListener("popstate",function(){
   }
 });
 
+/* Messages entry animation, fired once per entry only: go() /
+   open-chat / chat-back set a pending flag and render() applies
+   the class to the fresh DOM, then the flag is gone — background
+   poll/realtime re-renders never replay it. The class is added
+   after innerHTML (not baked into the HTML string) so the
+   identical-HTML fast path in render() keeps working, and
+   removing + reflowing + re-adding restarts it cleanly when
+   Messages is tapped again. The blue card slides down from
+   translateY(-110%) over 720ms while the chips + chat list
+   rise in behind it (.list-anim on .msg-list); opening a chat
+   brings the same blue box all the way down over the chat
+   (.head-in on the pane, .chat-panel clip expanding from
+   header height to full chat height over 650ms, messages
+   revealed on the gradient as it descends, composer fading
+   in below it) on every chat open. Reduced motion and a
+   floating call (dockReduced) skip both entirely. */
+var msgHeroAnimPending=false,chatPaneAnimPending=false,chatLeaving=false;
+function applyMsgEntryAnims(){
+  if(ui.view!=="messages"){msgHeroAnimPending=false;chatPaneAnimPending=false;return;}
+  if(msgHeroAnimPending){msgHeroAnimPending=false;
+    var hero=document.querySelector(".msgwrap .dm-hero");
+    var list=document.querySelector(".msgwrap .msg-list");
+    if(hero&&!dockReduced()){
+      hero.classList.remove("anim");
+      if(list)list.classList.remove("list-anim");
+      void hero.offsetWidth; /* restart the keyframes from -110% */
+      hero.classList.add("anim");
+      if(list)list.classList.add("list-anim");
+      var token=(hero._dmAnimToken=(hero._dmAnimToken||0)+1);
+      setTimeout(function(){
+        if(hero._dmAnimToken!==token)return; /* a newer entry owns it */
+        hero.classList.remove("anim");
+        if(list)list.classList.remove("list-anim");
+      },1150);}}
+  if(chatPaneAnimPending){chatPaneAnimPending=false;
+    /* Opening a chat: the blue box comes all the way DOWN —
+       .head-in expands the blue .chat-panel from header height
+       to the full chat height, messages on the gradient. */
+    var pane=document.querySelector(".msgwrap .chat-pane:not(.chat-placeholder)");
+    if(pane&&!dockReduced()){pane.classList.remove("head-in");void pane.offsetWidth;
+      pane.classList.add("head-in");
+      setTimeout(function(){pane.classList.remove("head-in");},1100);}}
+}
+
 function go(view){
   try{if(callState&&!callState.minimized&&callState.phase!=="ringing-in")minimiseCall();}catch(e){}
+  if(view==="messages"){
+    /* Every Messages tap replays the blue card slide-down:
+       arriving from another tab, re-tapping the tab on the
+       list, or tapping it from the dock/sidebar while a chat
+       is open (back to the list, card slides down). Opening
+       a chat sets chatPaneAnimPending first, so that path
+       keeps the chat and its blue-box slide-down instead. */
+    if(ui.view==="messages"&&ui.chatWith&&!chatPaneAnimPending){
+      ui.chatWith=null;ui.replyTo=null;ui.editingMsg=null;
+      ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
+    }
+    if(!ui.chatWith)msgHeroAnimPending=true;
+  }
   if(view==="ai"){openAiChat();return;}
   if(view!=="messages"){
     try{sendTyping(false);}catch(e){}
@@ -9675,6 +10171,20 @@ function go(view){
 
 /* ---------- render router ---------- */
 var PROTECTED=["dashboard","explore","matches","messages","sessions","paid","feed","profile","edit","student","notifications","requests","settings","admin","schools","saved","leaderboard","certificates","achievements","progress","favourites","ai","connections","learning"];
+/* New Year sparkles animate only while on screen; scrolled away
+   (or tab hidden, which the browser already pauses) they cost
+   no frames. Observed once per fresh DOM from render(). */
+var nyObserver=null;
+function nyObserve(){
+  try{
+    var fws=document.querySelectorAll(".ny-fw:not(.ny-observed)");
+    if(!fws.length||!("IntersectionObserver" in window))return;
+    if(!nyObserver)nyObserver=new IntersectionObserver(function(es){
+      es.forEach(function(en){en.target.classList.toggle("ny-paused",!en.isIntersecting);});
+    },{rootMargin:"80px"});
+    fws.forEach(function(f){f.classList.add("ny-observed");nyObserver.observe(f);});
+  }catch(e){}
+}
 function render(){
   if(ui.view==="connection-error"){var sp=document.getElementById("splash");if(sp&&sp.parentNode)sp.parentNode.removeChild(sp);}
   else if(!render._splashHidden){render._splashHidden=true;
@@ -9736,9 +10246,12 @@ function render(){
     try{updateVoicePlayerUI();}catch(e){}
     updateOffline();
     syncNavHistory();
+    applyMsgEntryAnims();
     return;
   }
   var sameView=render._lastView===ui.view;
+  if(!sameView&&ui.view==="messages"){msgHeroAnimPending=true;
+    if(ui.chatWith)chatPaneAnimPending=true;}
   render._lastView=ui.view;
   render._lastHtml=html;
   /* AI chat + Messages: keep the reader's place across re-renders;
@@ -9759,6 +10272,7 @@ function render(){
   if(sameView){var viewEl=document.querySelector("#app .view");if(viewEl)viewEl.classList.add("view-noanim");}
   syncBodyScroll();
   dockAfterRender(); /* smooth glide dock: pill slide + gentle entrance */
+  applyMsgEntryAnims(); /* blue header slides down / chat slides up, entry only */
   var aiLogNew=document.getElementById("ai-chatlog");
   if(aiLogNew)aiLogNew.scrollTop=aiStick?aiLogNew.scrollHeight:(aiScrollTop||0);
   var aiComposerEl=document.getElementById("ai-q");
@@ -9771,6 +10285,7 @@ function render(){
   if(composerEl)updateComposer(composerEl);
   try{updateVoicePlayerUI();}catch(e){}
   var log=$("#chatlog");if(log)log.scrollTop=chatStick?log.scrollHeight:(chatScrollTop||0);
+  nyObserve();
   updateOffline();
   syncNavHistory();
 }
@@ -12039,6 +12554,30 @@ function unswapCall(){
   callState.swapped=false;
   var ov=callOverlayEl();if(ov)ov.classList.remove("swapped");
   applySelfTilePos(false); /* self-view returns to its dragged spot */
+  animateCallSwap();
+}
+/* Swap settle: geometry is already final (CSS no longer animates
+   top/width/height — that re-laid-out both videos per frame), so
+   only a compositor scale/opacity ease plays, added on top of the
+   tile's drag/mirror transform so nothing snaps at the end. */
+function animateCallSwap(){
+  try{
+    if(!callState||callState.minimized||dockReduced())return;
+    if(document.body.classList.contains("pip-mode"))return;
+    var big=document.getElementById(callState.swapped?"call-local":"call-remote");
+    var small=document.getElementById(callState.swapped?"call-remote":"call-local");
+    var ease="cubic-bezier(.22,1,.36,1)";
+    if(big&&big.animate){
+      big.animate([{transform:"scale(1.05)"},{transform:"scale(1)"}],
+        {duration:300,easing:ease,composite:"add"});
+      big.animate([{opacity:.55},{opacity:1}],{duration:260,easing:"ease-out"});
+    }
+    if(small&&small.animate){
+      small.animate([{transform:"scale(.9)"},{transform:"scale(1)"}],
+        {duration:300,easing:ease,composite:"add"});
+      small.animate([{opacity:.7},{opacity:1}],{duration:260,easing:"ease-out"});
+    }
+  }catch(e){}
 }
 function tapCallVideo(el){
   if(!callState||callState.finished)return;
@@ -12054,6 +12593,7 @@ function tapCallVideo(el){
     var ov=callOverlayEl();if(ov)ov.classList.toggle("swapped",callState.swapped);
     /* The small window keeps the dragged position across the swap. */
     applySelfTilePos(false);
+    animateCallSwap();
     scheduleCallControlsHide();
     return;
   }
@@ -12746,6 +13286,7 @@ document.addEventListener("click",function(e){
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
       if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.replyTo=null;ui.editingMsg=null;}
       ui.chatWith=id;ui.chatLimit=120;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
+      chatPaneAnimPending=true;
       go("messages");markChatReadFast(id);break;}
     case "dm-new":{ui.chatSearchOpen=true;render();var cs=document.getElementById("chat-search");if(cs){cs.focus();cs.scrollIntoView({block:"nearest"});}break;}
     case "chat-search-toggle":{
@@ -12761,8 +13302,24 @@ document.addEventListener("click",function(e){
       if(!isConnected(m.id,id)){toast("Connect first — messaging opens after the connection is accepted.",true);ui.studentId=id;go("student");break;}
       if(ui.chatWith&&ui.chatWith!==id){sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.replyTo=null;ui.editingMsg=null;}
       ui.chatWith=id;ui.chatLimit=120;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
+      chatPaneAnimPending=true;
       go("messages");markChatReadFast(id);openChatCamera();break;}
-    case "chat-back":sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);ui.chatWith=null;ui.replyTo=null;ui.editingMsg=null;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";render();break;
+    case "chat-back":{
+      sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);
+      /* The blue panel shrinks back UP to header height (list
+ revealed behind it on phones), then the list re-renders
+ and its blue card slides down into place again. Reduced
+ motion / floating call close instantly, as before. */
+      var finishBack=function(){chatLeaving=false;ui.chatWith=null;ui.replyTo=null;ui.editingMsg=null;ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";msgHeroAnimPending=true;render();};
+      var paneEl=document.querySelector(".msgwrap .chat-pane:not(.chat-placeholder)");
+      if(paneEl&&!dockReduced()&&!chatLeaving){
+        chatLeaving=true;
+        var wrapEl=document.querySelector(".msgwrap");
+        if(wrapEl)wrapEl.classList.add("chat-leaving");
+        paneEl.classList.add("pane-leaving");
+        setTimeout(finishBack,340);
+      }else if(!chatLeaving)finishBack();
+      break;}
     case "attach-toggle":
       ui.attachOpen=!ui.attachOpen;
       render();break;
