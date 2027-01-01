@@ -2712,6 +2712,22 @@ try{
   if(legacyCallBridge&&typeof legacyCallBridge.unregisterCallWatcher==="function")
     legacyCallBridge.unregisterCallWatcher();
 }catch(e){}
+/* ---------- Legacy Android message watcher: switched off ----------
+ Message notifications were removed at Adarsh's request. Older
+ installed apps (v1.8/v1.9) may still run the background message
+ watcher with its persistent notification, so on load we ask the
+ native bridge once to stop it and clear its stored session.
+ Guarded try/catch; a no-op on the website and older app versions.
+ This is the only remaining reference to that bridge feature. */
+try{
+  var legacyMsgBridge=window.SkillSwapAndroid;
+  if(legacyMsgBridge&&typeof legacyMsgBridge.setMessageNotifications==="function"){
+    legacyMsgBridge.setMessageNotifications(false);
+    if(typeof legacyMsgBridge.setNotificationSession==="function")
+      legacyMsgBridge.setNotificationSession(
+        JSON.stringify({userId:null,enabled:false}));
+  }
+}catch(e){}
 /* PiP window buttons (mute / end call) in the native app. */
 window.__ssNativeMute=function(){try{toggleCallMute();}catch(e){}};
 window.__ssNativeEndCall=function(){try{endCurrentCall();}catch(e){}};
@@ -3082,7 +3098,7 @@ function closeModal(){$("#overlay").innerHTML="";ui.askFn=null;syncBodyScroll();
 function askBox(title,body,btnLabel,fn){ui.askFn=fn;openModal('<h3 class="black" style="font-size:1.25rem">'+esc(title)+'</h3><p class="dim" style="margin:.7rem 0 1.2rem">'+esc(body)+'</p><div class="row" style="justify-content:flex-end"><button class="btn btn-o" data-act="close-modal">Cancel</button><button class="btn btn-red" data-act="ask-yes">'+esc(btnLabel)+'</button></div>');}
 
 function defaultPrefs(){return {theme:"dark",accent:"blue",glass:true,glassBlur:"medium",density:"default",fontSize:"medium",reduceMotion:false,
-  notifMessages:true,notifSessions:true,notifMatches:true,notifFeed:false,emailNotifs:false,
+  notifSessions:true,notifMatches:true,notifFeed:false,emailNotifs:false,
   prefCategories:"",sessionReminder:"1 hour before",learningGoal:"",billingName:"",billingCity:"",billingState:"",billingPin:"",upiId:""};}
 function defaultPrivacy(){return {publicProfile:true,showOnline:true,showSchool:true,showCity:true,allowMessages:"connections"};}
 
@@ -3592,7 +3608,6 @@ async function refreshRemoteData(reason){
     /* Most polls change nothing: rebuilding the whole page anyway was
  a scroll-jank source every 15s. Only re-render on real change
  (or local pending edits / a forced view switch). */
-    detectNewIncomingMessages();
     if(remoteChanged||forcedView||deletionHeal
       ||Object.keys(pendingUpserts).length||Object.keys(pendingDeletes).length)scheduleSoftRender();
     checkIncomingCallsFromDb();
@@ -3644,7 +3659,6 @@ function handleRemoteRow(payload){
   if(localPending&&localStable!==incomingStable){scheduleSoftRender();scheduleSync();return;}
   if(unchangedEcho&&!localPending)return; /* echo of a row we already have: no rebuild (pending local edits still heal/sync below) */
   applyRecordToDb(row.collection,row.data||{});
-  if(row.collection==="messages")detectNewIncomingMessages();
   mergeLocalPrefsIntoProfile();
   if(row.collection==="users")maybeReassertPresence(row.data);
   if(presenceOnly){
@@ -3943,7 +3957,7 @@ async function handleAuthSession(session){
     try{
       await loadRemoteData();
       authLoadedFor=uidValue;
-      initMessageNotifications();
+      openPendingChatDeepLink();
       resetNavStack();
       startRealtimeAndPolling();
       startPresence();
@@ -3990,16 +4004,8 @@ async function initApp(){
       handleAuthSession(session);
     }else if(event==="TOKEN_REFRESHED"&&session){
       if(session.access_token)presenceAccessToken=session.access_token;
-      pushNotificationSession();
     }else if(event==="SIGNED_OUT"){
       stopPresence();presenceAccessToken="";
-      msgNotifKnownIds=null;
-      try{
-        var nb=msgNotifBridge();
-        if(nb){nb.setMessageNotifications(false);
-          if(typeof nb.setNotificationSession==="function")
-            nb.setNotificationSession(JSON.stringify({userId:null,enabled:false}));}
-      }catch(e){}
       authUser=null;authLoadedFor="";db=emptyDb();remoteSnapshot={};ui.profileSetup=null;stopRealtimeAndPolling();
       setSyncStatus("idle","");
       if(ui.view!=="check-email")ui.view="landing";
@@ -7062,7 +7068,6 @@ async function refreshMessageFromSignal(payload,kind,attempt){
       if(!local){
         applyRecordToDb("messages",rec);
         var applied=messageById(msgId);
-        detectNewIncomingMessages();
         if(!(applied&&tryAppendChatBubble(applied)))
           renderPreservingInput();
         if(applied&&ui.view==="messages"&&ui.chatWith===applied.fromId
@@ -7109,244 +7114,20 @@ function unsendMessage(id){
   toast("Message deleted for everyone.");
 }
 
-/* ---------- message notifications ----------
- MESSAGE notifications only — incoming calls still ring only inside
- the app with the Approve/Reject banner (outside-app call ringing was
- removed at Adarsh's request and stays removed).
- Toggle: prefs.notifMessages (default ON, persisted per account +
- device through the existing prefs sync/local prefs).
- Android bridge contract (new APK, bundled with audio routing):
-   SkillSwapAndroid.setMessageNotifications(enabledBoolean)
-   SkillSwapAndroid.getNotificationPermission()
-     -> "granted" | "denied" | "default"
-   SkillSwapAndroid.requestNotificationPermission()
-   SkillSwapAndroid.setNotificationSession(jsonString)
-     {userId, supabaseUrl, supabasePublishableKey, accessToken,
-      refreshToken, enabled, pollSeconds}
-     Native side stores tokens on-device only (Keystore/encrypted
-     prefs, never logged), polls app_records for messages addressed
-     to userId newer than its last-seen marker (pollSeconds ~45 with
-     backoff to 5 min on errors/offline; a foreground service with an
-     honest persistent "Message notifications on" notification only
-     if Android requires it for timely delivery), and posts a
-     notification: sender name as title, preview ("Photo"/"Video"/
-     "Voice note"/"File" for attachments), app icon, grouped per
-     sender. Tap opens the app and calls
-     window.__skillSwapOpenChat(senderId) (or launches with
-     ?chat=<senderId>). Toggle off / logout clears the session and
-     stops the watcher instantly.
- Website: Web Notification API while the site is open (background
- tab included). No push server exists, so closed-browser push is
- never faked; closed-app notifications come from the Android app. */
-var msgNotifKnownIds=null; /* null until baseline after first load */
+/* ---------- chat deep link (?chat=<userId>) ----------
+ Kept harmlessly: opening the app/site with ?chat=<userId> lands
+ straight in that chat once signed in. */
 var pendingOpenChatId="";
-function msgNotifEnabled(){
-  var m=me();
-  return !!(m&&m.prefs&&m.prefs.notifMessages!==false);
+function openPendingChatDeepLink(){
+  if(!pendingOpenChatId)return;
+  var target=pendingOpenChatId;
+  pendingOpenChatId="";
+  openChatFromDeepLink(target);
 }
-function msgNotifBridge(){
-  var b=window.SkillSwapAndroid;
-  return (b&&typeof b.setMessageNotifications==="function")?b:null;
-}
-function msgNotifPermissionState(){
-  var b=window.SkillSwapAndroid;
-  if(b){
-    if(typeof b.getNotificationPermission==="function"){
-      try{
-        var v=String(b.getNotificationPermission()||"default");
-        if(v==="granted"||v==="denied"||v==="default")return v;
-      }catch(e){}
-      return "default";
-    }
-    return "unsupported-app";
-  }
-  if(typeof Notification!=="undefined"&&Notification.permission)
-    return Notification.permission;
-  return "unsupported";
-}
-function msgNotifPreview(x){
-  if(!x)return "New message";
-  if(x.type==="image")return "Photo"+(x.caption?" · "+cleanMsgText(x.caption,80):"");
-  if(x.type==="video")return "Video"+(x.caption?" · "+cleanMsgText(x.caption,80):"");
-  if(x.type==="voice")return "Voice note";
-  if(x.type==="file")return "File"+(x.caption?" · "+cleanMsgText(x.caption,80):"");
-  return cleanMsgText(x.text,120)||"New message";
-}
-function shouldNotifyMessage(x){
-  var m=me();
-  if(!m||!x||!msgNotifEnabled())return false;
-  if(x.toId!==m.id||x.fromId===m.id)return false;
-  if(x.deletedForAll||x.type==="call")return false;
-  if(msgHiddenForMe(x,m.id))return false;
-  if(isBlocked(m.id,x.fromId))return false;
-  /* Already looking at this exact chat in the foreground. */
-  if(ui.view==="messages"&&ui.chatWith===x.fromId
-      &&document.visibilityState==="visible")return false;
-  return true;
-}
-function showWebMessageNotification(x){
-  if(msgNotifBridge())return false; /* native watcher owns it in app */
-  if(typeof Notification==="undefined"||Notification.permission!=="granted")
-    return false;
-  var sender=userById(x.fromId);
-  try{
-    var n=new Notification(sender?sender.fullName:"Skill Swap",{
-      body:msgNotifPreview(x),
-      tag:"skillswap-msg-"+x.fromId,
-      renotify:false
-    });
-    n.onclick=function(){
-      try{window.focus();}catch(e){}
-      openChatFromNotification(x.fromId);
-      try{n.close();}catch(e){}
-    };
-    return true;
-  }catch(e){return false;}
-}
-function detectNewIncomingMessages(){
-  if(!db||!authUser)return;
-  if(msgNotifKnownIds===null){
-    /* First load / backfill: baseline only, never a storm. */
-    msgNotifKnownIds={};
-    db.messages.forEach(function(x){msgNotifKnownIds[String(x.id)]=true;});
-    return;
-  }
-  var fresh=[];
-  db.messages.forEach(function(x){
-    var id=String(x.id);
-    if(!msgNotifKnownIds[id]){
-      msgNotifKnownIds[id]=true;
-      fresh.push(x);
-    }
-  });
-  if(Object.keys(msgNotifKnownIds).length>8000){
-    msgNotifKnownIds={};
-    db.messages.forEach(function(x){msgNotifKnownIds[String(x.id)]=true;});
-  }
-  /* Edited messages keep their id, so they never re-notify. */
-  fresh.sort(function(a,b){return a.createdAt-b.createdAt;})
-    .forEach(function(x){
-      if(shouldNotifyMessage(x))showWebMessageNotification(x);
-    });
-}
-async function pushNotificationSession(){
-  var b=msgNotifBridge();
-  if(!b||typeof b.setNotificationSession!=="function")return;
-  var m=me();
-  if(!m||!authUser||!msgNotifEnabled()){
-    try{b.setNotificationSession(JSON.stringify(
-      {userId:null,enabled:false}));}catch(e){}
-    return;
-  }
-  var session=null;
-  try{
-    if(sb){
-      var res=await sb.auth.getSession();
-      session=res&&res.data?res.data.session:null;
-    }
-  }catch(e){}
-  try{
-    b.setNotificationSession(JSON.stringify({
-      userId:m.id,
-      supabaseUrl:SUPABASE_URL,
-      supabasePublishableKey:SUPABASE_PUBLISHABLE_KEY,
-      accessToken:session?session.access_token||"":"",
-      refreshToken:session?session.refresh_token||"":"",
-      enabled:true,
-      pollSeconds:45
-    }));
-  }catch(e){}
-}
-function applyMessageNotificationSetting(fromUser){
-  var enabled=msgNotifEnabled();
-  var b=msgNotifBridge();
-  if(b){
-    try{b.setMessageNotifications(!!enabled);}catch(e){}
-    pushNotificationSession();
-    if(fromUser&&enabled){
-      var state=msgNotifPermissionState();
-      if(state==="default"
-          &&typeof b.requestNotificationPermission==="function"){
-        try{b.requestNotificationPermission();}catch(e){}
-      }else if(state==="denied"){
-        toast("Notifications are blocked for Skill Swap. Allow them in phone Settings → Apps → Skill Swap → Notifications → Allow.",true);
-      }
-    }
-    return;
-  }
-  if(window.SkillSwapAndroid){
-    if(fromUser&&enabled)
-      toast("Update the Skill Swap Android app to get message notifications when the app is closed.",true);
-    return;
-  }
-  if(fromUser&&enabled){
-    if(typeof Notification==="undefined"){
-      toast("This browser does not support notifications. Message notifications will work in the Android app.",true);
-    }else if(Notification.permission==="default"){
-      try{
-        Notification.requestPermission().then(function(result){
-          if(result==="denied")
-            toast("Notifications are blocked in this browser. Allow notifications for this site in your browser settings to get message alerts.",true);
-          else if(result==="granted")
-            toast("Message notifications are on.");
-        }).catch(function(){});
-      }catch(e){}
-    }else if(Notification.permission==="denied"){
-      toast("Notifications are blocked in this browser. Allow notifications for this site in your browser settings to get message alerts.",true);
-    }
-  }
-}
-function initMessageNotifications(){
-  msgNotifKnownIds=null;
-  detectNewIncomingMessages(); /* baseline existing messages */
-  applyMessageNotificationSetting(false);
-  if(pendingOpenChatId){
-    var target=pendingOpenChatId;
-    pendingOpenChatId="";
-    openChatFromNotification(target);
-  }
-}
-function openChatFromNotification(userId){
-  var m=me();
-  if(!m||!userId||userId===m.id){
-    if(userId)pendingOpenChatId=String(userId);
-    return false;
-  }
-  var u=userById(userId);
-  if(!u||isBlocked(m.id,userId)||!isConnected(m.id,userId)){
-    ui.view="messages";render();
-    return false;
-  }
-  if(ui.chatWith&&ui.chatWith!==userId){
-    sendTyping(false);cancelVoiceNote(true);closeChatCamera(true);
-    ui.replyTo=null;ui.editingMsg=null;
-  }
-  ui.chatWith=userId;ui.chatLimit=120;
-  ui.attachOpen=false;ui.pendingAttach=null;ui.attachCaption="";
-  db.messages.forEach(function(x){
-    if(x.fromId===userId&&x.toId===m.id)x.read=true;
-  });
-  save();
-  go("messages");
-  return true;
-}
+
 window.__skillSwapOpenChat=function(userId){
-  try{openChatFromNotification(String(userId||""));}catch(e){}
+  try{openChatFromDeepLink(String(userId||""));}catch(e){}
 };
-function msgNotifSettingsNote(){
-  var state=msgNotifPermissionState();
-  if(window.SkillSwapAndroid&&!msgNotifBridge())
-    return "Update the Skill Swap Android app to get a notification for new messages when the app is closed.";
-  if(state==="denied"&&msgNotifBridge())
-    return "Notifications are blocked for Skill Swap. Allow them in phone Settings → Apps → Skill Swap → Notifications → Allow.";
-  if(state==="denied")
-    return "Notifications are blocked in this browser. Allow notifications for this site in your browser settings.";
-  if(state==="unsupported")
-    return "This browser does not support notifications. Message notifications will work in the Android app.";
-  if(msgNotifBridge())
-    return "New messages will show a notification on this phone, even when Skill Swap is closed. Tapping it opens that chat.";
-  return "In this browser, new messages show a notification while Skill Swap is open in a background tab. Closed-app notifications come with the Android app update.";
-}
 
 /* ---------- fast message send / receive ----------
  Root cause of late messages: the sender waited out a 250ms sync
@@ -8696,7 +8477,7 @@ function viewSettings(){
 
   if(!ui.settingsOpen){
     var themeLabel={system:"System",light:"Light",dark:"Dark"}[p.theme]||cap(p.theme);
-    var notifOn=[p.notifMessages,p.notifSessions,p.notifMatches,p.notifFeed,p.emailNotifs]
+    var notifOn=[p.notifSessions,p.notifMatches,p.notifFeed,p.emailNotifs]
       .filter(Boolean).length;
     var blockedCount=db.blocks.filter(function(b){return b.byId===m.id;}).length;
     var pct=profileCompleteness(m).pct;
@@ -8751,8 +8532,8 @@ function viewSettings(){
 
     +group("Notifications",[
       tabRow("notifications","bell","Notification preferences",
-        "Message notifications "+(p.notifMessages?"On":"Off")+" · "+notifOn+" of 5 on","orange",p.notifMessages?"On":"Off",
-        "notifications bell alerts messages sessions matches reminder email awaz")
+        "Session, match, community and email alerts · "+notifOn+" of 4 on","orange","",
+        "notifications bell alerts sessions matches reminder email awaz")
     ])
 
     +group("Appearance",[
@@ -8844,15 +8625,11 @@ function viewSettings(){
     +'</div>';
   }else if(ui.settingsTab==="notifications"){
     body='<div class="set-card">'
-    +sw("notifMessages","message","Message notifications",
-      p.notifMessages?"On — new messages show a notification":"Off — no message notifications",
-      p.notifMessages,"blue")
     +sw("notifSessions","calendar","Session alerts","Session booking &amp; reminder alerts",p.notifSessions,"rose")
     +sw("notifMatches","sparkles","Match alerts","New Smart Match alerts",p.notifMatches,"amber")
     +sw("notifFeed","globe","Community alerts","Community feed activity alerts",p.notifFeed,"sky")
     +sw("emailNotifs","mail","Email notifications","Preference only — notification emails are not sent yet",p.emailNotifs,"teal")
     +'</div>'
-    +'<p class="set-note" id="msg-notif-note">'+esc(msgNotifSettingsNote())+'</p>'
     +'<div class="set-card">'
     +fieldRow("Session reminder",selectInput("sessionReminder",["15 minutes before","1 hour before","1 day before","No reminder"],p.sessionReminder))
     +'</div>';
@@ -9000,13 +8777,6 @@ function viewAdmin(){
 /* ---------- auth logic (Supabase Auth only) ---------- */
 function validPassword(pw){return pw.length>=8&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw);}
 async function doLogout(allDevices){
-  try{
-    var nb=msgNotifBridge();
-    if(nb){nb.setMessageNotifications(false);
-      if(typeof nb.setNotificationSession==="function")
-        nb.setNotificationSession(JSON.stringify({userId:null,enabled:false}));}
-  }catch(e){}
-  msgNotifKnownIds=null;
   if(callState)finishCall({});
   presenceLoggingOut=true;stopPresence();
   var profile=myProfile();
@@ -12906,7 +12676,7 @@ document.addEventListener("submit",async function(e){
       if(ui.settingsTab==="appearance"){p.theme=f.theme;p.glass=!!f.glass;p.glassBlur=f.glassBlur;p.density=f.density;p.fontSize=f.fontSize;p.reduceMotion=!!f.reduceMotion;}
       else if(ui.settingsTab==="account"){if(f.fullName)m.fullName=f.fullName;var a3=Number(f.age);if(a3>=8&&a3<=30)m.age=a3;m.city=f.city||"";updatePrivateMetadata(m);}
       else if(ui.settingsTab==="privacy"){m.privacy.publicProfile=!!f.publicProfile;m.privacy.showOnline=!!f.showOnline;m.privacy.showSchool=!!f.showSchool;m.privacy.showCity=!!f.showCity;}
-      else if(ui.settingsTab==="notifications"){p.notifMessages=!!f.notifMessages;p.notifSessions=!!f.notifSessions;p.notifMatches=!!f.notifMatches;p.notifFeed=!!f.notifFeed;p.emailNotifs=!!f.emailNotifs;p.sessionReminder=f.sessionReminder;applyMessageNotificationSetting(true);}
+      else if(ui.settingsTab==="notifications"){p.notifSessions=!!f.notifSessions;p.notifMatches=!!f.notifMatches;p.notifFeed=!!f.notifFeed;p.emailNotifs=!!f.emailNotifs;p.sessionReminder=f.sessionReminder;}
       else if(ui.settingsTab==="learning"){p.prefCategories=f.prefCategories||"";p.learningGoal=f.learningGoal||"";}
       else if(ui.settingsTab==="payments"){p.billingName=f.billingName||"";p.billingCity=f.billingCity||"";p.billingState=f.billingState||"";p.billingPin=f.billingPin||"";p.upiId=f.upiId||"";}
       save();render();toast("Settings saved — account settings sync across phones; appearance stays on this device.");break;}
@@ -13145,17 +12915,6 @@ document.addEventListener("keydown",function(e){
 });
 document.addEventListener("change",function(e){
   if(!e.target)return;
-  if(e.target.name==="notifMessages"){
-    var m=me();
-    if(m&&m.prefs){
-      m.prefs.notifMessages=!!e.target.checked;
-      save();
-      applyMessageNotificationSetting(true);
-      var note=document.getElementById("msg-notif-note");
-      if(note)note.textContent=msgNotifSettingsNote();
-    }
-    return;
-  }
   if(e.target.id==="attach-camera-input")handleAttachPick("camera",e.target);
   else if(e.target.id==="attach-photos-input")handleAttachPick("photos",e.target);
   else if(e.target.id==="attach-files-input")handleAttachPick("files",e.target);
