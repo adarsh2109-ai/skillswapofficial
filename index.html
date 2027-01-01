@@ -865,9 +865,21 @@ body.chat-open .ai-fab{display:none!important}
 /* ---------- Voice / video call overlay ---------- */
 .call-overlay{
   position:fixed;inset:0;z-index:120;color:#f8fafc;
-  background:#0b0d11;
+  background:
+    radial-gradient(120% 70% at 50% -10%,rgba(45,212,191,.28),transparent 60%),
+    radial-gradient(90% 60% at 85% 105%,rgba(37,99,235,.32),transparent 62%),
+    radial-gradient(70% 50% at 8% 88%,rgba(20,184,166,.16),transparent 60%),
+    linear-gradient(168deg,#0a1a33 0%,#0b2547 42%,#083344 78%,#062a33 100%);
   display:flex;flex-direction:column;overflow:hidden;
 }
+/* Soft glass orbs drifting behind the waiting/connecting screen
+   (transform/opacity only, compositor-friendly). Hidden once a
+   real video picture covers the screen, and in PiP/minimised. */
+.call-overlay::before,.call-overlay::after{content:"";position:absolute;border-radius:999px;pointer-events:none;z-index:0}
+.call-overlay::before{width:340px;height:340px;top:-120px;right:-110px;background:radial-gradient(circle at 32% 30%,rgba(125,211,252,.34),rgba(37,99,235,.10) 55%,transparent 72%);animation:callOrbFloat 9s ease-in-out infinite alternate}
+.call-overlay::after{width:280px;height:280px;bottom:-110px;left:-100px;background:radial-gradient(circle at 35% 32%,rgba(94,234,212,.30),rgba(13,148,136,.08) 55%,transparent 72%);animation:callOrbFloat 11s ease-in-out infinite alternate-reverse}
+@keyframes callOrbFloat{from{transform:translate3d(0,0,0) scale(1);opacity:.85}to{transform:translate3d(-26px,34px,0) scale(1.12);opacity:1}}
+.call-overlay.remote-video::before,.call-overlay.remote-video::after,.call-overlay.minimized::before,.call-overlay.minimized::after{display:none}
 .call-remote{position:absolute;top:0;right:0;width:100%;height:100%;object-fit:cover;background:#05080f;transition:transform .3s ease}
 .call-local{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;background:#1a1e26;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s ease}
 .call-local.mirror{transform:scaleX(-1)}
@@ -886,7 +898,7 @@ body.chat-open .ai-fab{display:none!important}
 .call-overlay.swapped .call-local{top:0;right:0;width:100%;height:100%;border-radius:0;border:0;z-index:1;cursor:default;touch-action:auto}
 .call-overlay.swapped .call-remote{top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;width:104px;height:139px;border-radius:12px;border:1px solid rgba(255,255,255,.4);z-index:4;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(min-width:768px){.call-overlay.swapped .call-remote{width:164px;height:219px}}
-.call-min-btn{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));left:1rem;z-index:6;width:46px;height:46px;min-height:46px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.32);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.call-min-btn{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));left:1rem;z-index:6;width:46px;height:46px;min-height:46px;border-radius:999px;background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid rgba(255,255,255,.38);box-shadow:0 8px 22px rgba(2,8,23,.35),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .call-min-btn:active{transform:scale(.94)}
 .call-pip-btn{left:1rem;top:calc(.8rem + 54px + env(safe-area-inset-top,0px))}
 .call-pip-btn.on{background:#f8fafc;color:#14171d}
@@ -1017,15 +1029,61 @@ body.call-floating .skel::after,body.call-floating .tdots i,body.call-floating .
 .call-center.top .call-name{font-size:1.15rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .call-center .call-name{font-size:1.7rem;font-weight:700}
 .call-center .call-status{color:#c3cad6;font-weight:600}
-.call-avatar-wrap{border-radius:9999px;padding:4px;border:1px solid rgba(255,255,255,.25)}
+.call-avatar-wrap{position:relative;border-radius:9999px;padding:4px;line-height:0;background:conic-gradient(from 210deg,#38bdf8,#2dd4bf,#2563eb,#38bdf8);box-shadow:0 18px 44px rgba(2,8,23,.5),0 0 0 6px rgba(125,211,252,.10),0 0 42px rgba(45,212,191,.35)}
+.call-avatar-wrap .avatar{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+/* Waiting / connecting: big name, sonar rings expanding from the
+   avatar, animated dots, glass info pills. Rings are transform +
+   opacity only; connecting runs them faster with a shimmer bar. */
+.call-overlay.phase-ringing-out .call-center,.call-overlay.phase-connecting .call-center{gap:.85rem}
+.call-overlay.phase-ringing-out .call-name,.call-overlay.phase-connecting .call-name{font-size:clamp(1.9rem,7.5vw,2.5rem);font-weight:800;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(2,8,23,.55);max-width:100%;overflow-wrap:anywhere}
+.call-overlay.phase-ringing-out .call-status,.call-overlay.phase-connecting .call-status{color:#dbeafe;font-size:1.02rem}
+.call-ring{position:absolute;inset:-4px;border-radius:9999px;border:2px solid rgba(94,234,212,.55);pointer-events:none;opacity:0}
+.call-overlay.phase-ringing-out .call-ring{animation:callSonar 2.6s cubic-bezier(.16,.6,.36,1) infinite}
+.call-overlay.phase-connecting .call-ring{border-color:rgba(125,211,252,.65);animation:callSonar 1.35s cubic-bezier(.16,.6,.36,1) infinite}
+.call-ring.r2{animation-delay:.85s!important}
+.call-ring.r3{animation-delay:1.7s!important}
+.call-overlay.phase-connecting .call-ring.r2{animation-delay:.45s!important}
+.call-overlay.phase-connecting .call-ring.r3{animation-delay:.9s!important}
+@keyframes callSonar{0%{transform:scale(1);opacity:.75}70%{opacity:.18}100%{transform:scale(1.85);opacity:0}}
+.call-overlay.phase-connecting .call-avatar-wrap{animation:callAvatarPulse 1.35s ease-in-out infinite}
+@keyframes callAvatarPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.call-dots{display:inline-flex;gap:3px;margin-left:5px;vertical-align:baseline}
+.call-dots i{width:5px;height:5px;border-radius:999px;background:#5eead4;animation:callDotBounce 1.2s ease-in-out infinite}
+.call-dots i:nth-child(2){animation-delay:.16s}
+.call-dots i:nth-child(3){animation-delay:.32s}
+@keyframes callDotBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+.call-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:100%}
+.call-badge{display:inline-flex;align-items:center;gap:.42rem;padding:.44rem .85rem;border-radius:999px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);border:1px solid rgba(186,230,253,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(2,8,23,.3);color:#e0f2fe;font-size:.84rem;font-weight:700;line-height:1.2}
+.call-badge .svgic{width:17px;height:17px;flex:none}
+.call-badge.kind{color:#99f6e4}
+.call-note{color:rgba(219,234,254,.78);font-size:.86rem;font-weight:600;line-height:1.5;max-width:24rem;margin:0}
+.call-connect-bar{position:relative;width:min(210px,60vw);height:5px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+.call-connect-bar i{position:absolute;top:0;left:0;width:45%;height:100%;border-radius:999px;background:linear-gradient(90deg,transparent,#5eead4,#38bdf8,transparent);animation:callShimmer 1.15s ease-in-out infinite}
+@keyframes callShimmer{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+/* Staggered entrance each time the waiting/connecting screen shows
+   (incl. the approved -> connecting transition). */
+.call-overlay.phase-ringing-out .call-center>*,.call-overlay.phase-connecting .call-center>*{animation:callCenterIn .5s cubic-bezier(.22,.9,.3,1) both}
+.call-overlay.phase-ringing-out .call-center>*:nth-child(2),.call-overlay.phase-connecting .call-center>*:nth-child(2){animation-delay:.07s}
+.call-overlay.phase-ringing-out .call-center>*:nth-child(3),.call-overlay.phase-connecting .call-center>*:nth-child(3){animation-delay:.14s}
+.call-overlay.phase-ringing-out .call-center>*:nth-child(4),.call-overlay.phase-connecting .call-center>*:nth-child(4){animation-delay:.21s}
+.call-overlay.phase-ringing-out .call-center>*:nth-child(n+5),.call-overlay.phase-connecting .call-center>*:nth-child(n+5){animation-delay:.28s}
+@keyframes callCenterIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  .call-overlay::before,.call-overlay::after,.call-ring,.call-dots i,.call-connect-bar i,
+  .call-overlay.phase-connecting .call-avatar-wrap,
+  .call-overlay.phase-ringing-out .call-center>*,.call-overlay.phase-connecting .call-center>*{animation:none!important}
+  .call-ring{display:none}
+}
 .call-controls{position:relative;z-index:3;display:flex;justify-content:center;gap:.85rem .7rem;flex-wrap:wrap;width:100%;max-width:620px;margin:0 auto;padding:1.1rem .8rem calc(1.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .call-ctrl{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:1 1 62px;min-width:0;max-width:88px}
-.call-btn{width:62px;height:62px;min-height:62px;border-radius:999px;border:1px solid rgba(255,255,255,.25);font-size:1.4rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff;padding:0}
+.call-btn{width:62px;height:62px;min-height:62px;border-radius:999px;border:1px solid rgba(255,255,255,.34);font-size:1.4rem;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 10px 26px rgba(2,8,23,.38),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;padding:0;transition:transform .16s ease}
 .call-btn:active{transform:scale(.94)}
-.call-btn.end{background:#dc2626;border-color:transparent}
+.call-btn.end{background:linear-gradient(160deg,#f87171,#dc2626 55%,#b91c1c);border-color:rgba(255,255,255,.4);box-shadow:0 12px 32px rgba(220,38,38,.5),0 0 26px rgba(239,68,68,.45),inset 0 1px 0 rgba(255,255,255,.45)}
 .call-btn.end .ph{display:inline-block;transform:rotate(135deg)}
-.call-btn.accept{background:#15803d;border-color:transparent}
+.call-btn.accept{background:linear-gradient(160deg,#4ade80,#16a34a 55%,#15803d);border-color:rgba(255,255,255,.4);box-shadow:0 12px 32px rgba(22,163,74,.5),inset 0 1px 0 rgba(255,255,255,.45)}
 .call-btn.off{background:#f8fafc;color:#14171d}
+.call-overlay.phase-ringing-out .call-btn.end{width:74px;height:74px;min-height:74px;font-size:1.65rem}
+.call-overlay.phase-ringing-out .call-btn-label{font-size:.86rem;font-weight:700;color:#fecaca}
 .call-btn-label{font-size:clamp(.56rem,2.5vw,.72rem);font-weight:600;color:#d6dce6;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
 .call-quality{display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.32rem .75rem;border-radius:999px;background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.2);color:#e8edf5;font-size:.8rem;font-weight:700;line-height:1.3}
 .cq-dot{flex:none;width:9px;height:9px;border-radius:999px;background:#22c55e}
@@ -1075,24 +1133,25 @@ body.pip-mode .call-audio-bg{display:none!important}
   z-index:130;width:min(540px,calc(100% - 20px));
   display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;
   padding:.7rem .8rem;border-radius:22px;color:#f2f4f7;
-  background:rgba(22,30,46,.94);
-  border:1px solid rgba(148,180,255,.28);
-  box-shadow:0 16px 40px rgba(2,8,23,.5);
+  background:linear-gradient(150deg,rgba(13,42,74,.92),rgba(8,51,68,.92));
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid rgba(125,211,252,.42);
+  box-shadow:0 16px 40px rgba(2,8,23,.5),0 0 30px rgba(45,212,191,.22),inset 0 1px 0 rgba(255,255,255,.28);
   overflow:hidden;animation:callBannerIn .22s ease both;
 }
 @keyframes callBannerIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
-.call-banner .cb-avatar{flex:none;border-radius:9999px;line-height:0}
+.call-banner .cb-avatar{flex:none;border-radius:9999px;line-height:0;padding:2.5px;background:conic-gradient(from 210deg,#38bdf8,#2dd4bf,#2563eb,#38bdf8);box-shadow:0 0 16px rgba(45,212,191,.45);animation:callAvatarPulse 1.6s ease-in-out infinite}
 .call-banner .cb-text{flex:1 1 150px;min-width:0}
 .call-banner .cb-title{font-weight:700;font-size:.95rem;line-height:1.3;overflow-wrap:anywhere}
-.call-banner .cb-sub{color:#9aa3b2;font-size:.8rem;font-weight:500;line-height:1.3;margin-top:.1rem}
+.call-banner .cb-sub{color:#a5d8e8;font-size:.8rem;font-weight:500;line-height:1.3;margin-top:.1rem}
 .call-banner .cb-actions{display:flex;gap:.45rem;flex:none;margin-left:auto}
 .call-banner .cb-btn{border:0;border-radius:999px;padding:.52rem .9rem;font-size:.86rem;font-weight:700;min-height:2.45rem;cursor:pointer}
-.call-banner .cb-approve{background:#15803d;color:#fff}
-.call-banner .cb-reject{background:transparent;color:#fca5a5;border:1px solid rgba(248,113,113,.5)}
+.call-banner .cb-approve{background:linear-gradient(160deg,#4ade80,#16a34a 55%,#15803d);color:#fff;box-shadow:0 8px 22px rgba(22,163,74,.5),inset 0 1px 0 rgba(255,255,255,.45)}
+.call-banner .cb-reject{background:linear-gradient(160deg,rgba(248,113,113,.22),rgba(220,38,38,.10));color:#fecaca;border:1px solid rgba(248,113,113,.55)}
 .call-banner .cb-timer{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#22c55e;transform-origin:left;animation:callBannerTimer linear forwards}
 @keyframes callBannerTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media(max-width:420px){.call-banner .cb-actions{width:100%;justify-content:flex-end}.bottomnav button .ic{width:2.35rem}}
-@media(prefers-reduced-motion:reduce){.call-banner{animation:none}.call-banner .cb-timer{display:none}}
+@media(prefers-reduced-motion:reduce){.call-banner{animation:none}.call-banner .cb-timer{display:none}.call-banner .cb-avatar{animation:none}}
 @media print{.call-banner{display:none!important}}
 @media print{.sidebar,.bottomnav,.topbar,.toast{display:none!important}.main{padding:0}}
 
@@ -3455,6 +3514,388 @@ body.call-floating .msgwrap .chat-pane.head-in .chat-body,
 body.call-floating .msgwrap .chat-pane.head-in .chat-inputbar,
 body.call-floating .msgwrap .chat-pane.pane-leaving .chat-panel{animation:none}
 
+/* ============================================================
+   Liquid-glass preview — five effects, original implementation:
+   1. Progressive blur: a short masked backdrop-blur strip hangs
+      below each top header (app top bar, landing head, the blue
+      Messages card edge, the filter-chip edge and the open-chat
+      header), strongest at the header edge and melting to
+      nothing, so content scrolling under it dissolves gradually
+      instead of hitting a hard line. Two stacked strips on the
+      app bar (wide soft + narrow strong) make the gradient.
+      Strips are 18–34px tall only, tint gradient stays as the
+      no-backdrop-filter fallback, and blur switches off on weak
+      phones (perf-lite) and while a call floats.
+   2. Search expand: the Messages search button morphs into the
+      search pill (clip-path opens leftwards from the button
+      side while the title and other header buttons shrink and
+      fade); Explore's search button grows the filter card out
+      of its corner. Closing reverses both.
+   3. Rubber banding: overscroll past the top/bottom of the
+      main lists (window scroll views + the chat list) follows
+      the finger at about half speed with a soft cap and springs
+      back on release (JS at the end of the script; transform
+      only, touch only, pull-to-refresh and chat scroll intact).
+   4. Origin-aware menus: overflow menus (chat header, student
+      profile) grow out of the tapped button and shrink back
+      into it; the message long-press sheet scales up from the
+      message bubble and back into it on Close/backdrop.
+   5. Toggle squash: Settings switch knobs stretch like a
+      droplet mid-slide (scaleX up, scaleY down) and settle.
+   Reduced motion / floating call: everything instant or static.
+   Navy/blue-teal only; no feature changes.
+   ============================================================ */
+:root{--pblur-tint:rgba(7,13,24,.52)}
+:root[data-theme="light"]{--pblur-tint:rgba(234,241,250,.58)}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){--pblur-tint:rgba(234,241,250,.58)}
+}
+/* --- 1. Progressive blur --- */
+.topbar,.landing-head{border-bottom-color:transparent;box-shadow:none}
+.topbar::after,.landing-head::after{content:"";position:absolute;left:0;right:0;top:100%;
+  height:34px;pointer-events:none;z-index:1;
+  background:linear-gradient(to bottom,var(--pblur-tint),transparent);
+  -webkit-backdrop-filter:blur(13px) saturate(1.35);backdrop-filter:blur(13px) saturate(1.35);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%)}
+.topbar::before,.landing-head::before{content:"";position:absolute;left:0;right:0;top:100%;
+  height:17px;pointer-events:none;z-index:1;
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,transparent 100%)}
+/* Blue Messages card edge + chip edge the rows melt under */
+.msgwrap .dm-hero{position:relative;z-index:2}
+.msgwrap .dm-hero::after{content:"";position:absolute;left:1.1rem;right:1.1rem;top:100%;
+  height:20px;pointer-events:none;z-index:1;border-radius:0 0 20px 20px;
+  background:linear-gradient(to bottom,rgba(13,143,196,.34),rgba(13,148,136,0));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,transparent 100%)}
+.msgwrap .chat-filters{position:relative;z-index:2}
+.msgwrap .chat-filters::after{content:"";position:absolute;left:0;right:0;top:100%;
+  height:24px;pointer-events:none;z-index:1;
+  background:linear-gradient(to bottom,rgba(12,12,14,.62),transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,transparent 100%)}
+/* Open-chat header edge: messages melt as they scroll up */
+.msgwrap .chat-panel .chat-head::after{content:"";position:absolute;left:0;right:0;top:100%;
+  height:26px;pointer-events:none;z-index:1;
+  background:linear-gradient(to bottom,rgba(23,110,205,.32),rgba(13,148,136,0));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,transparent 100%)}
+/* Weak phone / floating call: tint only, no blur to repaint */
+html.perf-lite .topbar::before,html.perf-lite .topbar::after,
+html.perf-lite .landing-head::before,html.perf-lite .landing-head::after,
+html.perf-lite .msgwrap .dm-hero::after,html.perf-lite .msgwrap .chat-filters::after,
+html.perf-lite .msgwrap .chat-panel .chat-head::after,
+body.call-floating .topbar::before,body.call-floating .topbar::after,
+body.call-floating .landing-head::before,body.call-floating .landing-head::after,
+body.call-floating .msgwrap .dm-hero::after,body.call-floating .msgwrap .chat-filters::after,
+body.call-floating .msgwrap .chat-panel .chat-head::after{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* --- 2. Search expand (Messages) --- */
+.msgwrap .dm-hero .dm-titlewrap,
+.msgwrap .dm-hero .dm-actions .frost-btn{
+  transition:transform .32s cubic-bezier(.32,.72,0,1),opacity .32s ease,background-color .2s ease}
+.msgwrap .dm-hero.search-open .dm-titlewrap{transform:scale(.93);opacity:.55;transform-origin:left center}
+.msgwrap .dm-hero.search-open .dm-actions .frost-btn:not(.dm-search-btn){
+  opacity:.3;transform:scale(.82);pointer-events:none}
+.msgwrap .dm-hero.search-open .dm-search-btn{background:rgba(255,255,255,.34);border-color:rgba(255,255,255,.55)}
+.msgwrap .dm-hero .chat-searchbar{display:grid;grid-template-rows:0fr;padding:0;opacity:0;
+  visibility:hidden;pointer-events:none;
+  transition:grid-template-rows .36s cubic-bezier(.32,.72,0,1),padding-top .36s cubic-bezier(.32,.72,0,1),
+    opacity .26s ease,visibility 0s linear .36s}
+.msgwrap .dm-hero.search-open .chat-searchbar{grid-template-rows:1fr;padding-top:.95rem;opacity:1;
+  visibility:visible;pointer-events:auto;transition-delay:0s}
+.msgwrap .dm-hero .chat-searchwrap{min-height:0;overflow:hidden;transform-origin:right center;
+  clip-path:inset(0 0 0 calc(100% - 46px) round 999px);
+  transform:translateY(-6px) scale(.97);opacity:.4;
+  transition:clip-path .38s cubic-bezier(.32,.72,0,1),transform .38s cubic-bezier(.32,.72,0,1),opacity .26s ease}
+.msgwrap .dm-hero.search-open .chat-searchwrap{clip-path:inset(0 0 0 0 round 999px);
+  transform:none;opacity:1}
+.msgwrap .dm-hero .chat-searchbar input{flex:1;min-width:0}
+.chat-search-close{flex:none;width:36px;height:36px;min-height:36px;border:0;border-radius:999px;
+  background:rgba(37,99,235,.12);color:#2563eb;display:inline-flex;align-items:center;
+  justify-content:center;padding:0;margin-right:-.45rem}
+.chat-search-close svg{width:17px;height:17px}
+.chat-search-close:active{transform:scale(.9)}
+/* --- 2. Search expand (Explore) --- */
+.explore-search-btn{position:relative;flex:none}
+.explore-search-btn .search-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;
+  border-radius:999px;background:#14b8a6;border:2px solid var(--bg)}
+.page-head .explore-search-btn{transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s ease,background-color .15s ease}
+.page-head.search-open .explore-search-btn{transform:scale(.8);opacity:.4}
+.explore-search-form{position:relative;transform-origin:top right}
+.explore-search-form.expanding{animation:searchExpand .38s cubic-bezier(.32,.72,0,1) both}
+.explore-search-form.expanding>*{animation:dmHeroItem .4s cubic-bezier(.32,.72,0,1) backwards}
+.explore-search-form.expanding>*:nth-child(2){animation-delay:.06s}
+.explore-search-form.expanding>*:nth-child(3){animation-delay:.12s}
+.explore-search-form.collapsing{animation:searchCollapse .26s cubic-bezier(.4,0,.2,1) both}
+@keyframes searchExpand{from{opacity:0;clip-path:inset(0 0 82% 68% round 24px);
+  transform:translateY(-8px) scale(.96)}
+  to{opacity:1;clip-path:inset(0 0 0 0 round 24px);transform:none}}
+@keyframes searchCollapse{from{opacity:1;clip-path:inset(0 0 0 0 round 24px);transform:none}
+  to{opacity:0;clip-path:inset(0 0 82% 68% round 24px);transform:translateY(-8px) scale(.96)}}
+
+/* --- 3. Rubber banding (JS-driven; transform only) --- */
+.chat-rows-inner{display:block}
+.rubbering{will-change:transform}
+
+/* --- 4. Origin-aware menus --- */
+@keyframes menuGrow{from{opacity:0;transform:scale(.55) translateY(-4px)}
+  to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes menuShrink{from{opacity:1;transform:scale(1) translateY(0)}
+  to{opacity:0;transform:scale(.55) translateY(-4px)}}
+.prof-menu-panel{transform-origin:calc(100% - 1.55rem) -.55rem;
+  animation:menuGrow .24s cubic-bezier(.22,1.25,.36,1) both}
+details.origin-closing .prof-menu-panel,
+details.origin-closing .chat-menu-panel{animation:menuShrink .17s cubic-bezier(.4,0,.2,1) both}
+.msgwrap .chat-head .ch-name{display:block}
+.msgwrap .chat-head .ch-main br{display:none}
+.chat-menu{position:relative;flex:none;display:flex}
+.chat-menu>summary{list-style:none;cursor:pointer}
+.chat-menu>summary::-webkit-details-marker{display:none}
+.chat-menu-panel{position:absolute;top:calc(100% + .6rem);right:0;z-index:50;min-width:13.5rem;
+  background:rgba(255,255,255,.97);color:#123653;border:1px solid rgba(255,255,255,.6);
+  border-radius:18px;box-shadow:0 18px 44px rgba(6,50,90,.35);padding:.45rem;
+  transform-origin:calc(100% - 1.4rem) -.6rem;
+  animation:menuGrow .24s cubic-bezier(.22,1.25,.36,1) both}
+.chat-menu-item{display:flex;align-items:center;gap:.65rem;width:100%;text-align:left;border:0;
+  background:transparent;color:#123653;border-radius:12px;padding:.72rem .8rem;
+  font-weight:650;font-size:.95rem;min-height:2.9rem}
+.chat-menu-item:hover{background:rgba(37,99,235,.09)}
+.chat-menu-item:active{transform:scale(.98)}
+.chat-menu-item .svgic{width:20px;height:20px;color:#2563eb}
+.modal.origin-sheet{will-change:transform,opacity;animation:none}
+
+/* --- 5. Toggle squash (droplet knob) --- */
+@keyframes knobSquashOn{0%{transform:translateX(0) scale(1,1)}
+  38%{transform:translateX(10.5px) scale(1.48,.7)}
+  72%{transform:translateX(21px) scale(.9,1.1)}
+  100%{transform:translateX(21px) scale(1,1)}}
+@keyframes knobSquashOff{0%{transform:translateX(21px) scale(1,1)}
+  38%{transform:translateX(10.5px) scale(1.48,.7)}
+  72%{transform:translateX(0) scale(.9,1.1)}
+  100%{transform:translateX(0) scale(1,1)}}
+.set-switch.squash-on .track::after,.set-switch-btn.squash-on .knob{
+  animation:knobSquashOn .4s cubic-bezier(.32,.72,0,1) both}
+.set-switch.squash-off .track::after,.set-switch-btn.squash-off .knob{
+  animation:knobSquashOff .4s cubic-bezier(.32,.72,0,1) both}
+
+/* Reduced motion / floating call: new effects instant or static */
+@media(prefers-reduced-motion:reduce){
+  .msgwrap .dm-hero .dm-titlewrap,.msgwrap .dm-hero .dm-actions .frost-btn,
+  .msgwrap .dm-hero .chat-searchbar,.msgwrap .dm-hero .chat-searchwrap,
+  .page-head .explore-search-btn{transition:none}
+  .explore-search-form.expanding,.explore-search-form.expanding>*,
+  .explore-search-form.collapsing,.prof-menu-panel,.chat-menu-panel,
+  details.origin-closing .prof-menu-panel,details.origin-closing .chat-menu-panel,
+  .set-switch.squash-on .track::after,.set-switch.squash-off .track::after,
+  .set-switch-btn.squash-on .knob,.set-switch-btn.squash-off .knob{animation:none}
+}
+:root[data-motion="reduced"] .msgwrap .dm-hero .dm-titlewrap,
+:root[data-motion="reduced"] .msgwrap .dm-hero .dm-actions .frost-btn,
+:root[data-motion="reduced"] .msgwrap .dm-hero .chat-searchbar,
+:root[data-motion="reduced"] .msgwrap .dm-hero .chat-searchwrap,
+:root[data-motion="reduced"] .page-head .explore-search-btn,
+body.call-floating .msgwrap .dm-hero .dm-titlewrap,
+body.call-floating .msgwrap .dm-hero .dm-actions .frost-btn,
+body.call-floating .msgwrap .dm-hero .chat-searchbar,
+body.call-floating .msgwrap .dm-hero .chat-searchwrap,
+body.call-floating .page-head .explore-search-btn{transition:none}
+:root[data-motion="reduced"] .explore-search-form.expanding,
+:root[data-motion="reduced"] .explore-search-form.expanding>*,
+:root[data-motion="reduced"] .explore-search-form.collapsing,
+:root[data-motion="reduced"] .prof-menu-panel,
+:root[data-motion="reduced"] .chat-menu-panel,
+:root[data-motion="reduced"] details.origin-closing .prof-menu-panel,
+:root[data-motion="reduced"] details.origin-closing .chat-menu-panel,
+:root[data-motion="reduced"] .set-switch.squash-on .track::after,
+:root[data-motion="reduced"] .set-switch.squash-off .track::after,
+:root[data-motion="reduced"] .set-switch-btn.squash-on .knob,
+:root[data-motion="reduced"] .set-switch-btn.squash-off .knob,
+body.call-floating .explore-search-form.expanding,
+body.call-floating .explore-search-form.expanding>*,
+body.call-floating .explore-search-form.collapsing,
+body.call-floating .prof-menu-panel,body.call-floating .chat-menu-panel,
+body.call-floating details.origin-closing .prof-menu-panel,
+body.call-floating details.origin-closing .chat-menu-panel,
+body.call-floating .set-switch.squash-on .track::after,
+body.call-floating .set-switch.squash-off .track::after,
+body.call-floating .set-switch-btn.squash-on .knob,
+body.call-floating .set-switch-btn.squash-off .knob{animation:none}
+
+/* ============================================================
+   Frosted-glass menus: the chat ⋯ menu, the student-profile
+   ⋯ menu, the message long-press sheet and the attachment
+   sheet are translucent glass — backdrop blur + saturate so
+   the chat/page behind visibly melts, a bright top edge, a
+   thin light border and a soft shadow. Origin-aware grow/
+   shrink (menuGrow/menuShrink above) is untouched. Where
+   backdrop-filter is unsupported, on weak phones (perf-lite),
+   while a call floats, or when the user prefers reduced
+   transparency, the same surfaces go near-opaque instead.
+   ============================================================ */
+:root{
+  --menu-glass:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04)),rgba(13,21,37,.56);
+  --menu-glass-solid:rgba(15,24,41,.96);
+  --menu-border:rgba(255,255,255,.24);
+  --menu-row:rgba(255,255,255,.09);
+  --menu-row-hover:rgba(255,255,255,.17);
+  --menu-text:#f2f6fc;
+  --menu-danger:#f87171;
+  --menu-dim:rgba(4,10,20,.34);
+}
+:root[data-theme="light"]{
+  --menu-glass:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34)),rgba(255,255,255,.46);
+  --menu-glass-solid:rgba(255,255,255,.96);
+  --menu-border:rgba(255,255,255,.78);
+  --menu-row:rgba(255,255,255,.42);
+  --menu-row-hover:rgba(255,255,255,.68);
+  --menu-text:#10233c;
+  --menu-danger:#dc2626;
+  --menu-dim:rgba(30,50,80,.30);
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    --menu-glass:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34)),rgba(255,255,255,.46);
+    --menu-glass-solid:rgba(255,255,255,.96);
+    --menu-border:rgba(255,255,255,.78);
+    --menu-row:rgba(255,255,255,.42);
+    --menu-row-hover:rgba(255,255,255,.68);
+    --menu-text:#10233c;
+    --menu-danger:#dc2626;
+    --menu-dim:rgba(30,50,80,.30);
+  }
+}
+/* The open-chat header is transparent over the blue panel, so
+   its own backdrop blur did nothing visible — but it made the
+   header a backdrop root, which would stop the ⋯ menu inside
+   it from blurring the messages below. Drop it; the header
+   edge melt strip (::after) keeps its own blur. */
+.msgwrap .chat-panel .chat-head{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* --- Chat ⋯ menu: light frost over the blue panel --- */
+.chat-menu-panel{
+  max-width:min(17.5rem,calc(100vw - 2.5rem));
+  background:linear-gradient(160deg,rgba(255,255,255,.66),rgba(255,255,255,.40));
+  -webkit-backdrop-filter:blur(24px) saturate(1.7) brightness(1.05);
+  backdrop-filter:blur(24px) saturate(1.7) brightness(1.05);
+  border:1px solid rgba(255,255,255,.65);border-radius:22px;padding:.5rem;
+  box-shadow:0 22px 50px rgba(4,42,80,.38),inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(255,255,255,.25);
+  color:#0b2c4a}
+.chat-menu[open]>summary{background:rgba(255,255,255,.34);border-color:rgba(255,255,255,.6)}
+.chat-menu-item{color:#0b2c4a;font-weight:700;border-radius:15px;
+  transition:background-color .15s ease,transform .12s ease}
+.chat-menu-item:hover{background:rgba(255,255,255,.58);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.chat-menu-item:active{background:rgba(255,255,255,.74);transform:scale(.97)}
+.chat-menu-item:focus-visible{outline:2px solid rgba(11,44,74,.65);outline-offset:-2px}
+.chat-menu-item .svgic{width:20px;height:20px;padding:6px;box-sizing:content-box;
+  border-radius:11px;background:rgba(37,99,235,.16);flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.chat-menu-item:nth-child(2) .svgic{background:rgba(34,197,94,.20)}
+.chat-menu-item:nth-child(3) .svgic{background:rgba(13,148,136,.20)}
+.chat-menu-item:nth-child(4) .svgic{background:rgba(100,116,139,.20)}
+
+/* --- Student-profile ⋯ menu: theme glass over the page --- */
+.prof-menu-panel{
+  max-width:min(17.5rem,calc(100vw - 2.5rem));
+  background:var(--menu-glass);
+  -webkit-backdrop-filter:blur(22px) saturate(1.65);
+  backdrop-filter:blur(22px) saturate(1.65);
+  border:1px solid var(--menu-border);border-radius:22px;padding:.5rem;
+  box-shadow:0 22px 50px rgba(2,8,23,.34),inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -1px 0 rgba(255,255,255,.10);
+  color:var(--menu-text)}
+.prof-menu-item{color:var(--menu-text);font-weight:700;border-radius:15px;
+  transition:background-color .15s ease,transform .12s ease}
+.prof-menu-item:hover{background:var(--menu-row-hover);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.prof-menu-item:active{background:var(--menu-row-hover);transform:scale(.97)}
+.prof-menu-item:focus-visible{outline:2px solid var(--accent-500,#2563eb);outline-offset:-2px}
+.prof-menu-item.danger{color:var(--menu-danger)}
+.prof-menu-item .svgic{width:20px;height:20px;padding:6px;box-sizing:content-box;
+  border-radius:11px;background:rgba(244,63,94,.16);flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.prof-menu-item:nth-child(2) .svgic{background:rgba(220,38,38,.18)}
+
+/* --- Message long-press sheet: glass modal + glass rows --- */
+.modal-bg:has(>.modal .msg-opt-list){background:var(--menu-dim)}
+.modal:has(.msg-opt-list){
+  background:var(--menu-glass);
+  -webkit-backdrop-filter:blur(26px) saturate(1.65);
+  backdrop-filter:blur(26px) saturate(1.65);
+  border:1px solid var(--menu-border);
+  box-shadow:0 26px 60px rgba(2,8,23,.42),inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 -1px 0 rgba(255,255,255,.10);
+  color:var(--menu-text)}
+.modal:has(.msg-opt-list) .reaction-bar{background:var(--menu-row);
+  border:1px solid var(--menu-border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.modal:has(.msg-opt-list) .reaction-btn:hover{background:var(--menu-row-hover)}
+.modal:has(.msg-opt-list) .msg-opt{background:var(--menu-row);
+  border:1px solid var(--menu-border);color:var(--menu-text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30);
+  transition:background-color .15s ease,transform .12s ease}
+.modal:has(.msg-opt-list) .msg-opt:hover:not(:disabled){background:var(--menu-row-hover)}
+.modal:has(.msg-opt-list) .msg-opt:active:not(:disabled){transform:scale(.98)}
+.modal:has(.msg-opt-list) .msg-opt.danger{color:var(--menu-danger);
+  border-color:rgba(248,113,113,.45)}
+.modal:has(.msg-opt-list) .msg-opt .mo-ic{padding:.5rem;border-radius:12px;
+  background:rgba(13,148,136,.18);flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.modal:has(.msg-opt-list) .msg-opt:nth-child(2) .mo-ic{background:rgba(56,189,248,.20)}
+.modal:has(.msg-opt-list) .msg-opt:nth-child(3) .mo-ic{background:rgba(245,158,11,.20)}
+.modal:has(.msg-opt-list) .msg-opt.danger .mo-ic{background:rgba(220,38,38,.18)}
+.modal:has(.msg-opt-list) .reaction-who{background:var(--menu-row);
+  border:1px solid var(--menu-border)}
+
+/* --- Attachment sheet: frosted cards on the blue panel --- */
+.msgwrap .chat-panel .attach-opt{
+  min-width:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.38));
+  -webkit-backdrop-filter:blur(20px) saturate(1.6) brightness(1.04);
+  backdrop-filter:blur(20px) saturate(1.6) brightness(1.04);
+  border:1px solid rgba(255,255,255,.62);border-radius:20px;color:#0b2c4a;
+  box-shadow:0 14px 30px rgba(4,42,80,.25),inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(255,255,255,.25);
+  transition:background-color .15s ease,transform .12s ease}
+.msgwrap .chat-panel .attach-opt:hover:not(:disabled){
+  background:linear-gradient(160deg,rgba(255,255,255,.80),rgba(255,255,255,.56))}
+.msgwrap .chat-panel .attach-opt:active:not(:disabled){transform:scale(.97)}
+.msgwrap .chat-panel .attach-opt .ao-ic{border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.msgwrap .chat-panel .attach-opt .ao-cam{background:rgba(244,63,94,.22)}
+.msgwrap .chat-panel .attach-opt .ao-photos{background:rgba(56,189,248,.26)}
+.msgwrap .chat-panel .attach-opt .ao-files{background:rgba(245,158,11,.26)}
+
+/* --- Fallbacks: near-opaque, no blur to repaint --- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .chat-menu-panel{background:rgba(255,255,255,.96)}
+  .prof-menu-panel,.modal:has(.msg-opt-list){background:var(--menu-glass-solid)}
+  .msgwrap .chat-panel .attach-opt{background:rgba(255,255,255,.95)}
+}
+html.perf-lite .chat-menu-panel,body.call-floating .chat-menu-panel{
+  background:rgba(255,255,255,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.perf-lite .prof-menu-panel,body.call-floating .prof-menu-panel,
+html.perf-lite .modal:has(.msg-opt-list),body.call-floating .modal:has(.msg-opt-list){
+  background:var(--menu-glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.perf-lite .msgwrap .chat-panel .attach-opt,
+body.call-floating .msgwrap .chat-panel .attach-opt{
+  background:rgba(255,255,255,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(prefers-reduced-transparency:reduce){
+  .chat-menu-panel{background:rgba(255,255,255,.96);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .prof-menu-panel,.modal:has(.msg-opt-list){background:var(--menu-glass-solid);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .msgwrap .chat-panel .attach-opt{background:rgba(255,255,255,.95);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+}
 </style>
 </head>
 <body>
@@ -5357,17 +5798,24 @@ function viewExplore(){
     if(f.mode==="paid"&&!sk.some(function(s){return s.offersPaid;}))return false;
     return true;
   });
+  var hasFilters=!!(f.q||f.cat||f.level||f.mode||f.city);
+  var searchOpen=ui.exploreSearchOpen===true||(ui.exploreSearchOpen===undefined&&hasFilters);
   return '<div class="view stack">'
-  +pageHead("Explore Students","Search by name, Student ID, school, skill or city. Verified badges and ratings help you pick a teacher you can trust.")
-  +'<form data-form="explore" class="card solid stack" style="gap:.8rem">'
-  +field("Search",textInput("q",f.q,"Name, Student ID (SS-1), school, skill…"))
-  +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
-  +field("Category",selectInput("cat",[["","All categories"]].concat(db.categories),f.cat))
-  +field("Level",selectInput("level",[["","All levels"],"Beginner","Intermediate","Advanced"],f.level))
-  +field("Learning type",selectInput("mode",[["","Exchange + Paid"],["exchange","Skill Exchange (Free)"],["paid","Paid Learning"]],f.mode))
-  +field("City",selectInput("city",[["","All cities"]].concat(cities),f.city))+'</div>'
-  +'<div class="row"><button class="btn btn-p" type="submit">'+ic("search")+' Search</button><button class="btn btn-o" type="button" data-act="explore-clear">Clear filters</button>'
-  +'<span class="dim small">'+list.length+' student(s) found</span></div></form>'
+  +pageHead("Explore Students","Search by name, Student ID, school, skill or city. Verified badges and ratings help you pick a teacher you can trust.",
+    '<button type="button" class="iconbtn explore-search-btn" data-act="explore-search-toggle" aria-label="Search and filter students" aria-expanded="'+(searchOpen?"true":"false")+'">'+ic("search")+(hasFilters?'<span class="search-dot" aria-hidden="true"></span>':"")+'</button>',
+    searchOpen?"search-open":"")
+  +(searchOpen
+    ?'<form data-form="explore" class="card solid stack explore-search-form" style="gap:.8rem">'
+    +field("Search",textInput("q",f.q,"Name, Student ID (SS-1), school, skill…"))
+    +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
+    +field("Category",selectInput("cat",[["","All categories"]].concat(db.categories),f.cat))
+    +field("Level",selectInput("level",[["","All levels"],"Beginner","Intermediate","Advanced"],f.level))
+    +field("Learning type",selectInput("mode",[["","Exchange + Paid"],["exchange","Skill Exchange (Free)"],["paid","Paid Learning"]],f.mode))
+    +field("City",selectInput("city",[["","All cities"]].concat(cities),f.city))+'</div>'
+    +'<div class="row"><button class="btn btn-p" type="submit">'+ic("search")+' Search</button><button class="btn btn-o" type="button" data-act="explore-clear">Clear filters</button>'
+    +'<span class="dim small">'+list.length+' student(s) found</span>'
+    +'<button class="btn btn-g" type="button" data-act="explore-search-toggle" style="margin-left:auto">Close</button></div></form>'
+    :"")
   +(list.length?'<div class="grid g3">'+list.slice(0,ui.exploreLimit).map(function(u){return profileCard(u);}).join("")+'</div>'
     +showMoreBtn("explore",Math.min(ui.exploreLimit,list.length),list.length,"students")
     :publicUsers(m.id).length?emptyState("search","No students match your search","Try a different skill, city or category — or clear the filters.",'<button class="btn btn-p" data-act="explore-clear">Clear filters</button>')
@@ -8394,21 +8842,24 @@ function viewMessages(){
   /* Square blue→teal gradient header card: heading, frosted
  buttons, search pill and the story avatar row live inside it;
  the charcoal filter chips + conversation list stay below. */
+  var chatSearchOpen=!!(ui.chatSearchOpen||ui.chatSearch);
   var listHtml='<div class="msg-list">'
-    +'<div class="dm-hero">'
+    +'<div class="dm-hero'+(chatSearchOpen?" search-open":"")+'">'
     +'<div class="dm-topbar"><span class="dm-titlewrap"><span class="dm-title">Chats</span>'
     +(onlineNow?'<span class="dm-sub">'+onlineNow+' online now</span>':"")
     +'</span>'
     +'<span class="dm-actions">'
+    +'<button type="button" class="frost-btn dm-search-btn" data-act="chat-search-toggle" aria-label="Search chats" aria-expanded="'+(chatSearchOpen?"true":"false")+'">'+igIcon("search")+'</button>'
     +'<button type="button" class="frost-btn" data-act="dm-new" aria-label="New message">'+igIcon("edit")+'</button>'
     +'<button type="button" class="frost-btn" data-act="go" data-view="requests" aria-label="Connection requests'+(pendingReq?", "+pendingReq+" pending":"")+'">'+igIcon("dots")+(pendingReq?'<span class="req-dot" aria-hidden="true"></span>':"")+'</button>'
     +'</span></div>'
     +'<form data-form="chat-search" class="chat-searchbar" role="search"><span class="chat-searchwrap">'+igIcon("search")
-    +'<input id="chat-search" name="q" type="search" placeholder="Search chats" value="'+esc(ui.chatSearch||"")+'" autocomplete="off" aria-label="Search chats"></span></form>'
+    +'<input id="chat-search" name="q" type="search" placeholder="Search chats" value="'+esc(ui.chatSearch||"")+'" autocomplete="off" aria-label="Search chats"'+(chatSearchOpen?"":' tabindex="-1"')+'>'
+    +'<button type="button" class="chat-search-close" data-act="chat-search-close" aria-label="Close search"'+(chatSearchOpen?"":' tabindex="-1"')+'>'+igIcon("x")+'</button></span></form>'
     +activeHtml
     +'</div>'
     +filtersHtml
-    +'<div class="chat-rows">'+rowsHtml+'</div></div>';
+    +'<div class="chat-rows"><div class="chat-rows-inner">'+rowsHtml+'</div></div></div>';
   var chatHtml="";
   if(chat){
     var msgs=db.messages.filter(function(x){return ((x.fromId===m.id&&x.toId===chat.id)||(x.fromId===chat.id&&x.toId===m.id))&&!msgHiddenForMe(x,m.id);})
@@ -8441,7 +8892,13 @@ function viewMessages(){
     +avatar(chat,48)
     +'<button class="ch-main" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile"><span class="ch-name">'+esc(chat.fullName)+'</span><br><span class="ch-sub" id="chat-presence">'+(isTypingPeer(chat.id)?'<span class="typing-text">'+typingLabel(typingKindOf(chat.id))+typingDotsHtml()+'</span>':igPresence(chat))+'</span></button>'
     +callPairHtml(chat,"head")
-    +'<button class="ig-head-btn" data-act="view-student" data-id="'+chat.id+'" aria-label="View '+esc(chat.fullName)+' profile">'+igIcon("dots")+'</button></div>'
+    +'<details class="chat-menu"><summary class="ig-head-btn" aria-label="More options for '+esc(chat.fullName)+'" title="More options">'+igIcon("dots")+'</summary>'
+    +'<div class="chat-menu-panel" role="menu">'
+    +'<button type="button" class="chat-menu-item" role="menuitem" data-act="view-student" data-id="'+chat.id+'">'+ic("user")+' View profile</button>'
+    +'<button type="button" class="chat-menu-item" role="menuitem" data-act="call-voice" data-id="'+chat.id+'">'+ic("phone")+' Voice call</button>'
+    +'<button type="button" class="chat-menu-item" role="menuitem" data-act="call-video" data-id="'+chat.id+'">'+ic("video")+' Video call</button>'
+    +'<button type="button" class="chat-menu-item" role="menuitem" data-act="chat-back">'+ic("back")+' Back to chats</button>'
+    +'</div></details></div>'
     +'<div class="chatlog chat-body" id="chatlog">'+bodyHtml+'</div>'
     +replyBarHtml(m,chat)
     +editBarHtml(m,chat)
@@ -12340,11 +12797,11 @@ function showCallUI(){
   +(cs.phase==="ringing-out"?"":'<button type="button" class="call-float-btn'+(cs.muted?" off":"")+'" id="call-float-mute" data-act="call-mute" aria-label="'+(cs.muted?"Unmute":"Mute")+'">'+ic(cs.muted?"micOff":"mic")+'</button>')
   +'<button type="button" class="call-float-btn end" data-act="call-end" aria-label="'+(cs.phase==="ringing-out"?"Cancel request":"End call")+'"><span class="ph">'+ic("phone")+'</span></button></div>'
   +'<div class="call-center'+(cs.phase==="active"&&showVideo?" top":"")+'">'
-  +(showCenter&&peer?'<span class="call-avatar-wrap">'+avatar(peer,110)+'</span>':"")
+  +(showCenter&&peer?'<span class="call-avatar-wrap">'+((cs.phase==="ringing-out"||cs.phase==="connecting")?'<span class="call-ring" aria-hidden="true"></span><span class="call-ring r2" aria-hidden="true"></span><span class="call-ring r3" aria-hidden="true"></span>':"")+avatar(peer,110)+'</span>':"")
   +'<p class="call-name">'+esc(cs.peerName)+'</p>'
   +(cs.phase==="active"
       ?'<p class="call-status"><span id="call-timer">'+fmtCallDuration(cs.connectedAt?(now()-cs.connectedAt)/1000:0)+'</span> · '+(cs.sharing?ic("monitor")+" Sharing your screen":cs.kind==="video"?ic("video")+" Video call":ic("phone")+" Voice call")+'</p>'
-      :'<p class="call-status" id="call-status">'+esc(statusText)+'</p>')
+      :'<p class="call-status" id="call-status">'+esc(statusText.replace(/…$/,""))+((cs.phase==="ringing-out"||cs.phase==="connecting")?'<span class="call-dots" aria-hidden="true"><i></i><i></i><i></i></span>':"")+'</p>')
   +(cs.phase==="active"
       ?'<p class="call-quality" id="call-quality" role="status" aria-label="Connection quality"><span class="cq-dot '
         +(CALL_QUALITY_LEVELS[cs.qualityLevel||0].name)+'" id="call-quality-dot"></span><span id="call-quality-text">'
@@ -12355,7 +12812,15 @@ function showCallUI(){
   +'<div class="call-weak" id="call-weak-notice" style="display:'+((cs.qualityLevel>=3&&cs.kind==="video"&&!cs.sharing&&!userCameraOff(cs))?"block":"none")+'">'
   +'<p>Weak network — video quality is lowered so your voice stays clear. Your camera stays on.</p></div>'
   +(cs.phase==="ringing-in"?'<p class="call-status" style="font-size:.85rem">The call will connect only after you approve it. When you approve, '+(cs.kind==="video"?"camera + mic":"mic")+' permission will be requested.</p>':"")
-  +(cs.phase==="ringing-out"?'<p class="call-status" style="font-size:.85rem">The call will connect as soon as it is approved — until then your '+(cs.kind==="video"?"camera/mic":"mic")+' stays off.</p>':"")
+  +((cs.phase==="ringing-out"||cs.phase==="connecting")
+      ?'<div class="call-badges"><span class="call-badge kind">'+ic(cs.kind==="video"?"video":"phone")+(cs.kind==="video"?"Video call":"Voice call")+'</span>'
+        +(cs.phase==="ringing-out"
+          ?'<span class="call-badge">'+ic("micOff")+(cs.kind==="video"?"Camera & mic off until approved":"Mic off until approved")+'</span>'
+          :'<span class="call-badge">'+ic("checkCircle")+'Approved</span>')
+        +'</div>'
+        +(cs.phase==="connecting"?'<div class="call-connect-bar" aria-hidden="true"><i></i></div>':"")
+        +(cs.phase==="ringing-out"?'<p class="call-note">The call will connect as soon as it is approved.</p>':"")
+      :"")
   +'</div>'
   +'<div class="call-controls" id="call-controls">'+callControlsHtml()+'</div>'
   +'</div>';
@@ -14784,6 +15249,348 @@ document.addEventListener("visibilitychange",function(){
     if(Date.now()-updateState.lastCheckAt>12*60*60*1000)checkForAppUpdate({});
   }catch(e){}
 });
+
+/* ---------- Liquid-glass preview interactions ----------
+   Search expand, origin-aware menus, toggle squash and rubber
+   banding. Transform/opacity/clip only, rAF-batched where a
+   finger drives it. dockReduced() (reduced motion or a floating
+   call) makes every effect instant/static. Original code. */
+(function(){
+  function reduced(){try{return dockReduced();}catch(e){return false;}}
+
+  /* --- 2. Search expand: Messages pill morphs from its button --- */
+  function openChatSearch(focus){
+    var hero=document.querySelector(".msgwrap .dm-hero");
+    if(!hero)return false;
+    ui.chatSearchOpen=true;
+    hero.classList.add("search-open");
+    var btn=hero.querySelector(".dm-search-btn");
+    if(btn)btn.setAttribute("aria-expanded","true");
+    var input=document.getElementById("chat-search");
+    var close=hero.querySelector(".chat-search-close");
+    if(close)close.removeAttribute("tabindex");
+    if(input){
+      input.removeAttribute("tabindex");
+      if(focus!==false){
+        /* After the tap's own focus settles; reduced = near-instant. */
+        setTimeout(function(){if(document.contains(input))input.focus();},reduced()?30:210);
+      }
+    }
+    return true;
+  }
+  function closeChatSearch(){
+    var hero=document.querySelector(".msgwrap .dm-hero");
+    ui.chatSearchOpen=false;
+    if(hero){
+      hero.classList.remove("search-open");
+      var btn=hero.querySelector(".dm-search-btn");
+      if(btn)btn.setAttribute("aria-expanded","false");
+      var input=document.getElementById("chat-search");
+      if(input){input.setAttribute("tabindex","-1");if(document.activeElement===input)input.blur();}
+      var close=hero.querySelector(".chat-search-close");
+      if(close)close.setAttribute("tabindex","-1");
+    }
+    if(ui.chatSearch){
+      var q=ui.chatSearch;
+      /* Let the pill shrink back into the button, then unfilter. */
+      setTimeout(function(){
+        if(!ui.chatSearchOpen&&ui.chatSearch===q){
+          ui.chatSearch="";ui.chatListLimit=50;render();
+        }
+      },reduced()?0:300);
+    }
+  }
+  /* --- 2. Search expand: Explore card grows from its button --- */
+  function toggleExploreSearch(){
+    var form=document.querySelector(".explore-search-form");
+    if(form){
+      ui.exploreSearchOpen=false;
+      var head=document.querySelector(".page-head.search-open");
+      if(head)head.classList.remove("search-open");
+      if(reduced()){render();return;}
+      form.classList.add("collapsing");
+      setTimeout(function(){
+        if(ui.exploreSearchOpen===false&&ui.view==="explore")render();
+      },260);
+    }else{
+      ui.exploreSearchOpen=true;
+      render();
+      var f2=document.querySelector(".explore-search-form");
+      if(f2&&!reduced()){
+        f2.classList.add("expanding");
+        setTimeout(function(){f2.classList.remove("expanding");},470);
+      }
+      var q=document.querySelector('.explore-search-form [name="q"]');
+      if(q)setTimeout(function(){if(document.contains(q))q.focus();},reduced()?30:230);
+    }
+  }
+  document.addEventListener("click",function(e){
+    var el=e.target&&e.target.closest?e.target.closest("[data-act]"):null;
+    if(!el)return;
+    var act=el.getAttribute("data-act");
+    if(act==="chat-search-toggle"){
+      e.preventDefault();e.stopPropagation();
+      if(ui.chatSearchOpen||document.querySelector(".dm-hero.search-open"))closeChatSearch();
+      else openChatSearch(true);
+    }else if(act==="chat-search-close"){
+      e.preventDefault();e.stopPropagation();closeChatSearch();
+    }else if(act==="dm-new"&&document.querySelector(".msgwrap .dm-hero")){
+      /* New message = find a person: morph the search pill open. */
+      e.preventDefault();e.stopPropagation();openChatSearch(true);
+    }else if(act==="explore-search-toggle"){
+      e.preventDefault();e.stopPropagation();toggleExploreSearch();
+    }
+  },true);
+
+  /* --- 4. Origin-aware overflow menus (chat header + profile) --- */
+  function closeOriginMenu(d,animate){
+    if(!d||!d.hasAttribute("open"))return;
+    if(!animate||reduced()){
+      d.removeAttribute("open");d.classList.remove("origin-closing");return;
+    }
+    if(d.classList.contains("origin-closing"))return;
+    d.classList.add("origin-closing");
+    setTimeout(function(){
+      d.removeAttribute("open");d.classList.remove("origin-closing");
+    },175);
+  }
+  document.addEventListener("click",function(e){
+    if(!e.target||typeof e.target.closest!=="function")return;
+    var summary=e.target.closest("details.prof-menu>summary,details.chat-menu>summary");
+    if(summary){
+      var d=summary.parentElement;
+      if(d.hasAttribute("open")){
+        /* Close back into the button instead of vanishing. */
+        e.preventDefault();e.stopPropagation();closeOriginMenu(d,true);
+      }
+      return; /* opening stays native; CSS grows it from the button */
+    }
+    var menus=document.querySelectorAll("details.prof-menu[open],details.chat-menu[open]");
+    if(!menus.length)return;
+    var interactive=e.target.closest("button,a,input,select,textarea,summary,[data-act]");
+    menus.forEach(function(m){
+      if(m.contains(e.target))return;
+      if(interactive){
+        /* Let the tapped control keep its action. The profile menu
+           already closes instantly via its existing handler; the
+           chat menu closes here. */
+        if(m.classList.contains("chat-menu"))closeOriginMenu(m,false);
+      }else closeOriginMenu(m,true);
+    });
+  },true);
+  document.addEventListener("click",function(e){
+    var item=e.target&&e.target.closest?e.target.closest(".chat-menu-panel button"):null;
+    if(!item)return;
+    var d=item.closest("details.chat-menu");
+    if(d)setTimeout(function(){closeOriginMenu(d,false);},0);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Escape")return;
+    document.querySelectorAll("details.prof-menu[open],details.chat-menu[open]")
+      .forEach(function(d){closeOriginMenu(d,true);});
+  });
+
+  /* --- 4. Message long-press sheet grows from the bubble --- */
+  var lastBubble={rect:null,at:0};
+  function noteBubble(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-msg-id]"):null;
+    if(b){try{lastBubble={rect:b.getBoundingClientRect(),at:Date.now()};}catch(err){}}
+  }
+  document.addEventListener("pointerdown",noteBubble,true);
+  document.addEventListener("contextmenu",noteBubble,true);
+  function applySheetOrigin(){
+    var modal=document.querySelector("#overlay .modal");
+    if(!modal||modal.classList.contains("origin-sheet"))return;
+    if(!modal.querySelector(".msg-opt-list"))return;
+    if(!lastBubble.rect||Date.now()-lastBubble.at>1500)return;
+    var r=lastBubble.rect,mr=modal.getBoundingClientRect();
+    modal.classList.add("origin-sheet");
+    /* Origin at the bubble, clamped so a far-away bubble gives a
+       clear grow-from direction without the sheet flying. */
+    var ox=Math.max(0,Math.min(mr.width,(r.left+r.width/2)-mr.left));
+    var oy=Math.max(-140,Math.min(mr.height+80,(r.top+r.height/2)-mr.top));
+    modal.style.transformOrigin=ox+"px "+oy+"px";
+    if(reduced()||!modal.animate)return;
+    modal.animate([
+      {transform:"scale(.62)",opacity:0},
+      {transform:"scale(1.02)",opacity:1,offset:.72},
+      {transform:"scale(1)",opacity:1}
+    ],{duration:300,easing:"cubic-bezier(.22,1.15,.36,1)"});
+  }
+  var overlay=document.getElementById("overlay");
+  if(overlay&&window.MutationObserver)
+    new MutationObserver(applySheetOrigin).observe(overlay,{childList:true});
+  var sheetClosing=false;
+  document.addEventListener("click",function(e){
+    var modal=document.querySelector("#overlay .modal.origin-sheet");
+    if(!modal||sheetClosing||reduced()||!modal.animate)return;
+    var closeBtn=e.target&&e.target.closest?e.target.closest('[data-act="close-modal"]'):null;
+    var backdrop=e.target&&e.target.classList&&e.target.classList.contains("modal-bg")?e.target:null;
+    if(!closeBtn&&!backdrop)return;
+    /* Shrink back into the message bubble, then really close.
+       Option taps (Reply/Edit/Copy…) keep their instant path. */
+    e.preventDefault();e.stopPropagation();
+    sheetClosing=true;
+    var anim=modal.animate([
+      {transform:"scale(1)",opacity:1},
+      {transform:"scale(.62)",opacity:0}
+    ],{duration:190,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+    var done=function(){if(!sheetClosing)return;sheetClosing=false;closeModal();};
+    if(anim)anim.onfinish=done;
+    setTimeout(done,250);
+  },true);
+
+  /* --- 5. Toggle squash: droplet knob on Settings switches --- */
+  function squash(el,on){
+    if(!el||reduced())return;
+    el.classList.remove("squash-on","squash-off");
+    void el.offsetWidth;
+    el.classList.add(on?"squash-on":"squash-off");
+    setTimeout(function(){el.classList.remove("squash-on","squash-off");},470);
+  }
+  document.addEventListener("change",function(e){
+    var input=e.target;
+    if(!input||input.type!=="checkbox"||!input.closest)return;
+    var sw=input.closest(".set-switch");
+    if(sw)squash(sw,input.checked);
+  });
+  /* Appear-offline re-renders on tap, so replay the squash on the
+     fresh knob (it starts from the old side in the keyframes). */
+  var pendingSquash=null;
+  document.addEventListener("click",function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('[data-act="toggle-online"]'):null;
+    if(!btn||reduced())return;
+    var swb=btn.querySelector(".set-switch-btn");
+    if(swb)pendingSquash={on:!swb.classList.contains("on"),at:Date.now()};
+  },true);
+  var app=document.getElementById("app");
+  if(app&&window.MutationObserver)
+    new MutationObserver(function(){
+      if(!pendingSquash)return;
+      if(Date.now()-pendingSquash.at>900){pendingSquash=null;return;}
+      var swb=document.querySelector(".set-switch-btn");
+      if(!swb)return;
+      var on=pendingSquash.on;pendingSquash=null;
+      squash(swb,on);
+    }).observe(app,{childList:true});
+
+  /* --- 3. Rubber banding: half-speed overscroll, spring back ---
+     Touch only. Main lists scroll with the window, so the .view
+     itself is transformed (top bar + dock stay put, content
+     melts under the progressive blur); the chat list transforms
+     its inner rows. At the top this runs alongside the existing
+     pull-to-refresh indicator — past its threshold the refresh
+     still fires, below it everything springs back together.
+     Chat body/composer, horizontal rows, inputs, modals and
+     inner scrollers keep their own gestures untouched. */
+  var RUBBER_VIEWS={dashboard:1,explore:1,matches:1,messages:1,requests:1,
+    sessions:1,profile:1,feed:1,leaderboard:1,settings:1,notifications:1,
+    connections:1,paid:1,saved:1,favourites:1,certificates:1,achievements:1,
+    progress:1,schools:1,student:1,learning:1};
+  var rb=null,rbSuppressClickUntil=0;
+  function rbTarget(t){
+    if(!t||!t.closest||reduced())return null;
+    if(document.body.style.overflow==="hidden")return null;
+    if(document.querySelector("#overlay .modal-bg,.cam-overlay,.call-overlay:not(.minimized),.drawer"))return null;
+    if(t.closest("input,textarea,select,[contenteditable=\"true\"],.bottomnav,.sidebar,.ai-fab,.chat-pane,.ai-pane,.modal-bg,.drawer,.cam-overlay,.call-overlay,.toast,.active-row,.chat-menu-panel,.prof-menu-panel"))return null;
+    var rows=t.closest(".chat-rows");
+    if(rows){
+      var inner=rows.querySelector(".chat-rows-inner");
+      return inner?{target:inner,scroller:rows}:null;
+    }
+    if(ui.view==="messages"&&ui.chatWith&&window.innerWidth<=860)return null;
+    if(!RUBBER_VIEWS[ui.view])return null;
+    var view=t.closest("#app .view");
+    if(!view)return null;
+    var el=t;
+    while(el&&el!==document.body){
+      if(el.scrollHeight>el.clientHeight+4){
+        var oy=window.getComputedStyle(el).overflowY;
+        if(oy==="auto"||oy==="scroll")return null;
+      }
+      el=el.parentElement;
+    }
+    return {target:view,scroller:null};
+  }
+  function rbEdges(s){
+    if(s.scroller)return{
+      top:s.scroller.scrollTop<=0,
+      bottom:s.scroller.scrollTop+s.scroller.clientHeight>=s.scroller.scrollHeight-1};
+    return{top:window.scrollY<=0,
+      bottom:window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-1};
+  }
+  function rbPaint(){
+    if(!rb)return;
+    rb.raf=false;
+    rb.target.style.transform=rb.offset?"translate3d(0,"+rb.offset.toFixed(1)+"px,0)":"";
+  }
+  function rbQueue(){
+    if(rb&&!rb.raf){rb.raf=true;window.requestAnimationFrame(rbPaint);}
+  }
+  function rbSpringBack(){
+    if(!rb)return;
+    var target=rb.target,off=rb.offset;rb=null;
+    target.classList.remove("rubbering");
+    target.style.transform="";
+    if(!off||!target.isConnected||!target.animate)return;
+    target.animate([
+      {transform:"translate3d(0,"+off+"px,0)"},
+      {transform:"translate3d(0,0,0)"}
+    ],{duration:460,easing:"cubic-bezier(.22,1.35,.36,1)"});
+  }
+  document.addEventListener("touchstart",function(e){
+    if(rb||e.touches.length!==1)return;
+    var s=null;
+    try{s=rbTarget(e.target);}catch(err){return;}
+    if(!s)return;
+    rb={target:s.target,scroller:s.scroller,
+      startX:e.touches[0].clientX,startY:e.touches[0].clientY,
+      lastY:e.touches[0].clientY,raw:0,offset:0,engaged:false,raf:false};
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!rb)return;
+    if(e.touches.length!==1){rbSpringBack();return;}
+    if(!rb.target.isConnected){rb=null;return;}
+    var t=e.touches[0],dy=t.clientY-rb.lastY;
+    rb.lastY=t.clientY;
+    if(!rb.engaged&&Math.abs(t.clientX-rb.startX)>14&&
+       Math.abs(t.clientX-rb.startX)>Math.abs(t.clientY-rb.startY)*1.4){
+      rb=null;return; /* horizontal gesture wins */
+    }
+    if(rb.raw!==0){
+      var next=rb.raw+dy;
+      if((rb.raw>0&&next<=0)||(rb.raw<0&&next>=0)){
+        rb.raw=0;rb.offset=0;rbQueue();return;
+      }
+      rb.raw=next;
+    }else{
+      var edges=rbEdges(rb);
+      if(dy>0&&edges.top)rb.raw=dy;
+      else if(dy<0&&edges.bottom)rb.raw=dy;
+      else return; /* normal scrolling, untouched */
+    }
+    if(e.cancelable)e.preventDefault();
+    rb.engaged=true;
+    rb.target.classList.add("rubbering");
+    var sign=rb.raw>0?1:-1;
+    /* ~half finger speed, soft-capped at 96px */
+    rb.offset=sign*96*Math.tanh(Math.abs(rb.raw)*0.5/96);
+    if(Math.abs(rb.offset)>10)rbSuppressClickUntil=Date.now()+450;
+    rbQueue();
+  },{passive:false});
+  function rbEnd(){
+    if(!rb)return;
+    if(rb.engaged)rbSpringBack();else rb=null;
+  }
+  document.addEventListener("touchend",rbEnd,{passive:true});
+  document.addEventListener("touchcancel",rbEnd,{passive:true});
+  document.addEventListener("click",function(e){
+    if(Date.now()<rbSuppressClickUntil){e.preventDefault();e.stopPropagation();}
+  },true);
+
+  window.__ssGlass={openChatSearch:openChatSearch,closeChatSearch:closeChatSearch,
+    toggleExploreSearch:toggleExploreSearch,closeOriginMenu:closeOriginMenu};
+})();
 
 initApp();
 </script>
