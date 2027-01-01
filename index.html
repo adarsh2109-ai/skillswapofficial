@@ -465,7 +465,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .chat-body [data-msg-id]{cursor:context-menu}
 .chat-body [data-msg-id]:focus-visible{outline:2px solid var(--accent-500);outline-offset:2px}
 .chat-body .bubble.deleted{font-style:italic;color:var(--dim);background:transparent;border:1px dashed var(--border-strong)}
-.chat-body .bubble.me.deleted{color:#dbeafe;border:0;background:var(--grad);box-shadow:none}
+.chat-body .bubble.me.deleted{color:var(--dim);border:1px dashed var(--border-strong);background:transparent;box-shadow:none}
 .chat-body .bubble.deleted .meta{font-style:normal}
 .msg-opt-list{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem}
 .msg-opt{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;border:1px solid transparent;background:var(--surface2);color:var(--text);border-radius:18px;padding:.85rem 1rem;font-weight:600;font-size:.98rem;min-height:54px}
@@ -505,7 +505,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 @keyframes recPulse{0%,100%{opacity:1}50%{opacity:.4}}
 .voice-timer{font-weight:700;font-variant-numeric:tabular-nums;min-width:3rem;text-align:center}
 .voice-cancel{color:#f04438}
-.voice-stop{background:#dc2626}
+.voice-stop{background:var(--grad)}
 .voice-note{display:flex;align-items:center;gap:.55rem;min-width:min(230px,58vw)}
 .voice-play{width:40px;height:40px;min-height:40px;border-radius:999px;border:0;background:var(--accent-soft);color:var(--accent-500);font-size:.95rem;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .chat-body .bubble.me .voice-play{background:rgba(255,255,255,.22);color:#fff}
@@ -531,6 +531,7 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .attach-preview{padding:.75rem;background:transparent}
 .attach-preview .ap-img{display:block;max-width:min(100%,340px);max-height:36dvh;width:auto;height:auto;margin:0 auto;border-radius:18px;object-fit:contain;background:var(--surface2)}
 .attach-preview .ap-row{display:flex;gap:.5rem;align-items:center;margin-top:.65rem}
+.attach-preview .ap-row .btn{flex:none;white-space:nowrap}
 .attach-preview .ap-caption{flex:1;min-width:0;border:1px solid var(--border-strong);border-radius:999px;padding:.68rem 1rem;background:var(--surface);color:var(--text);font-size:max(16px,1rem)}
 .attach-preview .ap-caption:focus{border-color:var(--accent);outline:none}
 .attach-busy{display:flex;align-items:center;justify-content:center;gap:.5rem;font-weight:600;color:var(--dim);padding:1.1rem .7rem}
@@ -641,7 +642,8 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 /* Composer: Instagram rounded-full pill, down at the very bottom */
 /* margin:0 kills the browser's default form margin under the bar */
 .chat-inputbar{flex:none;margin:0;padding:.45rem .65rem calc(.55rem + env(safe-area-inset-bottom,0px));background:var(--chat-bg)}
-.ig-composer{display:flex;align-items:flex-end;gap:.3rem;border:1px solid var(--border-strong);border-radius:26px;padding:.32rem .45rem .32rem .35rem;background:var(--chat-bg)}
+.chat-inputbar>.ig-composer{flex:1 1 auto;min-width:0;max-width:100%}
+.ig-composer{display:flex;align-items:flex-end;gap:.3rem;min-width:0;border:1px solid var(--border-strong);border-radius:26px;padding:.32rem .45rem .32rem .35rem;background:var(--chat-bg)}
 .ig-cam-btn{width:38px;height:38px;min-height:38px;border-radius:999px;border:0;background:#0095f6;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;margin-bottom:1px}
 .ig-cam-btn svg{width:22px;height:22px}
 .ig-ai-dot{width:38px;height:38px;border-radius:999px;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none;margin-bottom:1px}
@@ -654,8 +656,21 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .ig-tool.plus-open{transform:rotate(45deg);color:#0095f6}
 .ig-send{border:0;background:transparent;color:#0095f6;font-weight:700;font-size:.95rem;padding:.4rem .55rem;min-height:40px;flex:none}
 .ig-send:disabled{opacity:.45}
-.voice-bar{align-items:center;gap:.5rem;padding:.32rem .45rem}
-.voice-bar .send-btn{width:40px;height:40px;min-height:40px;background:#0095f6;box-shadow:none}
+.voice-bar{align-items:center;gap:.45rem;padding:.32rem .45rem;max-width:100%;overflow:hidden}
+.voice-bar .round-icon,.voice-bar .rec-dot,.voice-bar .voice-timer,.voice-bar .voice-dur{flex:none}
+.voice-bar .send-btn{width:44px;height:44px;min-height:44px;flex:none;margin-left:auto;background:#0095f6;box-shadow:none;display:inline-flex;align-items:center;justify-content:center}
+.voice-bar .voice-stop{background:var(--grad);box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.voice-bar .voice-stop svg{width:22px;height:22px}
+/* Pause/listen/resume bar: every button stays fully visible at
+   phone width (360-430px) — compact round buttons, the waveform
+   and hint are the only flexible parts and they shrink first. */
+.voice-bar .round-icon{width:40px;height:40px;min-height:40px}
+.voice-bar .voice-play.preview{width:44px;height:44px;min-height:44px;flex:none}
+.voice-bar .voice-dur{min-width:0}
+.voice-bar .voice-hint{font-size:.85rem}
+.voice-bar button:disabled{opacity:.45}
+.voice-bar .voice-wave{min-width:0}
+.voice-bar .voice-bars i{min-width:0}
 .attach-sheet{padding:.55rem .65rem .1rem;background:var(--chat-bg)}
 .attach-opt{background:var(--surface2);box-shadow:none;border-radius:16px}
 .attach-preview{background:var(--chat-bg);padding:.6rem .65rem .1rem}
@@ -730,7 +745,8 @@ table.tbl tbody tr:hover{background:var(--surface2)}
 .cam-video.mirror{transform:scaleX(-1)}
 .cam-shade{position:absolute;inset:0;background:rgba(0,0,0,.18);pointer-events:none}
 .cam-top{position:relative;z-index:2;display:flex;align-items:center;gap:.6rem;padding:calc(.85rem + env(safe-area-inset-top,0px)) 1rem .6rem}
-.cam-title{font-weight:700;font-size:1.05rem;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.cam-title{font-weight:700;font-size:1.05rem;text-shadow:0 1px 8px rgba(0,0,0,.7);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-top .cam-round,.cam-rec{flex:none}
 .cam-status{position:relative;z-index:2;text-align:center;font-weight:600;font-size:.9rem;color:#e5e7eb;text-shadow:0 1px 8px rgba(0,0,0,.8);padding:0 1.2rem}
 .cam-spacer{flex:1}
 .cam-controls{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:2.3rem;padding:1rem 1rem calc(1.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -4787,15 +4803,32 @@ function igTimeAgo(ts){
 /* Always-visible message time, 12-hour with AM/PM, viewer's local
    timezone, from the message's original sent timestamp. */
 function msgTimeLabel(ts){
-  if(!ts)return "";
-  var d=new Date(ts);
+  var t=Number(ts);
+  if(!t||!isFinite(t))return "";
+  var d=new Date(t);
+  if(isNaN(d.getTime()))return "";
   var h=d.getHours(),m=d.getMinutes();
   var suffix=h<12?"AM":"PM";
   var hour=h%12;if(hour===0)hour=12;
   return hour+":"+(m<10?"0":"")+m+" "+suffix;
 }
+/* Call-log line for chat. Old records were stored with a stray unary
+   plus (+"video call" = NaN), so strip NaN/undefined/null tokens and
+   fall back to a plain "Call" label — NaN must never show. */
+function callLogLabel(x){
+  var label=String((x&&x.text)||"")
+    .replace(/\b(NaN|undefined|null)\b/gi,"")
+    .replace(/\s*·\s*(·\s*)+/g," · ")
+    .replace(/^\s*·\s*/,"").replace(/\s*·\s*$/,"")
+    .replace(/\s+/g," ").trim();
+  if(!label)label="Call";
+  else if(/^\d+:\d{2}/.test(label))label="Call · "+label;
+  else if(/^(cancelled|canceled|missed|declined|rejected|ended|failed)(\s*·|\s*$)/i.test(label))
+    label="Call "+label;
+  return label.charAt(0).toUpperCase()+label.slice(1);
+}
 function chatTimeLabel(ts){
-  if(!ts)return "";
+  if(!ts||!isFinite(Number(ts)))return "";
   var d=new Date(ts),t=new Date();
   if(d.toDateString()===t.toDateString())return msgTimeLabel(ts);
   var y=new Date(now()-86400000);
@@ -4805,6 +4838,7 @@ function chatTimeLabel(ts){
     :{day:"numeric",month:"short",year:"numeric"});
 }
 function dayLabel(ts){
+  if(!ts||!isFinite(Number(ts)))return "";
   var d=new Date(ts),t=new Date();
   if(d.toDateString()===t.toDateString())return "Today";
   if(d.toDateString()===new Date(now()-86400000).toDateString())return "Yesterday";
@@ -5549,7 +5583,9 @@ window.addEventListener("beforeunload",function(){try{stopChatCameraTracks();}ca
  chat-list preview can show "typing…" too. Throttled, expires in ~3.5s.
  Voice notes: MediaRecorder (opus/webm or mp4 by browser, 32kbps),
  max 2 min / 2 MB, stored as a data URL inside the message record in
- app_records — same sync path as photo/file attachments. */
+ app_records — same sync path as photo/file attachments. Recording
+ can be paused to listen before sending, then resumed into the same
+ note (see the voice-notes section below). */
 function updateComposer(el){
   el=el||document.getElementById("msg-input");if(!el)return;
   var log=document.getElementById("chatlog");
@@ -5696,16 +5732,29 @@ function sendTyping(kind,force){
   broadcastTyping({fromId:authUser.id,toId:peer,typing:true,kind:kind,ts:t});
 }
 /* ----- voice notes ----- */
+/* WhatsApp-style flow: record -> pause -> listen to the preview ->
+   resume recording (same note, timer continues) or send. Where the
+   browser supports MediaRecorder.pause()/resume() the note stays one
+   recording and the preview plays from the chunks captured so far.
+   Where pause is unsupported, pausing stops that segment into the
+   same listen-first state; resuming records a new segment and the
+   segments are decoded and merged into one WAV on send, so the
+   recording is never silently lost. Tapping send while recording
+   still stops + sends in one tap; hitting the 2-minute / 2 MB limit
+   auto-pauses into the listen state instead of auto-sending. */
 var VOICE_MAX_SEC=120,VOICE_MAX_BYTES=2*1024*1024;
-var voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceTimerInt=null,voiceDiscard=false;
+var voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceTimerInt=null;
+var voiceDiscard=false,voiceSendOnStop=false,voicePauseOnStop=false;
 var voicePlayer={audio:null,id:"",duration:0};
+var voicePreviewWatch=null;
 function voiceDurationLabel(sec){sec=Math.max(0,Math.round(sec||0));
   var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
-function voiceBarsHtml(seed,progress){
+function voiceBarsHtml(seed,progress,count){
+  count=count||26;
   var bars="",h=7;seed=String(seed||"voice");
-  for(var i=0;i<26;i++){
+  for(var i=0;i<count;i++){
     h=(h*31+seed.charCodeAt(i%seed.length)+i*17)%97;
-    bars+='<i class="'+(progress>0&&i/26<progress?"on":"")+'" style="height:'+(6+(h%22))+'px"></i>';
+    bars+='<i class="'+(progress>0&&i/count<progress?"on":"")+'" style="height:'+(6+(h%22))+'px"></i>';
   }
   return '<span class="voice-bars" aria-hidden="true">'+bars+'</span>';
 }
@@ -5739,26 +5788,37 @@ function updateVoicePlayerUI(){
     for(var i=0;i<bars.length;i++)bars[i].classList.toggle("on",prog>0&&i/bars.length<prog);
   }
   var time=document.getElementById("vp-time-"+id);
-  if(time)time.textContent=voiceDurationLabel(cur>0?cur:dur);
+  if(time)time.textContent=id==="__preview"
+    ?voiceDurationLabel(Math.min(cur,dur||cur))+"/"+voiceDurationLabel(dur)
+    :voiceDurationLabel(cur>0?cur:dur);
+}
+function clearVoicePreviewWatch(){
+  if(voicePreviewWatch)clearInterval(voicePreviewWatch);
+  voicePreviewWatch=null;
 }
 function stopVoicePlayer(){
+  clearVoicePreviewWatch();
   var oldId=voicePlayer.id,oldDur=voicePlayer.duration;
   if(voicePlayer.audio){try{voicePlayer.audio.pause();}catch(e){}}
   voicePlayer={audio:null,id:"",duration:0};
   if(oldId){
     var btn=document.querySelector('[data-act="voice-play"][data-id="'+oldId+'"]');
-    if(btn)btn.innerHTML=ic("play");
+    if(btn){btn.innerHTML=ic("play");btn.setAttribute("aria-label","Play voice note");}
     var wave=document.getElementById("vp-wave-"+oldId);
     if(wave){var bars=wave.querySelectorAll("i");
       for(var i=0;i<bars.length;i++)bars[i].classList.remove("on");}
     var time=document.getElementById("vp-time-"+oldId);
-    if(time&&oldDur)time.textContent=voiceDurationLabel(oldDur);
+    if(time&&oldDur)time.textContent=oldId==="__preview"
+      ?"0:00/"+voiceDurationLabel(oldDur):voiceDurationLabel(oldDur);
   }
 }
 function toggleVoicePlay(id,url,dur){
   if(voicePlayer.id===id&&voicePlayer.audio){
     if(voicePlayer.audio.paused)
-      voicePlayer.audio.play().catch(function(){toast("Could not play the voice note.",true);});
+      voicePlayer.audio.play().catch(function(){
+        toast(id==="__preview"
+          ?"Preview could not play in this browser — your recording is safe. You can continue recording or send it."
+          :"Could not play the voice note.",true);});
     else voicePlayer.audio.pause();
     setTimeout(updateVoicePlayerUI,30);
     return;
@@ -5771,24 +5831,215 @@ function toggleVoicePlay(id,url,dur){
   a.addEventListener("play",updateVoicePlayerUI);
   a.addEventListener("pause",updateVoicePlayerUI);
   a.addEventListener("ended",function(){try{a.currentTime=0;}catch(e){}updateVoicePlayerUI();});
-  a.addEventListener("loadedmetadata",function(){
-    if(isFinite(a.duration)&&a.duration>0)voicePlayer.duration=a.duration;
+  a.addEventListener("error",function(){
+    if(id==="__preview")
+      toast("Preview could not play in this browser — your recording is safe. You can continue recording or send it.",true);
     updateVoicePlayerUI();
   });
+  a.addEventListener("loadedmetadata",function(){
+    /* The paused-preview blob (chunks so far) often reports no or a
+       wrong duration; the recorded timer is the truth there. */
+    if(id!=="__preview"&&isFinite(a.duration)&&a.duration>0)voicePlayer.duration=a.duration;
+    updateVoicePlayerUI();
+  });
+  if(id==="__preview"){
+    /* Some browsers never fire "ended" for a still-open recording
+       blob, so stop the preview at the known recorded length. */
+    voicePreviewWatch=setInterval(function(){
+      if(voicePlayer.id!=="__preview"||voicePlayer.audio!==a){clearVoicePreviewWatch();return;}
+      var total=voicePlayer.duration||0;
+      if(total>0&&!a.paused&&a.currentTime>=total-0.03){
+        try{a.pause();a.currentTime=0;}catch(e){}
+        updateVoicePlayerUI();
+      }
+    },200);
+  }
   a.play().catch(function(){
-    toast("Could not play the voice note — please tap again.",true);
+    toast(id==="__preview"
+      ?"Preview could not play in this browser — your recording is safe. You can continue recording or send it."
+      :"Could not play the voice note — please tap again.",true);
     updateVoicePlayerUI();
   });
   updateVoicePlayerUI();
 }
 function voiceElapsedSec(){
-  return ui.voice&&ui.voice.state==="recording"
-    ?Math.max(0,(now()-ui.voice.startedAt)/1000):0;
+  var v=ui.voice;
+  if(!v)return 0;
+  if(v.state==="recording")
+    return Math.max(0,(v.accumSec||0)+(now()-v.startedAt)/1000);
+  if(v.state==="paused")return Math.max(0,v.accumSec||0);
+  return Math.max(0,v.durationSec||0);
+}
+function voiceRecordedBytes(){
+  var n=0,i;
+  for(i=0;i<voiceChunks.length;i++)n+=voiceChunks[i].size||0;
+  if(ui.voice&&ui.voice.segments)
+    for(i=0;i<ui.voice.segments.length;i++)n+=ui.voice.segments[i].blob.size||0;
+  return n;
+}
+function voiceBaseMime(mime){
+  return String(mime||"audio/webm").split(";")[0].toLowerCase();
+}
+function voiceExtForMime(baseMime){
+  return baseMime==="audio/mp4"||baseMime==="audio/x-m4a"?"m4a"
+    :baseMime==="audio/ogg"?"ogg":baseMime==="audio/aac"?"aac"
+    :baseMime==="audio/wav"||baseMime==="audio/x-wav"?"wav":"webm";
 }
 function stopVoiceTracks(){
   if(voiceStream){voiceStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});voiceStream=null;}
 }
+function voiceStreamLive(){
+  if(!voiceStream)return false;
+  var tracks=voiceStream.getAudioTracks?voiceStream.getAudioTracks():voiceStream.getTracks();
+  for(var i=0;i<tracks.length;i++)if(tracks[i].readyState==="live")return true;
+  return false;
+}
 function clearVoiceTimer(){if(voiceTimerInt)clearInterval(voiceTimerInt);voiceTimerInt=null;}
+function revokeVoicePreviewUrl(){
+  if(ui.voice&&ui.voice.previewUrl){
+    try{URL.revokeObjectURL(ui.voice.previewUrl);}catch(e){}
+    ui.voice.previewUrl="";
+  }
+}
+function setVoicePreviewUrl(blob){
+  if(!ui.voice||!blob)return;
+  revokeVoicePreviewUrl();
+  try{ui.voice.previewUrl=URL.createObjectURL(blob);}catch(e){ui.voice.previewUrl="";}
+}
+/* Build the listen-before-send audio for the paused state: the chunks
+   captured so far (native pause), the single stopped segment, or the
+   merged segments (fallback after several pauses). */
+async function refreshPausedPreview(){
+  var v=ui.voice;
+  if(!v||v.state!=="paused")return;
+  if(voicePlayer.id==="__preview"&&voicePlayer.audio&&!voicePlayer.audio.paused)return;
+  if(v.segments&&v.segments.length&&!voiceRecorder){
+    if(v.segments.length===1){setVoicePreviewUrl(v.segments[0].blob);return;}
+    var merged=await mergeVoiceSegments(v.segments);
+    if(ui.voice!==v||v.state!=="paused")return;
+    if(merged){v.mergedBlob=merged.blob;setVoicePreviewUrl(merged.blob);}
+    else toast("Preview could not be prepared in this browser — your recording is safe. You can continue recording or send it.",true);
+    return;
+  }
+  if(voiceChunks.length)
+    setVoicePreviewUrl(new Blob(voiceChunks,{type:voiceBaseMime(v.mime)}));
+}
+function decodeVoiceAudio(ctx,buf){
+  return new Promise(function(resolve,reject){
+    var p;
+    try{p=ctx.decodeAudioData(buf,resolve,reject);}
+    catch(e){reject(e);return;}
+    if(p&&p.then)p.then(resolve,reject);
+  });
+}
+function encodeVoiceWav(buffer){
+  var samples=buffer.getChannelData(0),rate=buffer.sampleRate;
+  var bytes=44+samples.length*2;
+  var out=new ArrayBuffer(bytes),view=new DataView(out);
+  function wstr(off,s){for(var i=0;i<s.length;i++)view.setUint8(off+i,s.charCodeAt(i));}
+  wstr(0,"RIFF");view.setUint32(4,bytes-8,true);wstr(8,"WAVEfmt ");
+  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+  view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);
+  view.setUint16(32,2,true);view.setUint16(34,16,true);
+  wstr(36,"data");view.setUint32(40,samples.length*2,true);
+  for(var i=0;i<samples.length;i++){
+    var s=Math.max(-1,Math.min(1,samples[i]));
+    view.setInt16(44+i*2,s<0?s*32768:s*32767,true);
+  }
+  return new Blob([out],{type:"audio/wav"});
+}
+/* Fallback merge: decode every segment and join them into one WAV.
+   Sample rate drops only as far as needed to stay inside 2 MB. */
+async function mergeVoiceSegments(segments){
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC||!window.OfflineAudioContext||!segments||!segments.length)return null;
+  var ctx=null;
+  try{
+    ctx=new AC();
+    var buffers=[],total=0,i;
+    for(i=0;i<segments.length;i++){
+      var buf=await segments[i].blob.arrayBuffer();
+      var decoded=await decodeVoiceAudio(ctx,buf.slice(0));
+      buffers.push(decoded);total+=decoded.duration;
+    }
+    if(!total)return null;
+    var rate=Math.min(16000,Math.floor((VOICE_MAX_BYTES-44)/(total*2)));
+    rate=Math.max(8000,rate);
+    var offline=new OfflineAudioContext(1,Math.max(1,Math.ceil(total*rate)),rate);
+    var offset=0;
+    buffers.forEach(function(b){
+      var src=offline.createBufferSource();
+      src.buffer=b;src.connect(offline.destination);src.start(offset);
+      offset+=b.duration;
+    });
+    var rendered=await offline.startRendering();
+    return {blob:encodeVoiceWav(rendered),mime:"audio/wav"};
+  }catch(e){
+    return null;
+  }finally{
+    if(ctx){try{ctx.close();}catch(e){}}
+  }
+}
+async function buildFinalVoiceBlob(v){
+  var segs=(v&&v.segments)||[];
+  if(segs.length===1)return {blob:segs[0].blob,mime:segs[0].mime};
+  if(v&&v.mergedBlob)return {blob:v.mergedBlob,mime:"audio/wav"};
+  if(segs.length>1)return mergeVoiceSegments(segs);
+  return null;
+}
+function pickVoiceMime(preferred){
+  var candidates=[preferred,"audio/webm;codecs=opus","audio/webm",
+    "audio/mp4","audio/ogg;codecs=opus","audio/aac"];
+  for(var i=0;i<candidates.length;i++){
+    if(!candidates[i])continue;
+    try{if(MediaRecorder.isTypeSupported(candidates[i]))return candidates[i];}catch(e){}
+  }
+  return "";
+}
+function makeVoiceRecorder(stream,toId,mime){
+  var rec=new MediaRecorder(stream,
+    mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+  rec.ondataavailable=function(e){
+    if(!e.data||!e.data.size)return;
+    voiceChunks.push(e.data);
+    if(ui.voice&&ui.voice.state==="paused"&&voiceRecorder===rec){
+      /* requestData() flush after a native pause: refresh the
+         preview so it includes the last fraction of a second. */
+      refreshPausedPreview();
+    }else if(ui.voice&&ui.voice.state==="recording"
+        &&voiceRecordedBytes()>VOICE_MAX_BYTES){
+      setTimeout(function(){pauseVoiceNote(true,"size");},0);
+    }
+  };
+  rec.onstop=function(){finishVoiceRecording(toId);};
+  rec.onerror=function(){
+    if(ui.voice&&ui.voice.state==="recording")
+      toast("Recording hit an error — tap pause to listen to what was recorded, or trash to discard it.",true);
+  };
+  return rec;
+}
+function voiceMicErrorToast(err){
+  var name=(err&&err.name)||"";
+  if(name==="NotAllowedError"||name==="SecurityError")
+    toast("Microphone permission was not granted — allow Microphone in your browser/app settings, then you can send voice notes.",true);
+  else if(name==="NotFoundError"||name==="OverconstrainedError")
+    toast("No microphone was found on this phone — please check your mic and try again.",true);
+  else if(name==="NotReadableError")
+    toast("The microphone is busy in another app — close that app and try again.",true);
+  else toast("Could not start the voice note: "+((err&&err.message)||err),true);
+}
+function startVoiceTimer(){
+  clearVoiceTimer();
+  voiceTimerInt=setInterval(function(){
+    if(!ui.voice||ui.voice.state!=="recording"){clearVoiceTimer();return;}
+    var sec=voiceElapsedSec();
+    var el=document.getElementById("voice-timer");
+    if(el)el.textContent=voiceDurationLabel(sec);
+    sendTyping("recording");
+    if(sec>=VOICE_MAX_SEC)pauseVoiceNote(true,"time");
+    else if(voiceRecordedBytes()>VOICE_MAX_BYTES)pauseVoiceNote(true,"size");
+  },250);
+}
 async function startVoiceNote(){
   var m=me();
   if(!m||!ui.chatWith||ui.voice)return;
@@ -5806,34 +6057,22 @@ async function startVoiceNote(){
     stream=await navigator.mediaDevices.getUserMedia(
       {audio:{echoCancellation:true,noiseSuppression:true}});
   }catch(err){
-    var name=(err&&err.name)||"";
-    if(name==="NotAllowedError"||name==="SecurityError")
-      toast("Microphone permission was not granted — allow Microphone in your browser/app settings, then you can send voice notes.",true);
-    else if(name==="NotFoundError"||name==="OverconstrainedError")
-      toast("No microphone was found on this phone — please check your mic and try again.",true);
-    else if(name==="NotReadableError")
-      toast("The microphone is busy in another app — close that app and try again.",true);
-    else toast("Could not start the voice note: "+((err&&err.message)||err),true);
+    voiceMicErrorToast(err);
     return;
   }
-  var candidates=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus","audio/aac"];
-  var mime="";
-  for(var i=0;i<candidates.length;i++){
-    try{if(MediaRecorder.isTypeSupported(candidates[i])){mime=candidates[i];break;}}catch(e){}
-  }
+  var mime=pickVoiceMime("");
   try{
-    voiceStream=stream;voiceChunks=[];voiceDiscard=false;
-    voiceRecorder=new MediaRecorder(stream,
-      mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+    voiceStream=stream;voiceChunks=[];
+    voiceDiscard=false;voiceSendOnStop=false;voicePauseOnStop=false;
+    voiceRecorder=makeVoiceRecorder(stream,ui.chatWith,mime);
   }catch(err){
     stopVoiceTracks();
     toast("Could not start the voice note — please try again.",true);
     return;
   }
-  var toId=ui.chatWith;
-  voiceRecorder.ondataavailable=function(e){if(e.data&&e.data.size)voiceChunks.push(e.data);};
-  voiceRecorder.onstop=function(){finishVoiceRecording(toId);};
-  ui.voice={state:"recording",toId:toId,startedAt:now()};
+  ui.voice={state:"recording",toId:ui.chatWith,startedAt:now(),accumSec:0,
+    segments:[],mime:voiceBaseMime(voiceRecorder.mimeType||mime),
+    previewUrl:"",mergedBlob:null,busy:false};
   ui.attachOpen=false;
   try{voiceRecorder.start(250);}
   catch(err){
@@ -5844,78 +6083,305 @@ async function startVoiceNote(){
   stopVoicePlayer();
   sendTyping("recording",true);
   render();
-  clearVoiceTimer();
-  voiceTimerInt=setInterval(function(){
-    var sec=voiceElapsedSec();
-    var el=document.getElementById("voice-timer");
-    if(el)el.textContent=voiceDurationLabel(sec);
-    sendTyping("recording");
-    if(sec>=VOICE_MAX_SEC){
-      toast("2 minutes are up — recording has stopped, you can send it now.");
-      stopVoiceNote();
-    }
-  },250);
+  startVoiceTimer();
 }
-function stopVoiceNote(){
+function pauseVoiceNote(auto,reason){
+  var v=ui.voice;
+  if(!v||v.state!=="recording"||v.busy||voicePauseOnStop)return;
+  var elapsed=voiceElapsedSec();
+  clearVoiceTimer();
+  sendTyping(false);
+  if(auto)toast(reason==="size"
+    ?"Voice note size limit reached — listen to it, then tap send."
+    :"2 minutes are up — listen to it, then tap send.");
+  /* Native pause: the same recording continues on resume. */
+  if(voiceRecorder&&voiceRecorder.state==="recording"
+      &&typeof voiceRecorder.pause==="function"){
+    try{voiceRecorder.pause();}catch(e){}
+    if(voiceRecorder.state==="paused"){
+      v.accumSec=elapsed;v.state="paused";
+      v.mime=voiceBaseMime(voiceRecorder.mimeType||v.mime);
+      try{voiceRecorder.requestData();}catch(e){}
+      refreshPausedPreview();
+      render();
+      return;
+    }
+  }
+  /* Recorder already stopped (error) but audio was captured: keep it
+     as a finished segment in the listen-first state. */
+  if(!voiceRecorder||voiceRecorder.state==="inactive"){
+    if(voiceChunks.length){
+      v.segments.push({blob:new Blob(voiceChunks,{type:voiceBaseMime(v.mime)}),
+        mime:voiceBaseMime(v.mime),
+        durSec:Math.max(0,elapsed-(v.accumSec||0))});
+      voiceChunks=[];voiceRecorder=null;
+      v.accumSec=elapsed;v.state="paused";
+      refreshPausedPreview();
+      render();
+      return;
+    }
+    stopVoiceTracks();ui.voice=null;render();
+    toast("That voice note was too short — tap the mic, speak for a bit, then stop.",true);
+    return;
+  }
+  /* No native pause in this browser: stop this segment into the
+     listen-first state. The mic stream stays open for resume, and
+     finishVoiceRecording moves us to "paused" when the stop lands.
+     Send/trash taps in between are queued via the flags. */
+  voicePauseOnStop=true;
+  try{voiceRecorder.stop();}
+  catch(e){
+    voicePauseOnStop=false;
+    toast("Could not pause the recording — tap send to send it, or trash to discard it.",true);
+    startVoiceTimer();
+  }
+}
+async function resumeVoiceNote(){
+  var v=ui.voice;
+  if(!v||v.state!=="paused"||v.busy)return;
+  if((v.accumSec||0)>=VOICE_MAX_SEC-0.05){
+    toast("2 minutes are up — listen to it, then tap send.");return;
+  }
+  if(voiceRecordedBytes()>VOICE_MAX_BYTES){
+    toast("Voice note size limit reached — listen to it, then tap send.");return;
+  }
+  if(voicePlayer.id==="__preview")stopVoicePlayer();
+  /* Native resume of the same recording. */
+  if(voiceRecorder&&voiceRecorder.state==="paused"&&voiceStreamLive()){
+    try{voiceRecorder.resume();}catch(e){}
+    if(voiceRecorder.state==="recording"){
+      revokeVoicePreviewUrl();v.mergedBlob=null;
+      v.startedAt=now();v.state="recording";
+      sendTyping("recording",true);
+      render();startVoiceTimer();
+      return;
+    }
+  }
+  /* Fallback: keep what was recorded as a segment and record the
+     next segment; they are merged into one note on send. */
+  if(voiceRecorder){
+    if(voiceChunks.length){
+      var segTotal=0;
+      v.segments.forEach(function(s){segTotal+=s.durSec||0;});
+      v.segments.push({blob:new Blob(voiceChunks,{type:voiceBaseMime(v.mime)}),
+        mime:voiceBaseMime(v.mime),
+        durSec:Math.max(0,(v.accumSec||0)-segTotal)});
+      voiceChunks=[];
+    }
+    voiceRecorder.onstop=null;voiceRecorder.ondataavailable=null;
+    voiceRecorder.onerror=null;
+    try{if(voiceRecorder.state!=="inactive")voiceRecorder.stop();}catch(e){}
+    voiceRecorder=null;
+  }
+  v.busy=true;render();
+  try{
+    if(!voiceStreamLive()){
+      stopVoiceTracks();
+      voiceStream=await navigator.mediaDevices.getUserMedia(
+        {audio:{echoCancellation:true,noiseSuppression:true}});
+    }
+    if(ui.voice!==v){stopVoiceTracks();return;}
+    var mime=pickVoiceMime(v.mime);
+    voiceChunks=[];
+    voiceDiscard=false;voiceSendOnStop=false;voicePauseOnStop=false;
+    voiceRecorder=makeVoiceRecorder(voiceStream,v.toId,mime);
+    v.mime=voiceBaseMime(voiceRecorder.mimeType||mime);
+    voiceRecorder.start(250);
+  }catch(err){
+    if(ui.voice!==v)return;
+    v.busy=false;voiceRecorder=null;
+    toast("Could not continue recording — your voice note so far is safe. Tap the mic to try again, or send it.",true);
+    render();
+    return;
+  }
+  v.busy=false;
+  revokeVoicePreviewUrl();v.mergedBlob=null;
+  v.startedAt=now();v.state="recording";
+  sendTyping("recording",true);
+  render();startVoiceTimer();
+}
+function stopVoiceNote(sendNow){
+  var v=ui.voice;
+  if(!v)return;
+  if(voicePauseOnStop){
+    /* Segment stop for a fallback pause is still landing; queue the
+       send so it fires as soon as the paused state is ready. */
+    if(sendNow)voiceSendOnStop=true;
+    return;
+  }
+  if(v.busy)return;
+  if(v.state==="preview"){if(sendNow)sendVoiceNote();return;}
+  if(v.state==="paused"){
+    if(voicePlayer.id==="__preview")stopVoicePlayer();
+    if(voiceRecorder&&voiceRecorder.state==="paused"){
+      if(sendNow)voiceSendOnStop=true;
+      try{voiceRecorder.stop();return;}catch(e){}
+    }
+    finalizePausedVoice(sendNow);
+    return;
+  }
+  /* Recording: one tap stops + sends, no forced preview. */
+  if(sendNow)voiceSendOnStop=true;
   if(voiceRecorder&&voiceRecorder.state!=="inactive"){
     try{voiceRecorder.stop();return;}catch(e){}
   }
+  if(voiceChunks.length){
+    v.segments.push({blob:new Blob(voiceChunks,{type:voiceBaseMime(v.mime)}),
+      mime:voiceBaseMime(v.mime),
+      durSec:Math.max(0,voiceElapsedSec()-(v.accumSec||0))});
+    voiceChunks=[];voiceRecorder=null;
+    v.accumSec=voiceElapsedSec();v.state="paused";
+    finalizePausedVoice(sendNow);
+    return;
+  }
   clearVoiceTimer();stopVoiceTracks();voiceRecorder=null;
-  ui.voice=null;sendTyping(false);render();
+  voiceSendOnStop=false;ui.voice=null;sendTyping(false);render();
+}
+/* Send (or finish) a paused fallback recording: merge its segments
+   into the final note, then hand over to the normal send path. */
+async function finalizePausedVoice(sendNow){
+  var v=ui.voice;
+  if(!v||v.state!=="paused"||v.busy)return;
+  v.busy=true;render();
+  var final=await buildFinalVoiceBlob(v);
+  if(ui.voice!==v)return;
+  v.busy=false;
+  if(!final){
+    render();
+    toast("The voice note could not be combined in this browser — it is kept here. Tap send to try again, or trash to discard.",true);
+    return;
+  }
+  stopVoiceTracks();
+  if(voicePlayer.id==="__preview")stopVoicePlayer();
+  revokeVoicePreviewUrl();
+  var dur=Math.round(v.accumSec||0);
+  if(dur<1||final.blob.size<800){
+    ui.voice=null;render();
+    toast("That voice note was too short — tap the mic, speak for a bit, then stop.",true);
+    return;
+  }
+  if(final.blob.size>VOICE_MAX_BYTES){
+    ui.voice=null;render();
+    toast("That voice note is too large ("+fmtBytes(final.blob.size)+") — please send a note shorter than 2 minutes.",true);
+    return;
+  }
+  try{
+    var dataUrl=await readFileDataUrl(final.blob);
+    var comma=dataUrl.indexOf(",");
+    if(comma!==-1)dataUrl="data:"+final.mime+";base64,"+dataUrl.slice(comma+1);
+    if(ui.voice!==v)return;
+    ui.voice={state:"preview",toId:v.toId,dataUrl:dataUrl,mime:final.mime,
+      size:final.blob.size,durationSec:dur,
+      name:"voice-note."+voiceExtForMime(final.mime)};
+  }catch(e){
+    if(ui.voice!==v)return;
+    ui.voice=null;render();
+    toast("The voice note could not be prepared — please try again.",true);
+    return;
+  }
+  render();
+  if(sendNow)sendVoiceNote();
 }
 async function finishVoiceRecording(toId){
-  clearVoiceTimer();stopVoiceTracks();
+  clearVoiceTimer();
   var rec=voiceRecorder;voiceRecorder=null;
-  var started=ui.voice?ui.voice.startedAt:now();
-  var dur=Math.max(0,Math.round((now()-started)/1000));
+  var v=ui.voice;
+  var elapsed=v?voiceElapsedSec():0;
   var chunks=voiceChunks;voiceChunks=[];
   sendTyping(false);
   if(voiceDiscard){
-    voiceDiscard=false;ui.voice=null;render();
+    voiceDiscard=false;voiceSendOnStop=false;voicePauseOnStop=false;
+    if(voicePlayer.id==="__preview")stopVoicePlayer();
+    revokeVoicePreviewUrl();stopVoiceTracks();ui.voice=null;render();
     if(ui.view==="messages"&&ui.chatWith){
       var mi=document.getElementById("msg-input");if(mi)mi.focus();
     }
     return;
   }
-  var rawMime=(rec&&rec.mimeType)||(chunks[0]&&chunks[0].type)||"audio/webm";
-  var baseMime=rawMime.split(";")[0].toLowerCase();
-  var blob=new Blob(chunks,{type:baseMime});
+  if(!v){stopVoiceTracks();return;}
+  var rawMime=(rec&&rec.mimeType)||(chunks[0]&&chunks[0].type)||v.mime||"audio/webm";
+  var baseMime=voiceBaseMime(rawMime);
+  if(voicePauseOnStop){
+    /* Fallback pause landed: this segment is finished, the note is
+       paused for listening, and the mic stays open for resume. */
+    voicePauseOnStop=false;
+    if(chunks.length)
+      v.segments.push({blob:new Blob(chunks,{type:baseMime}),mime:baseMime,
+        durSec:Math.max(0,elapsed-(v.accumSec||0))});
+    v.accumSec=elapsed;v.mime=baseMime;v.state="paused";
+    await refreshPausedPreview();
+    if(ui.voice!==v)return;
+    render();
+    if(voiceSendOnStop){voiceSendOnStop=false;stopVoiceNote(true);}
+    return;
+  }
+  stopVoiceTracks();
+  if(voicePlayer.id==="__preview")stopVoicePlayer();
+  revokeVoicePreviewUrl();
+  var blob,mime=baseMime;
+  if(v.segments&&v.segments.length){
+    if(chunks.length)
+      v.segments.push({blob:new Blob(chunks,{type:baseMime}),mime:baseMime,
+        durSec:Math.max(0,elapsed-(v.accumSec||0))});
+    var final=await buildFinalVoiceBlob(v);
+    if(ui.voice!==v)return;
+    if(!final){
+      /* Never lose the recording: back to the paused listen state
+         (resume re-acquires the mic) so send can be retried. */
+      v.accumSec=elapsed;v.state="paused";voiceSendOnStop=false;
+      await refreshPausedPreview();
+      if(ui.voice!==v)return;
+      render();
+      toast("The voice note could not be combined in this browser — it is kept here. Tap send to try again, or trash to discard.",true);
+      return;
+    }
+    blob=final.blob;mime=final.mime;
+  }else{
+    blob=new Blob(chunks,{type:baseMime});
+  }
+  var dur=Math.round(elapsed);
   if(dur<1||blob.size<800){
-    ui.voice=null;render();
+    ui.voice=null;voiceSendOnStop=false;render();
     toast("That voice note was too short — tap the mic, speak for a bit, then stop.",true);
     return;
   }
   if(blob.size>VOICE_MAX_BYTES){
-    ui.voice=null;render();
+    ui.voice=null;voiceSendOnStop=false;render();
     toast("That voice note is too large ("+fmtBytes(blob.size)+") — please send a note shorter than 2 minutes.",true);
     return;
   }
   try{
     var dataUrl=await readFileDataUrl(blob);
     var comma=dataUrl.indexOf(",");
-    if(comma!==-1)dataUrl="data:"+baseMime+";base64,"+dataUrl.slice(comma+1);
-    var ext=baseMime==="audio/mp4"||baseMime==="audio/x-m4a"?"m4a"
-      :baseMime==="audio/ogg"?"ogg":baseMime==="audio/aac"?"aac":"webm";
-    ui.voice={state:"preview",toId:toId,dataUrl:dataUrl,mime:baseMime,
-      size:blob.size,durationSec:dur,name:"voice-note."+ext};
+    if(comma!==-1)dataUrl="data:"+mime+";base64,"+dataUrl.slice(comma+1);
+    if(ui.voice!==v)return;
+    ui.voice={state:"preview",toId:toId,dataUrl:dataUrl,mime:mime,
+      size:blob.size,durationSec:dur,name:"voice-note."+voiceExtForMime(mime)};
   }catch(e){
-    ui.voice=null;
+    if(ui.voice!==v)return;
+    ui.voice=null;voiceSendOnStop=false;render();
     toast("The voice note could not be prepared — please try again.",true);
+    return;
   }
+  /* Send tapped while recording or paused: send in that one tap.
+     The limit auto-pause never reaches here, so nothing auto-sends. */
+  if(voiceSendOnStop&&ui.voice&&ui.voice.state==="preview"){
+    voiceSendOnStop=false;render();sendVoiceNote();return;
+  }
+  voiceSendOnStop=false;
   render();
 }
 function cancelVoiceNote(silent){
   if(voicePlayer.id==="__preview")stopVoicePlayer();
-  if(ui.voice&&ui.voice.state==="recording"){
-    voiceDiscard=true;clearVoiceTimer();sendTyping(false);
-    if(voiceRecorder&&voiceRecorder.state!=="inactive"){
-      try{voiceRecorder.stop();return;}catch(e){}
-    }
-    stopVoiceTracks();voiceRecorder=null;ui.voice=null;voiceDiscard=false;
-    if(!silent)render();
-    return;
+  clearVoiceTimer();sendTyping(false);
+  if(voiceRecorder&&voiceRecorder.state!=="inactive"){
+    voiceDiscard=true;voiceSendOnStop=false;voicePauseOnStop=false;
+    try{voiceRecorder.stop();return;}catch(e){}
   }
-  ui.voice=null;sendTyping(false);
+  /* Paused fallback / preview / a stop already in flight: discard
+     now; a late onstop sees voiceDiscard and only cleans up. */
+  voiceDiscard=true;voiceSendOnStop=false;voicePauseOnStop=false;
+  revokeVoicePreviewUrl();stopVoiceTracks();ui.voice=null;
   if(!silent)render();
 }
 function sendVoiceNote(){
@@ -5925,6 +6391,7 @@ function sendVoiceNote(){
     toast("Connect first — messaging opens after acceptance.",true);return;
   }
   if(voicePlayer.id==="__preview")stopVoicePlayer();
+  revokeVoicePreviewUrl();
   var msg={id:uid("msg"),fromId:m.id,toId:v.toId,
     text:"Voice note · "+voiceDurationLabel(v.durationSec),caption:"",type:"voice",
     attachment:{kind:"voice",name:v.name,size:v.size,mime:v.mime,
@@ -5942,24 +6409,37 @@ function sendVoiceNote(){
 }
 function voiceBarHtml(){
   if(!ui.voice)return "";
-  if(ui.voice.state==="recording"){
+  var v=ui.voice;
+  if(v.state==="recording"){
     return '<div class="chat-inputbar"><div class="ig-composer voice-bar" role="status" aria-label="Recording a voice note">'
       +'<button type="button" class="round-icon voice-cancel" data-act="voice-cancel" aria-label="Cancel recording">'+ic("trash")+'</button>'
       +'<span class="rec-dot" aria-hidden="true"></span>'
       +'<span class="voice-timer" id="voice-timer">'+voiceDurationLabel(voiceElapsedSec())+'</span>'
-      +'<span class="voice-hint">Recording… tap stop when you are done</span>'
-      +'<button type="button" class="send-btn voice-stop" data-act="voice-stop" aria-label="Stop recording">'+ic("square","ic-fill")+'</button></div></div>';
+      +'<span class="voice-hint">Recording…</span>'
+      +'<button type="button" class="round-icon voice-pause" data-act="voice-pause" aria-label="Pause recording" title="Pause">'+ic("pause")+'</button>'
+      +'<button type="button" class="send-btn voice-stop" data-act="voice-stop" aria-label="Stop recording and send voice note" title="Send voice note">'+ic("send")+'</button></div></div>';
   }
-  var v=ui.voice;
   var isCurrent=voicePlayer.id==="__preview"&&voicePlayer.audio;
   var playing=isCurrent&&!voicePlayer.audio.paused;
   var cur=isCurrent?voicePlayer.audio.currentTime:0;
-  var prog=v.durationSec>0?Math.min(1,cur/v.durationSec):0;
+  if(v.state==="paused"){
+    var total=v.accumSec||0;
+    var prog=total>0?Math.min(1,cur/total):0;
+    var busy=v.busy?" disabled":"";
+    return '<div class="chat-inputbar"><div class="ig-composer voice-bar voice-paused" aria-label="Voice note paused. Play to listen, tap the mic to continue recording, or send.">'
+      +'<button type="button" class="round-icon voice-cancel" data-act="voice-cancel" aria-label="Delete voice note">'+ic("trash")+'</button>'
+      +'<button type="button" class="voice-play preview" data-act="voice-play" data-id="__preview" aria-label="'+(playing?"Pause voice note":"Play voice note")+'"'+busy+'>'+(playing?ic("pause"):ic("play"))+'</button>'
+      +'<span class="voice-wave" id="vp-wave-__preview">'+voiceBarsHtml("preview"+Math.round(total),prog,14)+'</span>'
+      +'<span class="voice-dur" id="vp-time-__preview">'+voiceDurationLabel(Math.min(cur,total))+"/"+voiceDurationLabel(total)+'</span>'
+      +'<button type="button" class="round-icon voice-resume" data-act="voice-resume" aria-label="Continue recording" title="Continue recording"'+busy+'>'+ic("mic")+'</button>'
+      +'<button type="button" class="send-btn voice-stop" data-act="voice-stop" aria-label="Send voice note" title="Send voice note"'+busy+'>'+ic("send")+'</button></div></div>';
+  }
+  var prog2=v.durationSec>0?Math.min(1,cur/v.durationSec):0;
   return '<div class="chat-inputbar"><div class="ig-composer voice-bar" aria-label="Voice note preview">'
     +'<button type="button" class="round-icon voice-cancel" data-act="voice-cancel" aria-label="Delete voice note">'+ic("trash")+'</button>'
     +'<button type="button" class="voice-play preview" data-act="voice-play" data-id="__preview" aria-label="'+(playing?"Pause voice note":"Play voice note")+'">'+(playing?ic("pause"):ic("play"))+'</button>'
-    +'<span class="voice-wave" id="vp-wave-__preview">'+voiceBarsHtml("preview"+v.durationSec,prog)+'</span>'
-    +'<span class="voice-dur" id="vp-time-__preview">'+voiceDurationLabel(cur>0?cur:v.durationSec)+'</span>'
+    +'<span class="voice-wave" id="vp-wave-__preview">'+voiceBarsHtml("preview"+v.durationSec,prog2,18)+'</span>'
+    +'<span class="voice-dur" id="vp-time-__preview">'+voiceDurationLabel(Math.min(cur,v.durationSec))+"/"+voiceDurationLabel(v.durationSec)+'</span>'
     +'<button type="button" class="send-btn" data-act="voice-send" aria-label="Send voice note">'+ic("send")+'</button></div></div>';
 }
 
@@ -6093,6 +6573,7 @@ function mergeMessageDeletionState(target,source){
 function messageById(id){return db.messages.find(function(x){return String(x.id)===String(id);})||null;}
 function msgSnippet(x){
   if(x.deletedForAll)return "This message was deleted";
+  if(x.type==="call")return callLogLabel(x);
   if(x.type==="image")return "Photo"+(x.caption?" · "+x.caption:"");
   if(x.type==="file")return ""+((x.attachment&&x.attachment.name)||"File")+(x.caption?" · "+x.caption:"");
   if(x.type==="voice")return "Voice note"+(x.attachment&&x.attachment.durationSec?" · "+voiceDurationLabel(x.attachment.durationSec):"");
@@ -6987,7 +7468,7 @@ function chatBubbleHtml(x,m,chat,prev,next){
   if(x.type==="call"){
     return '<div class="call-log" data-msg-id="'+esc(x.id)
       +'" tabindex="0" aria-label="Call log. Long-press for options">'
-      +esc(x.text)+' · '+msgTimeLabel(x.createdAt)+'</div>';
+      +esc(callLogLabel(x))+(msgTimeLabel(x.createdAt)?' · '+msgTimeLabel(x.createdAt):"")+'</div>';
   }
   var samePrev=groupable(prev)&&prev.fromId===x.fromId
     &&x.createdAt-prev.createdAt<300000&&dayLabel(prev.createdAt)===day;
@@ -7025,6 +7506,7 @@ function updateChatListPreview(otherId){
   var el=document.querySelector('[data-chat-preview="'+otherId+'"]');
   if(!el||!last)return;
   var lastText=last.deletedForAll?"This message was deleted"
+    :last.type==="call"?callLogLabel(last)
     :last.type==="voice"?"Voice note"
     :last.type==="video"?(last.caption||"Video")
     :last.type==="image"?(last.caption||"Photo")
@@ -7138,6 +7620,7 @@ function viewMessages(){
     var last=info.last;
     var unread=info.unread;
     var lastText=last?(last.deletedForAll?"This message was deleted"
+      :last.type==="call"?callLogLabel(last)
       :last.type==="voice"?"Voice note"+(last.attachment&&last.attachment.durationSec?" · "+voiceDurationLabel(last.attachment.durationSec):"")
       :last.type==="video"?""+(last.caption||"Video")
       :last.type==="image"?""+(last.caption||"Photo")
@@ -7770,7 +8253,8 @@ function openAiChat(kind){
   ui.drawer=false;
   /* Leaving an open Messages chat behind: same cleanup as go(). */
   try{sendTyping(false);}catch(e){}
-  if(ui.voice&&ui.voice.state==="recording")cancelVoiceNote(true);
+  if(ui.voice&&ui.voice.state!=="preview")cancelVoiceNote(true);
+  else if(voicePlayer.id==="__preview")stopVoicePlayer();
   try{closeChatCamera(true);}catch(e){}
   ui.view="ai";
   if(kind){runAi(kind);return;}
@@ -8800,6 +9284,10 @@ function restoreNavSnapshot(snap){
     }
     if(snap.layer!=="attach")ui.attachOpen=false;
     if(snap.layer!=="reply")ui.replyTo=null;
+    if(ui.voice&&(snap.view!=="messages"||snap.chatWith!==ui.chatWith)){
+      if(ui.voice.state!=="preview")cancelVoiceNote(true);
+      else if(voicePlayer.id==="__preview")stopVoicePlayer();
+    }
     ui.view=snap.view;
     ui.chatWith=snap.chatWith;
     ui.settingsOpen=snap.settingsOpen;
@@ -8855,7 +9343,8 @@ function go(view){
   if(view==="ai"){openAiChat();return;}
   if(view!=="messages"){
     try{sendTyping(false);}catch(e){}
-    if(ui.voice&&ui.voice.state==="recording")cancelVoiceNote(true);
+    if(ui.voice&&ui.voice.state!=="preview")cancelVoiceNote(true);
+    else if(voicePlayer.id==="__preview")stopVoicePlayer();
     try{closeChatCamera(true);}catch(e){}
   }
   if(view==="settings"){ui.settingsOpen=false;ui.settingsSearch="";}ui.view=view;ui.drawer=false;ui.authErr="";if(["login","register","check-email","forgot","reset-password","profile-setup"].indexOf(view)===-1)ui.authMsg="";render();window.scrollTo(0,0);}
@@ -9610,7 +10099,7 @@ function giveUpCallReconnect(){
   if(!callState||callState.finished)return;
   var wasActive=callState.phase==="active";
   if(callState.role==="caller")
-    logCallMessage(+callKindLabel(callState.kind)
+    logCallMessage(callKindLabel(callState.kind)
       +(wasActive?" dropped — weak network":" could not connect"));
   finishCall({status:"failed",toastErr:true,
     toastMsg:wasActive
@@ -9806,14 +10295,14 @@ async function onPersonalSignal(payload){
   var peer=userById(callState.peerId);
   var peerName=peer?peer.fullName.split(" ")[0]:"Your partner";
   if(payload.type==="rejected"){
-    logCallMessage(+callKindLabel(callState.kind)+" rejected");
+    logCallMessage(callKindLabel(callState.kind)+" rejected");
     finishCall({status:"rejected",toastMsg:payload.reason==="busy"
       ?""+peerName+" is busy on another call."
       :""+peerName+" rejected the call request."});
   }else if(payload.type==="cancelled"||payload.type==="missed"){
     finishCall({toastMsg:""+peerName+" cancelled the "+callKindLabel(callState.kind)+"."});
   }else if(payload.type==="failed"){
-    logCallMessage(+callKindLabel(callState.kind)+" could not connect");
+    logCallMessage(callKindLabel(callState.kind)+" could not connect");
     finishCall({status:"failed",toastMsg:""+peerName+" could not join the call (camera/mic or network issue).",toastErr:true});
   }
 }
@@ -9858,7 +10347,7 @@ function syncCallStateFromDb(){
     /* Approved on the saved record (signal may have been missed). */
     beginCallerConnect();
   }else if(callState.phase==="ringing-out"&&rec.status==="rejected"){
-    logCallMessage(+callKindLabel(callState.kind)+" rejected");
+    logCallMessage(callKindLabel(callState.kind)+" rejected");
     finishCall({toastMsg:"The call request was rejected."});
   }else if(callState.phase==="ringing-in"&&(rec.status==="cancelled"||rec.status==="missed"||rec.status==="rejected"||rec.status==="ended")){
     finishCall({toastMsg:rec.status==="rejected"?"Call declined.":"The caller cancelled the "+callKindLabel(callState.kind)+"."});
@@ -10198,7 +10687,7 @@ function cancelOutgoingCall(callId){
     notify(rec.toId,""+m.fullName+" cancelled the "+callKindLabel(rec.kind)+".",{kind:"call",refId:callId});
     sendPersonalSignal(rec.toId,{type:"cancelled",callId:callId});
     db.messages.push({id:uid("msg"),fromId:m.id,toId:rec.toId,type:"call",read:true,createdAt:now(),
-      text:+callKindLabel(rec.kind)+" cancelled"});
+      text:callKindLabel(rec.kind)+" cancelled"});
     save();render();toast("Call cancelled.");
   }else{toast("This call is no longer ringing.",true);render();}
 }
@@ -10209,7 +10698,7 @@ function endCurrentCall(){
   if(callState.phase==="active"){
     var dur=callState.connectedAt?(now()-callState.connectedAt)/1000:0;
     broadcastSignal({type:"hangup"});
-    logCallMessage(+callKindLabel(callState.kind)+" · "+fmtCallDuration(dur));
+    logCallMessage(callKindLabel(callState.kind)+" · "+fmtCallDuration(dur));
     finishCall({status:"ended",durationSec:Math.round(dur),toastMsg:"Call ended · "+fmtCallDuration(dur)});
     return;
   }
@@ -10217,7 +10706,7 @@ function endCurrentCall(){
   if(callState.recordSaved){
     sendPersonalSignal(callState.peerId,{type:"cancelled",callId:callState.callId});
     if(m)notify(callState.peerId,""+m.fullName+" cancelled the "+callKindLabel(callState.kind)+".",{kind:"call",refId:callState.callId});
-    logCallMessage(+callKindLabel(callState.kind)+" cancelled");
+    logCallMessage(callKindLabel(callState.kind)+" cancelled");
     finishCall({status:"cancelled",toastMsg:"Call cancelled."});
   }else finishCall({});
 }
@@ -11989,7 +12478,9 @@ document.addEventListener("click",function(e){
           "Unsend",function(){unsendMessage(id);});
       break;}
     case "voice-start":startVoiceNote();break;
-    case "voice-stop":stopVoiceNote();break;
+    case "voice-pause":pauseVoiceNote(false);break;
+    case "voice-resume":resumeVoiceNote();break;
+    case "voice-stop":stopVoiceNote(true);break;
     case "voice-cancel":
       cancelVoiceNote(false);
       {var mi4=$("#msg-input");if(mi4)mi4.focus();}
@@ -11999,6 +12490,12 @@ document.addEventListener("click",function(e){
       if(id==="__preview"){
         if(ui.voice&&ui.voice.state==="preview")
           toggleVoicePlay(id,ui.voice.dataUrl,ui.voice.durationSec);
+        else if(ui.voice&&ui.voice.state==="paused"&&!ui.voice.busy){
+          if(!ui.voice.previewUrl)refreshPausedPreview();
+          if(ui.voice.previewUrl)
+            toggleVoicePlay(id,ui.voice.previewUrl,ui.voice.accumSec);
+          else toast("Preparing the preview — tap play again in a moment.",true);
+        }
       }else{
         var vm=db.messages.find(function(x){return x.id===id;});
         if(vm&&!vm.deletedForAll)toggleVoicePlay(id,safeAttachUrl(vm.attachment),
